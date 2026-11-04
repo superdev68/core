@@ -2,6 +2,7 @@ package com.examplesimpleshop.ecommerce.controller;
 
 import com.examplesimpleshop.ecommerce.dto.LoginRequest;
 import com.examplesimpleshop.ecommerce.dto.RegisterRequest;
+import com.examplesimpleshop.ecommerce.dto.RegisterResponse;
 import com.examplesimpleshop.ecommerce.entity.User;
 import com.examplesimpleshop.ecommerce.service.UserService;
 import jakarta.validation.Valid;
@@ -22,8 +23,9 @@ public class UserController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public User register(@Valid @RequestBody RegisterRequest request) {
-        return userService.register(request);
+    public RegisterResponse register(@Valid @RequestBody RegisterRequest request) {
+        User user = userService.register(request);
+        return new RegisterResponse(user.getName());
     }
 
     @PostMapping("/login")

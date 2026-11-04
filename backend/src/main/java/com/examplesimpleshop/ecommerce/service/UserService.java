@@ -34,7 +34,7 @@ public class UserService {
             throw new IllegalArgumentException("Email is already registered.");
         }
 
-       if(userRepository.existsByPhoneIgnoreCase(request.getPhone().trim())) {
+        if (userRepository.existsByPhoneIgnoreCase(request.getPhone().trim())) {
             throw new IllegalArgumentException("Phone number is already registered.");
         }
 
@@ -42,14 +42,14 @@ public class UserService {
         user.setName(request.getName().trim());
         user.setEmail(request.getEmail().trim().toLowerCase());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setPhone(request.getPhone());
+        user.setPhone(request.getPhone().trim());
         user.setRole(Role.USER);
         return userRepository.save(user);
     }
 
     public User login(LoginRequest request) {
-        User user = userRepository.findByEmailIgnoreCase(request.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password."));
+        User user = userRepository.findByPhone(request.getPhone().trim())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid phone number or password."));
 
         boolean matches;
         String currentPassword = user.getPassword();
@@ -64,7 +64,7 @@ public class UserService {
         }
 
         if (!matches) {
-            throw new IllegalArgumentException("Invalid email or password.");
+            throw new IllegalArgumentException("Invalid phone number or password.");
         }
 
         return user;

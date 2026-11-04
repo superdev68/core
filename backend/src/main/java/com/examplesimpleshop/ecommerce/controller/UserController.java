@@ -1,6 +1,7 @@
 package com.examplesimpleshop.ecommerce.controller;
 
 import com.examplesimpleshop.ecommerce.dto.LoginRequest;
+import com.examplesimpleshop.ecommerce.dto.LoginResponse;
 import com.examplesimpleshop.ecommerce.dto.RegisterRequest;
 import com.examplesimpleshop.ecommerce.dto.RegisterResponse;
 import com.examplesimpleshop.ecommerce.entity.User;
@@ -29,8 +30,10 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public User login(@Valid @RequestBody LoginRequest request) {
-        return userService.login(request);
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+//        return userService.login(request);
+        User user = userService.login(request);
+        return new  LoginResponse(user.getName());
     }
 
     @GetMapping

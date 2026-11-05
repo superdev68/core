@@ -26,9 +26,6 @@ public class UserService {
     }
 
     public User register(RegisterRequest request) {
-        if (userRepository.existsByNameIgnoreCase(request.getName().trim())) {
-            throw new IllegalArgumentException("Name is already taken.");
-        }
 
         if (userRepository.existsByEmailIgnoreCase(request.getEmail().trim())) {
             throw new IllegalArgumentException("Email is already registered.");

@@ -18,10 +18,10 @@ public class User {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, unique = true)
+    @Column(unique = true)
     private String email;
 
-    @Column
+    @Column(unique = true)
     private String phone;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
@@ -68,6 +68,14 @@ public class User {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getUsername() {
+        return name;
+    }
+
+    public void setUsername(String username) {
+        this.name = username;
     }
 
     public String getEmail() {

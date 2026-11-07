@@ -1,8 +1,13 @@
 package com.examplesimpleshop.ecommerce.service;
 
 import com.examplesimpleshop.ecommerce.dto.BannerRequest;
+import com.examplesimpleshop.ecommerce.dto.PageResponse;
 import com.examplesimpleshop.ecommerce.entity.Banner;
 import com.examplesimpleshop.ecommerce.repository.BannerRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,6 +26,37 @@ public class BannerService {
 
     public List<Banner> getAll() {
         return bannerRepository.findAll();
+    }
+
+    public PageResponse<Banner> getAll(int page, int size, String title, String keyword, String sortBy, String sortDir) {
+        // Chỉ cho phép sort theo các field an toàn
+        String safeSortBy = "id";
+        if ("title".equalsIgnoreCase(sortBy) || "description".equalsIgnoreCase(sortBy)) {
+            safeSortBy = sortBy.toLowerCase();
+        }
+
+        Sort sort = "asc".equalsIgnoreCase(sortDir)
+                ? Sort.by(safeSortBy).ascending()
+                : Sort.by(safeSortBy).descending();
+
+        Pageable pageable = PageRequest.of(Math.max(0, page), Math.max(1, size), sort);
+
+        Page<Banner> bannerPage;
+        boolean hasTitle = title != null && !title.trim().isEmpty();
+        boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
+
+        if (hasTitle) {
+            bannerPage = bannerRepository.findByTitleContainingIgnoreCase(title.trim(), pageable);
+        } else if (hasKeyword) {
+            String trimmedKeyword = keyword.trim();
+            bannerPage = bannerRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(
+                    trimmedKeyword, trimmedKeyword, pageable
+            );
+        } else {
+            bannerPage = bannerRepository.findAll(pageable);
+        }
+
+        return PageResponse.from(bannerPage);
     }
 
     public Banner getById(Long id) {

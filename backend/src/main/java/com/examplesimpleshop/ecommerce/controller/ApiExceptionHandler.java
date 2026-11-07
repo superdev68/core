@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -47,6 +48,12 @@ public class ApiExceptionHandler {
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
     public ApiResponse<Void> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
         return ApiResponse.error("File tải lên vượt quá dung lượng cho phép (tối đa 5MB).");
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ApiResponse<Void> handleNotFound(NoResourceFoundException ex) {
+        return ApiResponse.error("Không tìm thấy đường dẫn API: /" + ex.getResourcePath());
     }
 
     @ExceptionHandler(Exception.class)

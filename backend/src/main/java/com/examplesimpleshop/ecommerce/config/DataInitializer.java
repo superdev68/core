@@ -10,8 +10,6 @@ import com.examplesimpleshop.ecommerce.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 
@@ -21,25 +19,8 @@ public class DataInitializer {
     @Bean
     CommandLineRunner loadSampleData(CategoryRepository categoryRepository,
                                      ProductRepository productRepository,
-                                     UserRepository userRepository,
-                                     PasswordEncoder passwordEncoder,
-                                     JdbcTemplate jdbcTemplate) {
+                                     UserRepository userRepository) {
         return args -> {
-            // Đảm bảo cột email (và cột dư thừa nếu có từ schema cũ) trong bảng users cho phép NULL
-            // vì Hibernate ddl-auto=update không tự động bỏ NOT NULL trên cột đã tồn tại
-            try {
-                jdbcTemplate.execute("ALTER TABLE users MODIFY COLUMN email VARCHAR(255) NULL");
-            } catch (Exception ignored) {
-            }
-            try {
-                jdbcTemplate.execute("ALTER TABLE users MODIFY COLUMN username VARCHAR(255) NULL");
-            } catch (Exception ignored) {
-            }
-            // Cho phép phone NULL: người dùng có thể đăng ký chỉ bằng username (không cần số điện thoại)
-            try {
-                jdbcTemplate.execute("ALTER TABLE users MODIFY COLUMN phone VARCHAR(255) NULL");
-            } catch (Exception ignored) {
-            }
             if (categoryRepository.count() == 0) {
                 Category electronics = categoryRepository.save(new Category("Electronics", "Gadgets and electronic devices"));
                 Category clothing = categoryRepository.save(new Category("Clothing", "Everyday clothes and footwear"));
@@ -111,8 +92,8 @@ public class DataInitializer {
             }
 
             if (userRepository.count() == 0) {
-                userRepository.save(new User("SimpleShop Admin", "admin@example.com", passwordEncoder.encode("admin123"), "0987654321", Role.ADMIN));
-                userRepository.save(new User("Demo User", "user@example.com", passwordEncoder.encode("user123"), "0912345678", Role.USER));
+                userRepository.save(new User("SimpleShop Admin", "admin@example.com", "admin123", Role.ADMIN));
+                userRepository.save(new User("Demo User", "user@example.com", "user123", Role.USER));
             }
         };
     }

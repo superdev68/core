@@ -72,12 +72,24 @@ public class Order {
         this.id = id;
     }
 
+    public Long getOrderCode() {
+        return orderCode;
+    }
+
     public void setOrderCode(Long orderCode) {
         this.orderCode = orderCode;
     }
 
+    public String getPaymentLinkId() {
+        return paymentLinkId;
+    }
+
     public void setPaymentLinkId(String paymentLinkId) {
         this.paymentLinkId = paymentLinkId;
+    }
+
+    public String getCheckoutUrl() {
+        return checkoutUrl;
     }
 
     public void setCheckoutUrl(String checkoutUrl) {

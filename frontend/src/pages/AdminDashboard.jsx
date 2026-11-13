@@ -43,6 +43,7 @@ function AdminDashboard() {
         <div className="col-lg-4"><div className="card border-0 shadow-sm h-100"><div className="card-body p-4"><h5>Product Management</h5><p className="text-secondary">Add, edit, search and delete store products.</p><Link className="btn btn-primary" to="/admin/products">Manage Products</Link></div></div></div>
         <div className="col-lg-4"><div className="card border-0 shadow-sm h-100"><div className="card-body p-4"><h5>Category Management</h5><p className="text-secondary">Keep product categories organized.</p><Link className="btn btn-primary" to="/admin/categories">Manage Categories</Link></div></div></div>
         <div className="col-lg-4"><div className="card border-0 shadow-sm h-100"><div className="card-body p-4"><h5>Order Management</h5><p className="text-secondary">Review orders and update their status.</p><Link className="btn btn-primary" to="/admin/orders">Manage Orders</Link></div></div></div>
+        <div className="col-lg-4"><div className="card border-0 shadow-sm h-100"><div className="card-body p-4"><h5>Customer Contacts</h5><p className="text-secondary">Xem và xử lý liên hệ từ khách hàng.</p><Link className="btn btn-primary" to="/admin/contacts">Manage Contacts</Link></div></div></div>
       </div>
     </main>
   );

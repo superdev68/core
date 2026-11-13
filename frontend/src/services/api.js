@@ -34,3 +34,6 @@ export const createOrder = (data) => api.post('/orders', data);
 export const updateOrderStatus = (id, status) => api.put(`/orders/${id}/status`, { status });
 
 export const getDashboardCounts = () => api.get('/dashboard/counts');
+
+export const getContacts = () => api.get('/contacts');
+export const updateContactStatus = (id, status) => api.patch(`/contacts/${id}/status?status=${status}`);

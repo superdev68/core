@@ -10,24 +10,32 @@ import com.examplesimpleshop.ecommerce.entity.User;
 import com.examplesimpleshop.ecommerce.repository.OrderRepository;
 import com.examplesimpleshop.ecommerce.repository.ProductRepository;
 import com.examplesimpleshop.ecommerce.repository.UserRepository;
+import com.examplesimpleshop.ecommerce.service.ext.PaymentService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@Slf4j
 public class OrderService {
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
+    private final PaymentService paymentService;
 
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository, UserRepository userRepository) {
+    public OrderService(OrderRepository orderRepository, ProductRepository productRepository,
+                        UserRepository userRepository, PaymentService paymentService
+    ) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
+        this.paymentService = paymentService;
     }
 
     public List<Order> getAll() {
@@ -84,6 +92,15 @@ public class OrderService {
         }
 
         order.setTotalAmount(total);
+        Long orderCode = System.currentTimeMillis() / 1000;
+        order.setOrderCode(orderCode);
+        // Create payment link.
+        CreatePaymentLinkResponse paymentLink = paymentService.createPaymentLink(orderCode, total);
+        if (paymentLink != null) {
+            log.info("Create payment link successfully: {}", paymentLink);
+            order.setPaymentLinkId(paymentLink.getPaymentLinkId());
+            order.setCheckoutUrl(paymentLink.getCheckoutUrl());
+        }
         return orderRepository.save(order);
     }
 

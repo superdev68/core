@@ -32,6 +32,9 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS orders (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    order_code BIGINT UNIQUE,
+  	payment_link_id VARCHAR(255) UNIQUE,
+  	checkout_url VARCHAR(255),
     user_id BIGINT NOT NULL,
     order_date DATETIME NOT NULL,
     total_amount DECIMAL(10,2) NOT NULL,
@@ -75,5 +78,5 @@ INSERT IGNORE INTO products (id, name, description, price, stock, image_url, cat
 (10, 'Travel Wallet', 'Compact wallet for cards, cash and travel documents.', 499.00, 40, 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=80', 4);
 
 INSERT IGNORE INTO users (id, name, email, password, role) VALUES
-(1, 'SimpleShop Admin', 'admin@example.com', 'admin123', 'ADMIN'),
+(1, 'Admin', 'admin@zshop.com', 'Zshop@12345', 'ADMIN'),
 (2, 'Demo User', 'user@example.com', 'user123', 'USER');

@@ -41,6 +41,7 @@ public class PaymentController {
                 orderRepository.save(order);
             }
         } catch (Exception e) {
+            log.error("Failed to payos transfer handler", e);
             throw new IllegalArgumentException(e.getMessage());
         }
     }

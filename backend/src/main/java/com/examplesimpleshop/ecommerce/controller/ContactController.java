@@ -39,5 +39,11 @@ public class ContactController {
     public Contact updateStatus(@PathVariable Long id, @RequestParam String status) {
         return contactService.updateStatus(id, status);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteContact(@PathVariable Long id) {
+        contactService.deleteContact(id);
+    }
 }
 

@@ -29,7 +29,7 @@ public class ContactService {
     }
 
     public List<Contact> getAllContacts() {
-        return contactRepository.findAllByOrderByCreatedAtDesc();
+        return contactRepository.findAllByOrderByCreatedAtAsc();
     }
 
     public Contact getContactById(Long id) {

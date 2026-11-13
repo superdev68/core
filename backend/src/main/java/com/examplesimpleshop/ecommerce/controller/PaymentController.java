@@ -35,10 +35,12 @@ public class PaymentController {
             List<Order> orders = orderRepository.findByOrderCodeAndPaymentLinkIdAndStatus(
                     data.getOrderCode(), data.getPaymentLinkId(), OrderStatus.PENDING
             );
-            Order order = orders.get(0);
-            if (order != null) {
-                order.setStatus(OrderStatus.CONFIRMED);
-                orderRepository.save(order);
+            if (!orders.isEmpty()) {
+                Order order = orders.get(0);
+                if (order != null) {
+                    order.setStatus(OrderStatus.CONFIRMED);
+                    orderRepository.save(order);
+                }
             }
         } catch (Exception e) {
             log.error("Failed to payos transfer handler", e);

@@ -43,9 +43,9 @@ CREATE TABLE IF NOT EXISTS orders (
     email VARCHAR(255) NOT NULL,
     phone VARCHAR(255) NOT NULL,
     address VARCHAR(500) NOT NULL,
-    city VARCHAR(255) NOT NULL,
-    state VARCHAR(255) NOT NULL,
-    pincode VARCHAR(10) NOT NULL,
+    city VARCHAR(255),
+    state VARCHAR(255),
+    pincode VARCHAR(10),
     CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id)
 );
 

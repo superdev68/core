@@ -1,5 +1,6 @@
-package com.examplesimpleshop.ecommerce.dto;
+package com.examplesimpleshop.ecommerce.dto.order;
 
+import com.examplesimpleshop.ecommerce.dto.OrderItemRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

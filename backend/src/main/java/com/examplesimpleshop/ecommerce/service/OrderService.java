@@ -1,7 +1,8 @@
 package com.examplesimpleshop.ecommerce.service;
 
 import com.examplesimpleshop.ecommerce.dto.OrderItemRequest;
-import com.examplesimpleshop.ecommerce.dto.OrderRequest;
+import com.examplesimpleshop.ecommerce.dto.order.ListOrdersRequest;
+import com.examplesimpleshop.ecommerce.dto.order.OrderRequest;
 import com.examplesimpleshop.ecommerce.entity.Order;
 import com.examplesimpleshop.ecommerce.entity.OrderItem;
 import com.examplesimpleshop.ecommerce.entity.OrderStatus;
@@ -10,8 +11,12 @@ import com.examplesimpleshop.ecommerce.entity.User;
 import com.examplesimpleshop.ecommerce.repository.OrderRepository;
 import com.examplesimpleshop.ecommerce.repository.ProductRepository;
 import com.examplesimpleshop.ecommerce.repository.UserRepository;
+import com.examplesimpleshop.ecommerce.service.base.BaseListService;
 import com.examplesimpleshop.ecommerce.service.ext.PaymentService;
+import com.examplesimpleshop.ecommerce.util.FilterUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
@@ -22,7 +27,7 @@ import java.util.List;
 
 @Service
 @Slf4j
-public class OrderService {
+public class OrderService extends BaseListService<Order, ListOrdersRequest> {
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
@@ -123,5 +128,19 @@ public class OrderService {
 
         order.setStatus(newStatus);
         return orderRepository.save(order);
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<Order> executor() {
+        return orderRepository;
+    }
+
+    @Override
+    protected Specification<Order> buildSpecification(ListOrdersRequest r) {
+        return FilterUtils.allOf(
+                FilterUtils.in("email", r.getEmails()),
+                FilterUtils.in("status", r.getStatuses()),
+                FilterUtils.anyLike(r.getSearch(), "orderCode")
+        );
     }
 }

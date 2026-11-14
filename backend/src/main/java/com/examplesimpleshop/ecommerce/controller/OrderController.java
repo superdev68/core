@@ -1,10 +1,13 @@
 package com.examplesimpleshop.ecommerce.controller;
 
-import com.examplesimpleshop.ecommerce.dto.OrderRequest;
+import com.examplesimpleshop.ecommerce.dto.order.ListOrdersRequest;
+import com.examplesimpleshop.ecommerce.dto.order.OrderRequest;
 import com.examplesimpleshop.ecommerce.entity.Order;
 import com.examplesimpleshop.ecommerce.entity.OrderStatus;
 import com.examplesimpleshop.ecommerce.service.OrderService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,6 +16,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/orders")
+@Slf4j
 public class OrderController {
 
     private final OrderService orderService;
@@ -49,5 +53,15 @@ public class OrderController {
             throw new IllegalArgumentException("Status is required.");
         }
         return orderService.updateStatus(id, OrderStatus.valueOf(status.toUpperCase()));
+    }
+
+    @GetMapping("/v2")
+    public Page<Order> getAllV2(ListOrdersRequest listOrdersRequest) throws Exception {
+        try {
+            return orderService.list(listOrdersRequest);
+        } catch (Exception e){
+            log.error("Failed to get all v2", e);
+            throw new IllegalArgumentException("Failed to get all v2.");
+        }
     }
 }

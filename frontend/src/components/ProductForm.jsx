@@ -36,7 +36,7 @@ function ProductForm({ categories, initialProduct, onSubmit, submitLabel }) {
       ...form,
       price: Number(form.price),
       stock: Number(form.stock),
-      categoryId: Number(form.categoryId)
+      categoryId: form.categoryId 
     });
   };
 

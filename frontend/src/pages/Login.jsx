@@ -1,28 +1,34 @@
-import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { loginUser } from '../services/api';
-import ErrorMessage from '../components/ErrorMessage';
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { loginUser } from "../services/api";
+import ErrorMessage from "../components/ErrorMessage";
 
 function Login({ onLogin }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [form, setForm] = useState({ email: '', password: '' });
-  const [error, setError] = useState('');
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (event) => setForm({ ...form, [event.target.name]: event.target.value });
+  const handleChange = (event) =>
+    setForm({ ...form, [event.target.name]: event.target.value });
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
     try {
       const response = await loginUser(form);
       onLogin(response.data);
-      const destination = location.state?.from || (response.data.role === 'ADMIN' ? '/admin' : '/');
+      const destination =
+        location.state?.from ||
+        (response.data.role === "ADMIN" ? "/admin" : "/");
       navigate(destination, { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please check your email and password.');
+      setError(
+        err.response?.data?.message ||
+          "Login failed. Please check your email and password.",
+      );
     } finally {
       setLoading(false);
     }
@@ -40,18 +46,33 @@ function Login({ onLogin }) {
               <form onSubmit={handleSubmit}>
                 <div className="mb-3">
                   <label className="form-label">Email</label>
-                  <input className="form-control" type="email" name="email" value={form.email} onChange={handleChange} required />
+                  <input
+                    className="form-control"
+                    type="email"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                  />
                 </div>
                 <div className="mb-3">
                   <label className="form-label">Password</label>
-                  <input className="form-control" type="password" name="password" value={form.password} onChange={handleChange} required />
+                  <input
+                    className="form-control"
+                    type="password"
+                    name="password"
+                    value={form.password}
+                    onChange={handleChange}
+                    required
+                  />
                 </div>
-                <button className="btn btn-primary w-100" disabled={loading}>{loading ? 'Logging in...' : 'Login'}</button>
+                <button className="btn btn-primary w-100" disabled={loading}>
+                  {loading ? "Logging in..." : "Login"}
+                </button>
               </form>
-              <p className="small text-secondary mt-3 mb-0">
-                Demo admin: admin@example.com / admin123
+              <p className="small mt-3 mb-0">
+                New customer? <Link to="/register">Create an account</Link>
               </p>
-              <p className="small mt-2 mb-0">New customer? <Link to="/register">Create an account</Link></p>
             </div>
           </div>
         </div>

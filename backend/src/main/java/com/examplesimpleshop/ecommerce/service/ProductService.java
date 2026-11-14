@@ -20,7 +20,7 @@ public class ProductService {
         this.categoryRepository = categoryRepository;
     }
 
-    public List<Product> getAll(String keyword, Long categoryId) {
+    public List<Product> getAll(String keyword, String categoryId) {
         if (keyword != null && !keyword.isBlank()) {
             return productRepository.findByNameContainingIgnoreCase(keyword);
         }
@@ -30,7 +30,7 @@ public class ProductService {
         return productRepository.findAll();
     }
 
-    public Product getById(Long id) {
+    public Product getById(String id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found with id: " + id));
     }
@@ -44,7 +44,7 @@ public class ProductService {
         return productRepository.save(product);
     }
 
-    public Product update(Long id, ProductRequest request) {
+    public Product update(String id, ProductRequest request) {
         Product product = getById(id);
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new IllegalArgumentException("Category not found."));
@@ -52,7 +52,7 @@ public class ProductService {
         return productRepository.save(product);
     }
 
-    public void delete(Long id) {
+    public void delete(String id) {
         Product product = getById(id);
         productRepository.delete(product);
     }

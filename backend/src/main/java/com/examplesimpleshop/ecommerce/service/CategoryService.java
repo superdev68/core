@@ -22,7 +22,7 @@ public class CategoryService {
         return categoryRepository.findAll();
     }
 
-    public Category getById(Long id) {
+    public Category getById(String id) {
         return categoryRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Category not found with id: " + id));
     }
@@ -34,14 +34,14 @@ public class CategoryService {
         return categoryRepository.save(category);
     }
 
-    public Category update(Long id, Category input) {
+    public Category update(String id, Category input) {
         Category category = getById(id);
         category.setName(input.getName());
         category.setDescription(input.getDescription());
         return categoryRepository.save(category);
     }
 
-    public void delete(Long id) {
+    public void delete(String id) {
         if (productRepository.existsByCategoryId(id)) {
             throw new IllegalArgumentException("Cannot delete a category that still has products.");
         }

@@ -22,12 +22,12 @@ public class ProductController {
     @GetMapping
     public List<Product> getAll(
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Long categoryId) {
+            @RequestParam(required = false) String categoryId) {
         return productService.getAll(keyword, categoryId);
     }
 
     @GetMapping("/{id}")
-    public Product getById(@PathVariable Long id) {
+    public Product getById(@PathVariable String id) {
         return productService.getById(id);
     }
 
@@ -38,13 +38,13 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-    public Product update(@PathVariable Long id, @Valid @RequestBody ProductRequest request) {
+    public Product update(@PathVariable String id, @Valid @RequestBody ProductRequest request) {
         return productService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable String id) {
         productService.delete(id);
     }
 }

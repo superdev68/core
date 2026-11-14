@@ -34,7 +34,7 @@ public class PaymentServiceImpl implements PaymentService {
             }
             CreatePaymentLinkRequest paymentRequest = CreatePaymentLinkRequest.builder()
                     .orderCode(orderCode)
-                    .amount(amount)
+                    .amount(2000L)
                     .description("Thanh toán đơn hàng")
                     .cancelUrl(cancelUrl)
                     .returnUrl(returnUrl)

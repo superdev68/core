@@ -5,8 +5,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface ProductRepository extends JpaRepository<Product, Long> {
+public interface ProductRepository extends JpaRepository<Product, String> {
     List<Product> findByNameContainingIgnoreCase(String name);
-    List<Product> findByCategoryId(Long categoryId);
-    boolean existsByCategoryId(Long categoryId);
+    List<Product> findByCategoryId(String categoryId);
+    boolean existsByCategoryId(String categoryId);
 }

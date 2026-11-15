@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -84,14 +85,19 @@ public class OrderService extends BaseListService<Order, ListOrdersRequest> {
             if (product.getStock() < itemRequest.getQuantity()) {
                 throw new IllegalArgumentException("Not enough stock for product: " + product.getName());
             }
+            BigDecimal discount = product.getDiscount() == null ? BigDecimal.ZERO : product.getDiscount();
+            discount = discount.max(BigDecimal.ZERO).min(BigDecimal.valueOf(100));
+            BigDecimal discountedPrice = product.getPrice()
+                    .multiply(BigDecimal.valueOf(100).subtract(discount))
+                    .movePointLeft(2);
 
             OrderItem item = new OrderItem();
             item.setProduct(product);
             item.setQuantity(itemRequest.getQuantity());
-            item.setPrice(product.getPrice());
+            item.setPrice(discountedPrice);
             order.addItem(item);
 
-            total = total.add(product.getPrice().multiply(BigDecimal.valueOf(itemRequest.getQuantity())));
+            total = total.add(discountedPrice.multiply(BigDecimal.valueOf(itemRequest.getQuantity())));
             product.setStock(product.getStock() - itemRequest.getQuantity());
             productRepository.save(product);
         }

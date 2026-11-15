@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS products (
     name VARCHAR(255) NOT NULL,
     description VARCHAR(1000),
     price DECIMAL(10,2) NOT NULL,
+    discount DECIMAL(10,2),
     stock INT NOT NULL,
     image_url VARCHAR(1000),
     category_id BIGINT NOT NULL,

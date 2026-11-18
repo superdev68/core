@@ -9,7 +9,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.math.RoundingMode;
 import java.text.NumberFormat;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
@@ -25,8 +27,19 @@ public class OrderZaloListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onOrderCreated(OrderCreatedEvent e) {
         String items = e.items().stream()
-                .map(i -> "• %s x%d - %sđ".formatted(i.productName(), i.quantity(), VND.format(i.price())))
+                .map(i -> "• %s x%d - %sđ".formatted(
+                        i.productName(), i.quantity(),
+                        VND.format(i.price().setScale(0, RoundingMode.HALF_UP))))
                 .collect(Collectors.joining("\n"));
+
+        String address = e.address() == null ? "" : Arrays.stream(e.address().split(","))
+                .map(String::trim)
+                .filter(p -> !p.isEmpty() && !p.equalsIgnoreCase("null"))
+                .collect(Collectors.joining(", "));
+
+        String customerName = e.customerName() == null || e.customerName().isBlank() ? "-" : e.customerName();
+        String phone = e.phone() == null || e.phone().isBlank() ? "-" : e.phone();
+        if (address.isEmpty()) address = "-";
 
         String text = """
                 🛒 ĐƠN HÀNG MỚI
@@ -36,8 +49,9 @@ public class OrderZaloListener {
                 %s
                 Tổng: %sđ
                 Trạng thái: Chờ thanh toán
-                """.formatted(e.orderCode(), e.customerName(), e.phone(),
-                e.address(), items, VND.format(e.totalAmount()));
+                """.formatted(e.orderCode(), customerName, phone,
+                address, items,
+                VND.format(e.totalAmount().setScale(0, RoundingMode.HALF_UP)));
         try {
             zaloBotClient.sendToGroup(text);
         } catch (Exception ex) {

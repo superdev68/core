@@ -130,8 +130,9 @@ public class DataInitializer {
             }
             // Tự động chuẩn hóa các đường dẫn cũ /public/images/... trong DB thành /images/...
             brandRepository.findAll().forEach(brand -> {
-                if (brand.getImageUrl() != null && brand.getImageUrl().startsWith("/public/images/")) {
-                    brand.setImageUrl(brand.getImageUrl().replaceFirst("^/public/images/", "/images/"));
+                String img = brand.getImageUrl();
+                if (img != null && img.contains("/public/images/")) {
+                    brand.setImageUrl(img.replaceFirst(".*?/public/images/", "/images/"));
                     brandRepository.save(brand);
                 }
             });

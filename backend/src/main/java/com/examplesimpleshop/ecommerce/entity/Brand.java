@@ -49,7 +49,10 @@ public class Brand {
     }
 
     public String getImageUrl() {
-        if (this.imageUrl != null && !this.imageUrl.startsWith("http://") && !this.imageUrl.startsWith("https://")) {
+        if (this.imageUrl != null 
+                && !this.imageUrl.startsWith("http://") 
+                && !this.imageUrl.startsWith("https://")
+                && !this.imageUrl.startsWith("data:")) {
             String path = this.imageUrl.startsWith("/") ? this.imageUrl : "/" + this.imageUrl;
             return "http://localhost:8181" + path;
         }

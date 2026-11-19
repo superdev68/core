@@ -63,10 +63,31 @@ export const deleteContact = (id) => api.delete(`/contacts/${id}`);
 
 export const getBrands = (params = {}) => api.get('/brands', { params });
 export const getBrand = (id) => api.get(`/brands/${id}`);
-export const createBrand = (data) => api.post('/brands', data);
-export const updateBrand = (id, data) => api.put(`/brands/${id}`, data);
+export const createBrand = (data) =>
+  api.post(
+    '/brands',
+    data,
+    data instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined
+  );
+export const updateBrand = (id, data) =>
+  api.put(
+    `/brands/${id}`,
+    data,
+    data instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined
+  );
 export const toggleBrandActive = (id) => api.patch(`/brands/${id}/toggle-active`);
 export const deleteBrand = (id) => api.delete(`/brands/${id}`);
+export const uploadBrandImage = async (file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const response = await api.post('/brands/upload', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
+  return response.data;
+};
 
 export const uploadImage = async (file, folder = 'products') => {
   const formData = new FormData();

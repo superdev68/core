@@ -5,7 +5,8 @@ import {
   getBrands,
   resolveImageUrl,
   toggleBrandActive,
-  updateBrand
+  updateBrand,
+  uploadBrandImage
 } from '../services/api';
 import ErrorMessage from '../components/ErrorMessage';
 import Loading from '../components/Loading';
@@ -48,11 +49,15 @@ const emptyForm = {
 function AdminBrands() {
   const [brands, setBrands] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [filePreview, setFilePreview] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [keyword, setKeyword] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -76,21 +81,36 @@ function AdminBrands() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+    setUploadError('');
+
+    if (!selectedFile && !form.imageUrl.trim()) {
+      setError('Vui lòng chọn file ảnh logo từ máy hoặc nhập/chọn đường dẫn ảnh.');
+      return;
+    }
+
     setSaving(true);
     try {
-      const payload = {
-        ...form,
-        displayOrder: Number(form.displayOrder) || 0,
-        active: Boolean(form.active)
-      };
+      const formData = new FormData();
+      formData.append('name', form.name.trim());
+      formData.append('description', form.description || '');
+      formData.append('displayOrder', String(Number(form.displayOrder) || 0));
+      formData.append('active', String(Boolean(form.active)));
+      if (selectedFile) {
+        formData.append('image', selectedFile);
+      } else if (form.imageUrl) {
+        formData.append('imageUrl', form.imageUrl.trim());
+      }
+
       if (editingId) {
-        await updateBrand(editingId, payload);
+        await updateBrand(editingId, formData);
         showSuccess('Đã cập nhật thương hiệu thành công!');
       } else {
-        await createBrand(payload);
+        await createBrand(formData);
         showSuccess('Đã thêm thương hiệu mới thành công!');
       }
       setForm(emptyForm);
+      setSelectedFile(null);
+      setFilePreview('');
       setEditingId(null);
       loadBrands();
     } catch (err) {
@@ -102,6 +122,9 @@ function AdminBrands() {
 
   const handleEdit = (brand) => {
     setError('');
+    setUploadError('');
+    setSelectedFile(null);
+    setFilePreview('');
     setEditingId(brand.id);
     setForm({
       name: brand.name || '',
@@ -111,6 +134,15 @@ function AdminBrands() {
       active: brand.active !== false
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCancel = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+    setSelectedFile(null);
+    setFilePreview('');
+    setError('');
+    setUploadError('');
   };
 
   const handleToggleActive = async (brand) => {
@@ -131,11 +163,14 @@ function AdminBrands() {
   const handleDelete = async (brand) => {
     if (!window.confirm(`Bạn có chắc muốn xóa thương hiệu "${brand.name}"?`)) return;
     setError('');
+    setUploadError('');
     try {
       await deleteBrand(brand.id);
       if (editingId === brand.id) {
         setEditingId(null);
         setForm(emptyForm);
+        setSelectedFile(null);
+        setFilePreview('');
       }
       showSuccess(`Đã xóa thương hiệu "${brand.name}".`);
       loadBrands();
@@ -145,6 +180,9 @@ function AdminBrands() {
   };
 
   const handlePresetSelect = (preset) => {
+    setUploadError('');
+    setSelectedFile(null);
+    setFilePreview('');
     setForm((prev) => ({
       ...prev,
       name: prev.name ? prev.name : preset.name,
@@ -155,17 +193,14 @@ function AdminBrands() {
   const handleFileUpload = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      setError('Kích thước ảnh tối đa 2MB.');
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError('Kích thước ảnh tối đa 5MB.');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setForm((prev) => ({ ...prev, imageUrl: reader.result }));
-      }
-    };
-    reader.readAsDataURL(file);
+    setUploadError('');
+    setSelectedFile(file);
+    setFilePreview(URL.createObjectURL(file));
+    event.target.value = '';
   };
 
   const filteredBrands = brands.filter((brand) => {
@@ -225,29 +260,58 @@ function AdminBrands() {
 
               <div className="mb-3">
                 <label className="form-label fw-semibold">
-                  Đường dẫn Logo (URL) hoặc tải ảnh từ máy *
+                  Logo thương hiệu (Chọn file ảnh hoặc nhập URL) *
                 </label>
-                <input
-                  className="form-control mb-2"
-                  placeholder="/images/brand-logo-img/apple.webp hoặc https://..."
-                  value={form.imageUrl}
-                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                  required
-                />
-                <div className="d-flex align-items-center gap-2">
-                  <label className="btn btn-sm btn-outline-secondary mb-0">
-                    📁 Tải ảnh từ máy
+                <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                  <label className={`btn btn-sm btn-outline-secondary mb-0 ${saving ? 'disabled' : ''}`}>
+                    📁 Chọn file ảnh từ máy
                     <input
                       type="file"
                       accept="image/*"
                       className="d-none"
                       onChange={handleFileUpload}
+                      disabled={saving}
                     />
                   </label>
-                  <span className="text-secondary small">
-                    Hoặc chọn nhanh từ thư viện logo có sẵn bên dưới
-                  </span>
+                  {(selectedFile || form.imageUrl) && (
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-danger"
+                      onClick={() => {
+                        setSelectedFile(null);
+                        setFilePreview('');
+                        setForm((prev) => ({ ...prev, imageUrl: '' }));
+                      }}
+                      disabled={saving}
+                    >
+                      ✕ Xóa ảnh
+                    </button>
+                  )}
+                  {selectedFile ? (
+                    <span className="badge bg-success-subtle text-success border border-success-subtle">
+                      Đã chọn file: {selectedFile.name}
+                    </span>
+                  ) : (
+                    <span className="text-secondary small">
+                      (Ảnh sẽ gửi kèm form-data khi lưu)
+                    </span>
+                  )}
                 </div>
+
+                {uploadError && (
+                  <div className="text-danger small mb-2">{uploadError}</div>
+                )}
+
+                <input
+                  className="form-control form-control-sm"
+                  placeholder="Hoặc dán đường dẫn: /images/brand-logo-img/apple.webp, https://..."
+                  value={form.imageUrl}
+                  onChange={(e) => {
+                    setSelectedFile(null);
+                    setFilePreview('');
+                    setForm({ ...form, imageUrl: e.target.value });
+                  }}
+                />
               </div>
 
               {/* Chọn nhanh logo có sẵn */}
@@ -260,7 +324,7 @@ function AdminBrands() {
                   style={{ maxHeight: '150px', overflowY: 'auto' }}
                 >
                   {PRESET_LOGOS.map((preset) => {
-                    const isSelected = form.imageUrl === preset.imageUrl;
+                    const isSelected = !selectedFile && form.imageUrl === preset.imageUrl;
                     return (
                       <button
                         key={preset.imageUrl}
@@ -284,7 +348,7 @@ function AdminBrands() {
               </div>
 
               {/* Xem trước Logo */}
-              {form.imageUrl && (
+              {(filePreview || form.imageUrl) && (
                 <div className="mb-3">
                   <label className="form-label small text-secondary fw-semibold mb-1">
                     Xem trước Logo:
@@ -294,7 +358,7 @@ function AdminBrands() {
                     style={{ height: '90px' }}
                   >
                     <img
-                      src={resolveImageUrl(form.imageUrl)}
+                      src={filePreview || resolveImageUrl(form.imageUrl)}
                       alt={form.name || 'Brand preview'}
                       style={{ maxHeight: '68px', maxWidth: '180px', objectFit: 'contain' }}
                       onError={(e) => {
@@ -343,7 +407,7 @@ function AdminBrands() {
               </div>
 
               <div className="d-flex gap-2">
-                <button className="btn btn-primary" type="submit" disabled={saving}>
+                <button className="btn btn-primary" type="submit" disabled={saving || uploading}>
                   {saving
                     ? 'Đang lưu...'
                     : editingId
@@ -354,10 +418,8 @@ function AdminBrands() {
                   <button
                     type="button"
                     className="btn btn-outline-secondary"
-                    onClick={() => {
-                      setEditingId(null);
-                      setForm(emptyForm);
-                    }}
+                    onClick={handleCancel}
+                    disabled={saving || uploading}
                   >
                     Hủy
                   </button>

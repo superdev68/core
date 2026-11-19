@@ -8,35 +8,34 @@ import {
   updateBrand,
   uploadBrandImage
 } from '../services/api';
-import ErrorMessage from '../components/ErrorMessage';
 import Loading from '../components/Loading';
 
-const PRESET_LOGOS = [
-  { name: 'Apple', imageUrl: '/images/brand-logo-img/apple.webp' },
-  { name: 'Dell', imageUrl: '/images/brand-logo-img/del.webp' },
-  { name: 'HP', imageUrl: '/images/brand-logo-img/hp.webp' },
-  { name: 'Asus', imageUrl: '/images/brand-logo-img/asus.webp' },
-  { name: 'MSI', imageUrl: '/images/brand-logo-img/msi.webp' },
-  { name: 'LG', imageUrl: '/images/brand-logo-img/lg.webp' },
-  { name: 'Samsung', imageUrl: '/images/brand-logo-img/samsung.webp' },
-  { name: 'Sony', imageUrl: '/images/brand-logo-img/sony.webp' },
-  { name: 'BenQ', imageUrl: '/images/brand-logo-img/benq.webp' },
-  { name: 'Toshiba', imageUrl: '/images/brand-logo-img/toshiba.webp' },
-  { name: 'Xiaomi', imageUrl: '/images/brand-logo-img/xiaomi.webp' },
-  { name: 'Adidas', imageUrl: '/images/brand-logo-img/adidas.webp' },
-  { name: 'Bvlgari', imageUrl: '/images/brand-logo-img/bvlgari.webp' },
-  { name: 'Dior', imageUrl: '/images/brand-logo-img/dior.webp' },
-  { name: 'Dolce & Gabbana', imageUrl: '/images/brand-logo-img/dolce-gabbana.webp' },
-  { name: 'Gucci', imageUrl: '/images/brand-logo-img/gucci.webp' },
-  { name: "L'Oréal", imageUrl: '/images/brand-logo-img/loreal.webp' },
-  { name: 'Louis Vuitton', imageUrl: '/images/brand-logo-img/louis-vuitton.webp' },
-  { name: 'MAC', imageUrl: '/images/brand-logo-img/mac.webp' },
-  { name: 'Maybelline', imageUrl: '/images/brand-logo-img/maybelline.webp' },
-  { name: 'Patek Philippe', imageUrl: '/images/brand-logo-img/patek-philippe.webp' },
-  { name: 'Puma', imageUrl: '/images/brand-logo-img/puma.webp' },
-  { name: 'Rolex', imageUrl: '/images/brand-logo-img/rolex.webp' },
-  { name: 'Versace', imageUrl: '/images/brand-logo-img/versace.webp' }
-];
+// const PRESET_LOGOS = [
+//   { name: 'Apple', imageUrl: '/images/brand-logo-img/apple.webp' },
+//   { name: 'Dell', imageUrl: '/images/brand-logo-img/del.webp' },
+//   { name: 'HP', imageUrl: '/images/brand-logo-img/hp.webp' },
+//   { name: 'Asus', imageUrl: '/images/brand-logo-img/asus.webp' },
+//   { name: 'MSI', imageUrl: '/images/brand-logo-img/msi.webp' },
+//   { name: 'LG', imageUrl: '/images/brand-logo-img/lg.webp' },
+//   { name: 'Samsung', imageUrl: '/images/brand-logo-img/samsung.webp' },
+//   { name: 'Sony', imageUrl: '/images/brand-logo-img/sony.webp' },
+//   { name: 'BenQ', imageUrl: '/images/brand-logo-img/benq.webp' },
+//   { name: 'Toshiba', imageUrl: '/images/brand-logo-img/toshiba.webp' },
+//   { name: 'Xiaomi', imageUrl: '/images/brand-logo-img/xiaomi.webp' },
+//   { name: 'Adidas', imageUrl: '/images/brand-logo-img/adidas.webp' },
+//   { name: 'Bvlgari', imageUrl: '/images/brand-logo-img/bvlgari.webp' },
+//   { name: 'Dior', imageUrl: '/images/brand-logo-img/dior.webp' },
+//   { name: 'Dolce & Gabbana', imageUrl: '/images/brand-logo-img/dolce-gabbana.webp' },
+//   { name: 'Gucci', imageUrl: '/images/brand-logo-img/gucci.webp' },
+//   { name: "L'Oréal", imageUrl: '/images/brand-logo-img/loreal.webp' },
+//   { name: 'Louis Vuitton', imageUrl: '/images/brand-logo-img/louis-vuitton.webp' },
+//   { name: 'MAC', imageUrl: '/images/brand-logo-img/mac.webp' },
+//   { name: 'Maybelline', imageUrl: '/images/brand-logo-img/maybelline.webp' },
+//   { name: 'Patek Philippe', imageUrl: '/images/brand-logo-img/patek-philippe.webp' },
+//   { name: 'Puma', imageUrl: '/images/brand-logo-img/puma.webp' },
+//   { name: 'Rolex', imageUrl: '/images/brand-logo-img/rolex.webp' },
+//   { name: 'Versace', imageUrl: '/images/brand-logo-img/versace.webp' }
+// ];
 
 const emptyForm = {
   name: '',
@@ -46,10 +45,16 @@ const emptyForm = {
   active: true
 };
 
+const TARGET_VISIBLE_ROWS = 7;
+const HEADER_HEIGHT = 44;
+
 function AdminBrands() {
   const formRef = useRef(null);
+  const filterCardRef = useRef(null);
   const toastTimeoutRef = useRef(null);
   const [leftHeight, setLeftHeight] = useState(0);
+  const [rowHeight, setRowHeight] = useState(74);
+  const [tableMaxHeight, setTableMaxHeight] = useState(HEADER_HEIGHT + 74 * TARGET_VISIBLE_ROWS);
   const [isDesktop, setIsDesktop] = useState(
     typeof window !== 'undefined' ? window.innerWidth >= 992 : true
   );
@@ -63,16 +68,24 @@ function AdminBrands() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState('');
-  const [error, setError] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
+  const [notify, setNotify] = useState(null);
 
-  const loadBrands = () => {
-    setLoading(true);
-    getBrands()
+  const showNotify = (message, type = 'success') => {
+    if (toastTimeoutRef.current) {
+      clearTimeout(toastTimeoutRef.current);
+    }
+    setNotify({ id: Date.now(), message, type });
+    toastTimeoutRef.current = setTimeout(() => setNotify(null), 3500);
+  };
+
+  const loadBrands = (silent = false) => {
+    if (!silent) setLoading(true);
+    return getBrands()
       .then((response) => setBrands(Array.isArray(response.data) ? response.data : []))
-      .catch(() => setError('Không thể tải danh sách thương hiệu.'))
-      .finally(() => setLoading(false));
+      .catch(() => showNotify('Không thể tải danh sách thương hiệu.', 'error'))
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   };
 
   useEffect(() => {
@@ -89,41 +102,63 @@ function AdminBrands() {
 
   useEffect(() => {
     if (!formRef.current) return;
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.target) {
-          setLeftHeight(entry.target.offsetHeight);
-        }
-      }
-    });
+    const updateTableHeight = () => {
+      if (!formRef.current) return;
+      const formH = formRef.current.offsetHeight;
+      const filterH = filterCardRef.current ? filterCardRef.current.offsetHeight + 16 : 86;
+      const availableForTable = Math.max(formH - filterH, HEADER_HEIGHT + 70 * TARGET_VISIBLE_ROWS);
+      // Tính chiều cao mỗi dòng sao cho TARGET_VISIBLE_ROWS dòng cộng với header khớp khít chiều cao form bên trái
+      const exactRowH = (availableForTable - HEADER_HEIGHT) / TARGET_VISIBLE_ROWS;
+      setLeftHeight(formH);
+      setRowHeight(exactRowH);
+      setTableMaxHeight(availableForTable);
+    };
+
+    updateTableHeight();
+    const observer = new ResizeObserver(updateTableHeight);
     observer.observe(formRef.current);
+    if (filterCardRef.current) {
+      observer.observe(filterCardRef.current);
+    }
     return () => observer.disconnect();
   }, []);
 
-  const showSuccess = (msg) => {
-    if (toastTimeoutRef.current) {
-      clearTimeout(toastTimeoutRef.current);
-    }
-    setSuccessMsg(msg);
-    toastTimeoutRef.current = setTimeout(() => setSuccessMsg(''), 3000);
-  };
+  const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'];
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError('');
-    setUploadError('');
+
+    const trimmedName = form.name.trim();
+    if (!trimmedName) {
+      showNotify('Vui lòng nhập tên thương hiệu.', 'error');
+      return;
+    }
+
+    const isDuplicate = brands.some(
+      (b) => b.name && b.name.toLowerCase() === trimmedName.toLowerCase() && b.id !== editingId
+    );
+    if (isDuplicate) {
+      showNotify(`Tên thương hiệu "${trimmedName}" đã tồn tại.`, 'error');
+      return;
+    }
 
     if (!selectedFile && !form.imageUrl.trim()) {
-      setError('Vui lòng chọn file ảnh logo từ máy hoặc nhập/chọn đường dẫn ảnh.');
+      showNotify('Vui lòng chọn file ảnh logo từ máy hoặc nhập đường dẫn ảnh.', 'error');
+      return;
+    }
+
+    const orderNum = Number(form.displayOrder);
+    if (Number.isNaN(orderNum) || orderNum < 0) {
+      showNotify('Thứ tự hiển thị phải là số không âm.', 'error');
       return;
     }
 
     setSaving(true);
     try {
       const formData = new FormData();
-      formData.append('name', form.name.trim());
+      formData.append('name', trimmedName);
       formData.append('description', form.description || '');
-      formData.append('displayOrder', String(Number(form.displayOrder) || 0));
+      formData.append('displayOrder', String(orderNum || 0));
       formData.append('active', String(Boolean(form.active)));
       if (selectedFile) {
         formData.append('image', selectedFile);
@@ -133,26 +168,24 @@ function AdminBrands() {
 
       if (editingId) {
         await updateBrand(editingId, formData);
-        showSuccess('Đã cập nhật thương hiệu thành công!');
+        showNotify('Đã cập nhật thương hiệu thành công!', 'success');
       } else {
         await createBrand(formData);
-        showSuccess('Đã thêm thương hiệu mới thành công!');
+        showNotify('Đã thêm thương hiệu mới thành công!', 'success');
       }
       setForm(emptyForm);
       setSelectedFile(null);
       setFilePreview('');
       setEditingId(null);
-      loadBrands();
+      await loadBrands(true);
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể lưu thương hiệu.');
+      showNotify(err.response?.data?.message || 'Không thể lưu thương hiệu.', 'error');
     } finally {
       setSaving(false);
     }
   };
 
   const handleEdit = (brand) => {
-    setError('');
-    setUploadError('');
     setSelectedFile(null);
     setFilePreview('');
     setEditingId(brand.id);
@@ -171,29 +204,25 @@ function AdminBrands() {
     setForm(emptyForm);
     setSelectedFile(null);
     setFilePreview('');
-    setError('');
-    setUploadError('');
   };
 
   const handleToggleActive = async (brand) => {
-    setError('');
     try {
       const res = await toggleBrandActive(brand.id);
       setBrands((prev) =>
         prev.map((item) => (item.id === brand.id ? res.data : item))
       );
-      showSuccess(
-        `Đã ${res.data.active ? 'bật hiển thị' : 'ẩn'} thương hiệu "${brand.name}".`
+      showNotify(
+        `Đã ${res.data.active ? 'bật hiển thị' : 'ẩn'} thương hiệu "${brand.name}".`,
+        'success'
       );
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể thay đổi trạng thái thương hiệu.');
+      showNotify(err.response?.data?.message || 'Không thể thay đổi trạng thái thương hiệu.', 'error');
     }
   };
 
   const handleDelete = async (brand) => {
     if (!window.confirm(`Bạn có chắc muốn xóa thương hiệu "${brand.name}"?`)) return;
-    setError('');
-    setUploadError('');
     try {
       await deleteBrand(brand.id);
       if (editingId === brand.id) {
@@ -202,15 +231,14 @@ function AdminBrands() {
         setSelectedFile(null);
         setFilePreview('');
       }
-      showSuccess(`Đã xóa thương hiệu "${brand.name}".`);
-      loadBrands();
+      showNotify(`Đã xóa thương hiệu "${brand.name}".`, 'success');
+      loadBrands(true);
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể xóa thương hiệu.');
+      showNotify(err.response?.data?.message || 'Không thể xóa thương hiệu.', 'error');
     }
   };
 
   const handlePresetSelect = (preset) => {
-    setUploadError('');
     setSelectedFile(null);
     setFilePreview('');
     setForm((prev) => ({
@@ -223,11 +251,22 @@ function AdminBrands() {
   const handleFileUpload = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError('Kích thước ảnh tối đa 5MB.');
+
+    const ext = file.name.includes('.')
+      ? file.name.substring(file.name.lastIndexOf('.')).toLowerCase()
+      : '';
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      showNotify('Định dạng file không hợp lệ. Chỉ chấp nhận JPG, JPEG, PNG, GIF, WEBP, SVG.', 'error');
+      event.target.value = '';
       return;
     }
-    setUploadError('');
+
+    if (file.size > 5 * 1024 * 1024) {
+      showNotify('Kích thước ảnh tối đa 5MB.', 'error');
+      event.target.value = '';
+      return;
+    }
+
     setSelectedFile(file);
     setFilePreview(URL.createObjectURL(file));
     event.target.value = '';
@@ -256,11 +295,10 @@ function AdminBrands() {
         </div>
       </div>
 
-      <ErrorMessage message={error} />
-
-      {/* Toast Notification góc trên phía bên phải */}
-      {successMsg && (
+      {/* Toast Notification góc trên phía bên phải (Hỗ trợ cả Success & Error) */}
+      {notify && (
         <div
+          key={notify.id}
           className="position-fixed top-0 end-0 p-3 p-md-4"
           style={{ zIndex: 9999 }}
         >
@@ -268,8 +306,8 @@ function AdminBrands() {
             className="toast show align-items-center bg-white border-0 shadow-lg rounded-4 overflow-hidden"
             role="alert"
             style={{
-              minWidth: '300px',
-              maxWidth: '380px',
+              minWidth: '310px',
+              maxWidth: '400px',
               animation: 'toastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
               boxShadow: '0 12px 32px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06)'
             }}
@@ -280,22 +318,30 @@ function AdminBrands() {
                 style={{
                   width: '38px',
                   height: '38px',
-                  backgroundColor: '#dcfce7',
-                  color: '#16a34a'
+                  backgroundColor: notify.type === 'error' ? '#fee2e2' : '#dcfce7',
+                  color: notify.type === 'error' ? '#dc2626' : '#16a34a'
                 }}
               >
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
+                {notify.type === 'error' ? (
+                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                ) : (
+                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
               </div>
               <div className="flex-grow-1">
-                <div className="fw-bold text-dark" style={{ fontSize: '14px' }}>Thành công</div>
-                <div className="text-secondary small">{successMsg}</div>
+                <div className="fw-bold text-dark" style={{ fontSize: '14px' }}>
+                  {notify.type === 'error' ? 'Thông báo lỗi' : 'Thành công'}
+                </div>
+                <div className="text-secondary small">{notify.message}</div>
               </div>
               <button
                 type="button"
                 className="btn-close ms-2 me-1"
-                onClick={() => setSuccessMsg('')}
+                onClick={() => setNotify(null)}
                 aria-label="Close"
               ></button>
             </div>
@@ -303,8 +349,8 @@ function AdminBrands() {
             <div
               style={{
                 height: '3px',
-                backgroundColor: '#16a34a',
-                animation: 'toastProgress 3s linear forwards'
+                backgroundColor: notify.type === 'error' ? '#dc2626' : '#16a34a',
+                animation: 'toastProgress 3.5s linear forwards'
               }}
             />
           </div>
@@ -314,7 +360,7 @@ function AdminBrands() {
       <div className="row g-4 align-items-start">
         {/* Form Thêm / Sửa Thương Hiệu */}
         <div className="col-lg-5">
-          <form ref={formRef} onSubmit={handleSubmit} className="card border-0 shadow-sm">
+          <form ref={formRef} onSubmit={handleSubmit} noValidate className="card border-0 shadow-sm">
             <div className="card-body p-4">
               <div className="d-flex justify-content-between align-items-center mb-3">
                 <h5 className="mb-0 fw-bold">
@@ -332,7 +378,6 @@ function AdminBrands() {
                   placeholder="VD: Apple, Dell, Asus..."
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  required
                 />
               </div>
 
@@ -376,10 +421,6 @@ function AdminBrands() {
                   )}
                 </div>
 
-                {uploadError && (
-                  <div className="text-danger small mb-2">{uploadError}</div>
-                )}
-
                 <input
                   className="form-control form-control-sm"
                   placeholder="Hoặc dán đường dẫn: /images/brand-logo-img/apple.webp, https://..."
@@ -393,15 +434,15 @@ function AdminBrands() {
               </div>
 
               {/* Xem trước Logo */}
-              {(filePreview || form.imageUrl) && (
-                <div className="mb-3">
-                  <label className="form-label small text-secondary fw-semibold mb-1">
-                    Xem trước Logo:
-                  </label>
-                  <div
-                    className="d-flex align-items-center justify-content-center bg-white border rounded-3 p-3 shadow-sm"
-                    style={{ height: '90px' }}
-                  >
+              <div className="mb-3">
+                <label className="form-label small text-secondary fw-semibold mb-1">
+                  Xem trước Logo:
+                </label>
+                <div
+                  className="d-flex align-items-center justify-content-center bg-white border rounded-3 p-2 shadow-sm"
+                  style={{ height: '88px', minHeight: '88px' }}
+                >
+                  {filePreview || form.imageUrl ? (
                     <img
                       src={filePreview || resolveImageUrl(form.imageUrl)}
                       alt={form.name || 'Brand preview'}
@@ -410,9 +451,16 @@ function AdminBrands() {
                         e.currentTarget.style.display = 'none';
                       }}
                     />
-                  </div>
+                  ) : (
+                    <div className="text-secondary small d-flex flex-column align-items-center justify-content-center opacity-75">
+                      <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" className="mb-1 text-muted">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      <span className="text-muted" style={{ fontSize: '13px' }}>Chưa chọn logo</span>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
 
               <div className="row g-3 mb-3">
                 <div className="col-sm-6">
@@ -444,7 +492,7 @@ function AdminBrands() {
                 <label className="form-label fw-semibold">Mô tả</label>
                 <textarea
                   className="form-control"
-                  rows="2"
+                  rows="3"
                   placeholder="Mô tả ngắn về thương hiệu (tùy chọn)"
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -483,7 +531,7 @@ function AdminBrands() {
               maxHeight: isDesktop && leftHeight > 0 ? `${leftHeight}px` : undefined,
             }}
           >
-            <div className="card border-0 shadow-sm mb-3 flex-shrink-0">
+            <div ref={filterCardRef} className="card border-0 shadow-sm mb-3 flex-shrink-0">
               <div className="card-body p-3">
                 <div className="row g-2 align-items-center">
                   <div className="col-sm-7">
@@ -525,80 +573,99 @@ function AdminBrands() {
               <div className="card border-0 shadow-sm bg-white rounded-4 flex-grow-1 d-flex flex-column overflow-hidden">
                 <div
                   className="table-responsive flex-grow-1 custom-brand-scrollbar"
-                  style={{ overflowY: 'auto' }}
+                  style={{
+                    height: isDesktop ? `${tableMaxHeight}px` : undefined,
+                    maxHeight: isDesktop ? `${tableMaxHeight}px` : undefined,
+                    overflowY: 'auto',
+                    scrollSnapType: 'y proximity',
+                    scrollPaddingTop: `${HEADER_HEIGHT}px`
+                  }}
                 >
                   <table className="table table-hover align-middle mb-0">
                     <thead className="table-light sticky-table-header">
-                      <tr>
-                        <th className="text-center" style={{ width: '80px' }}>Thứ tự</th>
-                        <th className="text-center" style={{ width: '120px' }}>Logo</th>
-                        <th className="text-center">Thương hiệu</th>
-                        <th className="text-center" style={{ width: '130px' }}>Trạng thái</th>
-                        <th className="text-center" style={{ width: '140px' }}>Thao tác</th>
+                      <tr style={{ height: `${HEADER_HEIGHT}px` }}>
+                        <th className="text-center text-nowrap" style={{ width: '75px' }}>Thứ tự</th>
+                        <th className="text-center text-nowrap" style={{ width: '105px' }}>Logo</th>
+                        <th className="text-center text-nowrap">Thương hiệu</th>
+                        <th className="text-center text-nowrap" style={{ width: '130px' }}>Trạng thái</th>
+                        <th className="text-center text-nowrap" style={{ width: '130px' }}>Thao tác</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredBrands.map((brand) => (
-                        <tr key={brand.id} className={!brand.active ? 'opacity-75' : ''}>
-                          <td className="text-center fw-semibold text-secondary">#{brand.displayOrder ?? 0}</td>
-                          <td className="text-center">
-                            <div
-                              className="d-flex align-items-center justify-content-center bg-white border rounded-3 p-1 mx-auto"
-                              style={{ width: '96px', height: '54px' }}
-                            >
-                              <img
-                                src={resolveImageUrl(brand.imageUrl)}
-                                alt={brand.name}
-                                style={{
-                                  maxWidth: '84px',
-                                  maxHeight: '44px',
-                                  objectFit: 'contain'
-                                }}
-                              />
-                            </div>
-                          </td>
-                          <td className="text-center">
-                            <div className="fw-semibold">{brand.name}</div>
-                            {brand.description && (
-                              <div className="small text-secondary text-truncate mx-auto" style={{ maxWidth: '240px' }}>
-                                {brand.description}
+                      {filteredBrands.map((brand, idx) => {
+                        const isLastRow = idx === filteredBrands.length - 1;
+                        return (
+                          <tr
+                            key={brand.id}
+                            className={!brand.active ? 'opacity-75' : ''}
+                            style={{
+                              height: `${rowHeight}px`,
+                              scrollSnapAlign: 'start'
+                            }}
+                          >
+                            <td className={`text-center py-2 fw-semibold text-secondary text-nowrap ${isLastRow ? 'border-bottom-0' : ''}`}>
+                              #{brand.displayOrder ?? 0}
+                            </td>
+                            <td className={`text-center py-2 ${isLastRow ? 'border-bottom-0' : ''}`}>
+                              <div
+                                className="d-flex align-items-center justify-content-center bg-white border rounded-3 p-1 mx-auto"
+                                style={{ width: '84px', height: '46px' }}
+                              >
+                                <img
+                                  src={resolveImageUrl(brand.imageUrl)}
+                                  alt={brand.name}
+                                  style={{
+                                    maxWidth: '74px',
+                                    maxHeight: '38px',
+                                    objectFit: 'contain'
+                                  }}
+                                />
                               </div>
-                            )}
-                          </td>
-                          <td className="text-center">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleActive(brand)}
-                              className={`btn btn-sm rounded-pill px-3 ${
-                                brand.active
+                            </td>
+                            <td className={`text-center py-2 ${isLastRow ? 'border-bottom-0' : ''}`}>
+                              <div className="fw-semibold text-truncate mx-auto" style={{ maxWidth: '180px' }}>
+                                {brand.name}
+                              </div>
+                              {brand.description && (
+                                <div className="small text-secondary text-truncate mx-auto" style={{ maxWidth: '180px' }}>
+                                  {brand.description}
+                                </div>
+                              )}
+                            </td>
+                            <td className={`text-center py-2 text-nowrap ${isLastRow ? 'border-bottom-0' : ''}`}>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleActive(brand)}
+                                className={`btn btn-sm rounded-pill px-3 text-nowrap ${brand.active
                                   ? 'btn-success-subtle text-success border border-success-subtle'
                                   : 'btn-secondary-subtle text-secondary border border-secondary-subtle'
-                              }`}
-                              title="Nhấn để bật/tắt hiển thị trên trang chủ"
-                            >
-                              {brand.active ? '● Hiển thị' : '○ Đang ẩn'}
-                            </button>
-                          </td>
-                          <td className="text-center">
-                            <div className="d-flex justify-content-center gap-2">
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-outline-primary"
-                                onClick={() => handleEdit(brand)}
+                                  }`}
+                                title="Nhấn để bật/tắt hiển thị trên trang chủ"
                               >
-                                Sửa
+                                {brand.active ? '● Hiển thị' : '○ Đang ẩn'}
                               </button>
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-outline-danger"
-                                onClick={() => handleDelete(brand)}
-                              >
-                                Xóa
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                            </td>
+                            <td className={`text-center py-2 text-nowrap ${isLastRow ? 'border-bottom-0' : ''}`}>
+                              <div className="d-flex justify-content-center gap-2 flex-nowrap">
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline-primary text-nowrap"
+                                  onClick={() => handleEdit(brand)}
+                                >
+                                  Sửa
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline-danger text-nowrap"
+                                  onClick={() => handleDelete(brand)}
+                                >
+                                  Xóa
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

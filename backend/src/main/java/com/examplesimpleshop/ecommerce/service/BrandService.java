@@ -118,7 +118,7 @@ public class BrandService {
                 Path targetFile = targetDir.resolve(newFilename);
                 Files.write(targetFile, imageBytes);
 
-                return "/api/uploads/brands/" + newFilename;
+                return "/images/brands/" + newFilename;
             } catch (Exception e) {
                 // Nếu không decode được, trả về nguyên bản
                 return trimmed;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   createBrand,
   deleteBrand,
@@ -47,6 +47,12 @@ const emptyForm = {
 };
 
 function AdminBrands() {
+  const formRef = useRef(null);
+  const toastTimeoutRef = useRef(null);
+  const [leftHeight, setLeftHeight] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(
+    typeof window !== 'undefined' ? window.innerWidth >= 992 : true
+  );
   const [brands, setBrands] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -73,9 +79,33 @@ function AdminBrands() {
     loadBrands();
   }, []);
 
+  useEffect(() => {
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 992);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (!formRef.current) return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target) {
+          setLeftHeight(entry.target.offsetHeight);
+        }
+      }
+    });
+    observer.observe(formRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   const showSuccess = (msg) => {
+    if (toastTimeoutRef.current) {
+      clearTimeout(toastTimeoutRef.current);
+    }
     setSuccessMsg(msg);
-    setTimeout(() => setSuccessMsg(''), 3000);
+    toastTimeoutRef.current = setTimeout(() => setSuccessMsg(''), 3000);
   };
 
   const handleSubmit = async (event) => {
@@ -227,16 +257,64 @@ function AdminBrands() {
       </div>
 
       <ErrorMessage message={error} />
+
+      {/* Toast Notification góc trên phía bên phải */}
       {successMsg && (
-        <div className="alert alert-success border-0 shadow-sm rounded-3 mb-4">
-          {successMsg}
+        <div
+          className="position-fixed top-0 end-0 p-3 p-md-4"
+          style={{ zIndex: 9999 }}
+        >
+          <div
+            className="toast show align-items-center bg-white border-0 shadow-lg rounded-4 overflow-hidden"
+            role="alert"
+            style={{
+              minWidth: '300px',
+              maxWidth: '380px',
+              animation: 'toastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
+              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06)'
+            }}
+          >
+            <div className="d-flex align-items-center p-3">
+              <div
+                className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0 me-3"
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  backgroundColor: '#dcfce7',
+                  color: '#16a34a'
+                }}
+              >
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <div className="flex-grow-1">
+                <div className="fw-bold text-dark" style={{ fontSize: '14px' }}>Thành công</div>
+                <div className="text-secondary small">{successMsg}</div>
+              </div>
+              <button
+                type="button"
+                className="btn-close ms-2 me-1"
+                onClick={() => setSuccessMsg('')}
+                aria-label="Close"
+              ></button>
+            </div>
+            {/* Thanh tiến trình tự tắt */}
+            <div
+              style={{
+                height: '3px',
+                backgroundColor: '#16a34a',
+                animation: 'toastProgress 3s linear forwards'
+              }}
+            />
+          </div>
         </div>
       )}
 
       <div className="row g-4 align-items-start">
         {/* Form Thêm / Sửa Thương Hiệu */}
         <div className="col-lg-5">
-          <form onSubmit={handleSubmit} className="card border-0 shadow-sm">
+          <form ref={formRef} onSubmit={handleSubmit} className="card border-0 shadow-sm">
             <div className="card-body p-4">
               <div className="d-flex justify-content-between align-items-center mb-3">
                 <h5 className="mb-0 fw-bold">
@@ -398,120 +476,135 @@ function AdminBrands() {
 
         {/* Danh sách Thương Hiệu */}
         <div className="col-lg-7">
-          <div className="card border-0 shadow-sm mb-3">
-            <div className="card-body p-3">
-              <div className="row g-2 align-items-center">
-                <div className="col-sm-7">
-                  <input
-                    className="form-control"
-                    placeholder="Tìm kiếm theo tên hoặc mô tả thương hiệu..."
-                    value={keyword}
-                    onChange={(e) => setKeyword(e.target.value)}
-                  />
-                </div>
-                <div className="col-sm-5">
-                  <select
-                    className="form-select"
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                  >
-                    <option value="ALL">Tất cả trạng thái ({brands.length})</option>
-                    <option value="ACTIVE">
-                      Đang hiển thị ({brands.filter((b) => b.active).length})
-                    </option>
-                    <option value="INACTIVE">
-                      Đang ẩn ({brands.filter((b) => !b.active).length})
-                    </option>
-                  </select>
+          <div
+            className="d-flex flex-column"
+            style={{
+              height: isDesktop && leftHeight > 0 ? `${leftHeight}px` : undefined,
+              maxHeight: isDesktop && leftHeight > 0 ? `${leftHeight}px` : undefined,
+            }}
+          >
+            <div className="card border-0 shadow-sm mb-3 flex-shrink-0">
+              <div className="card-body p-3">
+                <div className="row g-2 align-items-center">
+                  <div className="col-sm-7">
+                    <input
+                      className="form-control"
+                      placeholder="Tìm kiếm theo tên hoặc mô tả thương hiệu..."
+                      value={keyword}
+                      onChange={(e) => setKeyword(e.target.value)}
+                    />
+                  </div>
+                  <div className="col-sm-5">
+                    <select
+                      className="form-select"
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                    >
+                      <option value="ALL">Tất cả trạng thái ({brands.length})</option>
+                      <option value="ACTIVE">
+                        Đang hiển thị ({brands.filter((b) => b.active).length})
+                      </option>
+                      <option value="INACTIVE">
+                        Đang ẩn ({brands.filter((b) => !b.active).length})
+                      </option>
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {loading ? (
-            <Loading />
-          ) : filteredBrands.length === 0 ? (
-            <div className="card border-0 shadow-sm bg-white rounded-4 p-5 text-center text-muted">
-              Không tìm thấy thương hiệu nào.
-            </div>
-          ) : (
-            <div className="table-responsive bg-white rounded-4 shadow-sm">
-              <table className="table align-middle mb-0">
-                <thead className="table-light">
-                  <tr>
-                    <th style={{ width: '70px' }}>Thứ tự</th>
-                    <th style={{ width: '120px' }}>Logo</th>
-                    <th>Thương hiệu</th>
-                    <th style={{ width: '130px' }}>Trạng thái</th>
-                    <th style={{ width: '140px' }}>Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredBrands.map((brand) => (
-                    <tr key={brand.id} className={!brand.active ? 'opacity-75' : ''}>
-                      <td className="fw-semibold text-secondary">#{brand.displayOrder ?? 0}</td>
-                      <td>
-                        <div
-                          className="d-flex align-items-center justify-content-center bg-white border rounded-3 p-1"
-                          style={{ width: '96px', height: '54px' }}
-                        >
-                          <img
-                            src={resolveImageUrl(brand.imageUrl)}
-                            alt={brand.name}
-                            style={{
-                              maxWidth: '84px',
-                              maxHeight: '44px',
-                              objectFit: 'contain'
-                            }}
-                          />
-                        </div>
-                      </td>
-                      <td>
-                        <div className="fw-semibold">{brand.name}</div>
-                        {brand.description && (
-                          <div className="small text-secondary text-truncate" style={{ maxWidth: '220px' }}>
-                            {brand.description}
-                          </div>
-                        )}
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleActive(brand)}
-                          className={`btn btn-sm rounded-pill px-3 ${
-                            brand.active
-                              ? 'btn-success-subtle text-success border border-success-subtle'
-                              : 'btn-secondary-subtle text-secondary border border-secondary-subtle'
-                          }`}
-                          title="Nhấn để bật/tắt hiển thị trên trang chủ"
-                        >
-                          {brand.active ? '● Hiển thị' : '○ Đang ẩn'}
-                        </button>
-                      </td>
-                      <td>
-                        <div className="d-flex gap-2">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-primary"
-                            onClick={() => handleEdit(brand)}
-                          >
-                            Sửa
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() => handleDelete(brand)}
-                          >
-                            Xóa
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+            {loading ? (
+              <div className="card border-0 shadow-sm bg-white rounded-4 flex-grow-1 d-flex align-items-center justify-content-center p-5">
+                <Loading />
+              </div>
+            ) : filteredBrands.length === 0 ? (
+              <div className="card border-0 shadow-sm bg-white rounded-4 p-5 text-center text-muted flex-grow-1 d-flex align-items-center justify-content-center">
+                Không tìm thấy thương hiệu nào.
+              </div>
+            ) : (
+              <div className="card border-0 shadow-sm bg-white rounded-4 flex-grow-1 d-flex flex-column overflow-hidden">
+                <div
+                  className="table-responsive flex-grow-1 custom-brand-scrollbar"
+                  style={{ overflowY: 'auto' }}
+                >
+                  <table className="table table-hover align-middle mb-0">
+                    <thead className="table-light sticky-table-header">
+                      <tr>
+                        <th className="text-center" style={{ width: '80px' }}>Thứ tự</th>
+                        <th className="text-center" style={{ width: '120px' }}>Logo</th>
+                        <th className="text-center">Thương hiệu</th>
+                        <th className="text-center" style={{ width: '130px' }}>Trạng thái</th>
+                        <th className="text-center" style={{ width: '140px' }}>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredBrands.map((brand) => (
+                        <tr key={brand.id} className={!brand.active ? 'opacity-75' : ''}>
+                          <td className="text-center fw-semibold text-secondary">#{brand.displayOrder ?? 0}</td>
+                          <td className="text-center">
+                            <div
+                              className="d-flex align-items-center justify-content-center bg-white border rounded-3 p-1 mx-auto"
+                              style={{ width: '96px', height: '54px' }}
+                            >
+                              <img
+                                src={resolveImageUrl(brand.imageUrl)}
+                                alt={brand.name}
+                                style={{
+                                  maxWidth: '84px',
+                                  maxHeight: '44px',
+                                  objectFit: 'contain'
+                                }}
+                              />
+                            </div>
+                          </td>
+                          <td className="text-center">
+                            <div className="fw-semibold">{brand.name}</div>
+                            {brand.description && (
+                              <div className="small text-secondary text-truncate mx-auto" style={{ maxWidth: '240px' }}>
+                                {brand.description}
+                              </div>
+                            )}
+                          </td>
+                          <td className="text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleActive(brand)}
+                              className={`btn btn-sm rounded-pill px-3 ${
+                                brand.active
+                                  ? 'btn-success-subtle text-success border border-success-subtle'
+                                  : 'btn-secondary-subtle text-secondary border border-secondary-subtle'
+                              }`}
+                              title="Nhấn để bật/tắt hiển thị trên trang chủ"
+                            >
+                              {brand.active ? '● Hiển thị' : '○ Đang ẩn'}
+                            </button>
+                          </td>
+                          <td className="text-center">
+                            <div className="d-flex justify-content-center gap-2">
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline-primary"
+                                onClick={() => handleEdit(brand)}
+                              >
+                                Sửa
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline-danger"
+                                onClick={() => handleDelete(brand)}
+                              >
+                                Xóa
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </main>

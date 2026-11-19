@@ -3,6 +3,7 @@ import {
   createBrand,
   deleteBrand,
   getBrands,
+  resolveImageUrl,
   toggleBrandActive,
   updateBrand
 } from '../services/api';
@@ -293,7 +294,7 @@ function AdminBrands() {
                     style={{ height: '90px' }}
                   >
                     <img
-                      src={form.imageUrl}
+                      src={resolveImageUrl(form.imageUrl)}
                       alt={form.name || 'Brand preview'}
                       style={{ maxHeight: '68px', maxWidth: '180px', objectFit: 'contain' }}
                       onError={(e) => {
@@ -426,7 +427,7 @@ function AdminBrands() {
                           style={{ width: '96px', height: '54px' }}
                         >
                           <img
-                            src={brand.imageUrl}
+                            src={resolveImageUrl(brand.imageUrl)}
                             alt={brand.name}
                             style={{
                               maxWidth: '84px',

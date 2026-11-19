@@ -1,0 +1,491 @@
+import { useEffect, useState } from 'react';
+import {
+  createBrand,
+  deleteBrand,
+  getBrands,
+  toggleBrandActive,
+  updateBrand
+} from '../services/api';
+import ErrorMessage from '../components/ErrorMessage';
+import Loading from '../components/Loading';
+
+const PRESET_LOGOS = [
+  { name: 'Apple', imageUrl: '/images/brand-logo-img/apple.webp' },
+  { name: 'Dell', imageUrl: '/images/brand-logo-img/del.webp' },
+  { name: 'HP', imageUrl: '/images/brand-logo-img/hp.webp' },
+  { name: 'Asus', imageUrl: '/images/brand-logo-img/asus.webp' },
+  { name: 'MSI', imageUrl: '/images/brand-logo-img/msi.webp' },
+  { name: 'LG', imageUrl: '/images/brand-logo-img/lg.webp' },
+  { name: 'Samsung', imageUrl: '/images/brand-logo-img/samsung.webp' },
+  { name: 'Sony', imageUrl: '/images/brand-logo-img/sony.webp' },
+  { name: 'BenQ', imageUrl: '/images/brand-logo-img/benq.webp' },
+  { name: 'Toshiba', imageUrl: '/images/brand-logo-img/toshiba.webp' },
+  { name: 'Xiaomi', imageUrl: '/images/brand-logo-img/xiaomi.webp' },
+  { name: 'Adidas', imageUrl: '/images/brand-logo-img/adidas.webp' },
+  { name: 'Bvlgari', imageUrl: '/images/brand-logo-img/bvlgari.webp' },
+  { name: 'Dior', imageUrl: '/images/brand-logo-img/dior.webp' },
+  { name: 'Dolce & Gabbana', imageUrl: '/images/brand-logo-img/dolce-gabbana.webp' },
+  { name: 'Gucci', imageUrl: '/images/brand-logo-img/gucci.webp' },
+  { name: "L'Oréal", imageUrl: '/images/brand-logo-img/loreal.webp' },
+  { name: 'Louis Vuitton', imageUrl: '/images/brand-logo-img/louis-vuitton.webp' },
+  { name: 'MAC', imageUrl: '/images/brand-logo-img/mac.webp' },
+  { name: 'Maybelline', imageUrl: '/images/brand-logo-img/maybelline.webp' },
+  { name: 'Patek Philippe', imageUrl: '/images/brand-logo-img/patek-philippe.webp' },
+  { name: 'Puma', imageUrl: '/images/brand-logo-img/puma.webp' },
+  { name: 'Rolex', imageUrl: '/images/brand-logo-img/rolex.webp' },
+  { name: 'Versace', imageUrl: '/images/brand-logo-img/versace.webp' }
+];
+
+const emptyForm = {
+  name: '',
+  imageUrl: '',
+  description: '',
+  displayOrder: 0,
+  active: true
+};
+
+function AdminBrands() {
+  const [brands, setBrands] = useState([]);
+  const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState(null);
+  const [keyword, setKeyword] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+
+  const loadBrands = () => {
+    setLoading(true);
+    getBrands()
+      .then((response) => setBrands(Array.isArray(response.data) ? response.data : []))
+      .catch(() => setError('Không thể tải danh sách thương hiệu.'))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadBrands();
+  }, []);
+
+  const showSuccess = (msg) => {
+    setSuccessMsg(msg);
+    setTimeout(() => setSuccessMsg(''), 3000);
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError('');
+    setSaving(true);
+    try {
+      const payload = {
+        ...form,
+        displayOrder: Number(form.displayOrder) || 0,
+        active: Boolean(form.active)
+      };
+      if (editingId) {
+        await updateBrand(editingId, payload);
+        showSuccess('Đã cập nhật thương hiệu thành công!');
+      } else {
+        await createBrand(payload);
+        showSuccess('Đã thêm thương hiệu mới thành công!');
+      }
+      setForm(emptyForm);
+      setEditingId(null);
+      loadBrands();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Không thể lưu thương hiệu.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleEdit = (brand) => {
+    setError('');
+    setEditingId(brand.id);
+    setForm({
+      name: brand.name || '',
+      imageUrl: brand.imageUrl || '',
+      description: brand.description || '',
+      displayOrder: brand.displayOrder ?? 0,
+      active: brand.active !== false
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleToggleActive = async (brand) => {
+    setError('');
+    try {
+      const res = await toggleBrandActive(brand.id);
+      setBrands((prev) =>
+        prev.map((item) => (item.id === brand.id ? res.data : item))
+      );
+      showSuccess(
+        `Đã ${res.data.active ? 'bật hiển thị' : 'ẩn'} thương hiệu "${brand.name}".`
+      );
+    } catch (err) {
+      setError(err.response?.data?.message || 'Không thể thay đổi trạng thái thương hiệu.');
+    }
+  };
+
+  const handleDelete = async (brand) => {
+    if (!window.confirm(`Bạn có chắc muốn xóa thương hiệu "${brand.name}"?`)) return;
+    setError('');
+    try {
+      await deleteBrand(brand.id);
+      if (editingId === brand.id) {
+        setEditingId(null);
+        setForm(emptyForm);
+      }
+      showSuccess(`Đã xóa thương hiệu "${brand.name}".`);
+      loadBrands();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Không thể xóa thương hiệu.');
+    }
+  };
+
+  const handlePresetSelect = (preset) => {
+    setForm((prev) => ({
+      ...prev,
+      name: prev.name ? prev.name : preset.name,
+      imageUrl: preset.imageUrl
+    }));
+  };
+
+  const handleFileUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Kích thước ảnh tối đa 2MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setForm((prev) => ({ ...prev, imageUrl: reader.result }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const filteredBrands = brands.filter((brand) => {
+    const matchKeyword =
+      !keyword.trim() ||
+      (brand.name && brand.name.toLowerCase().includes(keyword.toLowerCase())) ||
+      (brand.description && brand.description.toLowerCase().includes(keyword.toLowerCase()));
+    const matchStatus =
+      statusFilter === 'ALL' ||
+      (statusFilter === 'ACTIVE' && brand.active) ||
+      (statusFilter === 'INACTIVE' && !brand.active);
+    return matchKeyword && matchStatus;
+  });
+
+  return (
+    <main className="container py-5">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <h1 className="section-title mb-1">Brand Management (Quản lý thương hiệu)</h1>
+          <p className="text-secondary mb-0">
+            Thêm, chỉnh sửa, thay đổi logo, sắp xếp thứ tự và bật/tắt thương hiệu hiển thị trên trang khách hàng.
+          </p>
+        </div>
+      </div>
+
+      <ErrorMessage message={error} />
+      {successMsg && (
+        <div className="alert alert-success border-0 shadow-sm rounded-3 mb-4">
+          {successMsg}
+        </div>
+      )}
+
+      <div className="row g-4 align-items-start">
+        {/* Form Thêm / Sửa Thương Hiệu */}
+        <div className="col-lg-5">
+          <form onSubmit={handleSubmit} className="card border-0 shadow-sm">
+            <div className="card-body p-4">
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <h5 className="mb-0 fw-bold">
+                  {editingId ? `Chỉnh sửa thương hiệu #${editingId}` : 'Thêm thương hiệu mới'}
+                </h5>
+                {editingId && (
+                  <span className="badge bg-primary-subtle text-primary">Đang chỉnh sửa</span>
+                )}
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label fw-semibold">Tên thương hiệu *</label>
+                <input
+                  className="form-control"
+                  placeholder="VD: Apple, Dell, Asus..."
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label fw-semibold">
+                  Đường dẫn Logo (URL) hoặc tải ảnh từ máy *
+                </label>
+                <input
+                  className="form-control mb-2"
+                  placeholder="/images/brand-logo-img/apple.webp hoặc https://..."
+                  value={form.imageUrl}
+                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                  required
+                />
+                <div className="d-flex align-items-center gap-2">
+                  <label className="btn btn-sm btn-outline-secondary mb-0">
+                    📁 Tải ảnh từ máy
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="d-none"
+                      onChange={handleFileUpload}
+                    />
+                  </label>
+                  <span className="text-secondary small">
+                    Hoặc chọn nhanh từ thư viện logo có sẵn bên dưới
+                  </span>
+                </div>
+              </div>
+
+              {/* Chọn nhanh logo có sẵn */}
+              <div className="mb-3">
+                <label className="form-label small text-secondary fw-semibold mb-1">
+                  Chọn nhanh mẫu logo có sẵn (Click để chọn):
+                </label>
+                <div
+                  className="d-flex flex-wrap gap-2 p-2 bg-light rounded-3 border"
+                  style={{ maxHeight: '150px', overflowY: 'auto' }}
+                >
+                  {PRESET_LOGOS.map((preset) => {
+                    const isSelected = form.imageUrl === preset.imageUrl;
+                    return (
+                      <button
+                        key={preset.imageUrl}
+                        type="button"
+                        onClick={() => handlePresetSelect(preset)}
+                        className={`btn btn-sm d-flex align-items-center gap-1 bg-white border ${
+                          isSelected ? 'border-primary border-2 shadow-sm' : ''
+                        }`}
+                        title={`Chọn logo ${preset.name}`}
+                      >
+                        <img
+                          src={preset.imageUrl}
+                          alt={preset.name}
+                          style={{ width: '32px', height: '18px', objectFit: 'contain' }}
+                        />
+                        <span className="small">{preset.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Xem trước Logo */}
+              {form.imageUrl && (
+                <div className="mb-3">
+                  <label className="form-label small text-secondary fw-semibold mb-1">
+                    Xem trước Logo:
+                  </label>
+                  <div
+                    className="d-flex align-items-center justify-content-center bg-white border rounded-3 p-3 shadow-sm"
+                    style={{ height: '90px' }}
+                  >
+                    <img
+                      src={form.imageUrl}
+                      alt={form.name || 'Brand preview'}
+                      style={{ maxHeight: '68px', maxWidth: '180px', objectFit: 'contain' }}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="row g-3 mb-3">
+                <div className="col-sm-6">
+                  <label className="form-label fw-semibold">Thứ tự hiển thị</label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    value={form.displayOrder}
+                    onChange={(e) => setForm({ ...form, displayOrder: e.target.value })}
+                  />
+                </div>
+                <div className="col-sm-6 d-flex align-items-end">
+                  <div className="form-check form-switch mb-2">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      id="brandActiveSwitch"
+                      checked={Boolean(form.active)}
+                      onChange={(e) => setForm({ ...form, active: e.target.checked })}
+                    />
+                    <label className="form-check-label fw-semibold" htmlFor="brandActiveSwitch">
+                      {form.active ? 'Đang hiển thị' : 'Đang ẩn'}
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label fw-semibold">Mô tả</label>
+                <textarea
+                  className="form-control"
+                  rows="2"
+                  placeholder="Mô tả ngắn về thương hiệu (tùy chọn)"
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                />
+              </div>
+
+              <div className="d-flex gap-2">
+                <button className="btn btn-primary" type="submit" disabled={saving}>
+                  {saving
+                    ? 'Đang lưu...'
+                    : editingId
+                      ? 'Cập nhật thương hiệu'
+                      : '+ Thêm thương hiệu'}
+                </button>
+                {editingId && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={() => {
+                      setEditingId(null);
+                      setForm(emptyForm);
+                    }}
+                  >
+                    Hủy
+                  </button>
+                )}
+              </div>
+            </div>
+          </form>
+        </div>
+
+        {/* Danh sách Thương Hiệu */}
+        <div className="col-lg-7">
+          <div className="card border-0 shadow-sm mb-3">
+            <div className="card-body p-3">
+              <div className="row g-2 align-items-center">
+                <div className="col-sm-7">
+                  <input
+                    className="form-control"
+                    placeholder="Tìm kiếm theo tên hoặc mô tả thương hiệu..."
+                    value={keyword}
+                    onChange={(e) => setKeyword(e.target.value)}
+                  />
+                </div>
+                <div className="col-sm-5">
+                  <select
+                    className="form-select"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                  >
+                    <option value="ALL">Tất cả trạng thái ({brands.length})</option>
+                    <option value="ACTIVE">
+                      Đang hiển thị ({brands.filter((b) => b.active).length})
+                    </option>
+                    <option value="INACTIVE">
+                      Đang ẩn ({brands.filter((b) => !b.active).length})
+                    </option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {loading ? (
+            <Loading />
+          ) : filteredBrands.length === 0 ? (
+            <div className="card border-0 shadow-sm bg-white rounded-4 p-5 text-center text-muted">
+              Không tìm thấy thương hiệu nào.
+            </div>
+          ) : (
+            <div className="table-responsive bg-white rounded-4 shadow-sm">
+              <table className="table align-middle mb-0">
+                <thead className="table-light">
+                  <tr>
+                    <th style={{ width: '70px' }}>Thứ tự</th>
+                    <th style={{ width: '120px' }}>Logo</th>
+                    <th>Thương hiệu</th>
+                    <th style={{ width: '130px' }}>Trạng thái</th>
+                    <th style={{ width: '140px' }}>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredBrands.map((brand) => (
+                    <tr key={brand.id} className={!brand.active ? 'opacity-75' : ''}>
+                      <td className="fw-semibold text-secondary">#{brand.displayOrder ?? 0}</td>
+                      <td>
+                        <div
+                          className="d-flex align-items-center justify-content-center bg-white border rounded-3 p-1"
+                          style={{ width: '96px', height: '54px' }}
+                        >
+                          <img
+                            src={brand.imageUrl}
+                            alt={brand.name}
+                            style={{
+                              maxWidth: '84px',
+                              maxHeight: '44px',
+                              objectFit: 'contain'
+                            }}
+                          />
+                        </div>
+                      </td>
+                      <td>
+                        <div className="fw-semibold">{brand.name}</div>
+                        {brand.description && (
+                          <div className="small text-secondary text-truncate" style={{ maxWidth: '220px' }}>
+                            {brand.description}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleActive(brand)}
+                          className={`btn btn-sm rounded-pill px-3 ${
+                            brand.active
+                              ? 'btn-success-subtle text-success border border-success-subtle'
+                              : 'btn-secondary-subtle text-secondary border border-secondary-subtle'
+                          }`}
+                          title="Nhấn để bật/tắt hiển thị trên trang chủ"
+                        >
+                          {brand.active ? '● Hiển thị' : '○ Đang ẩn'}
+                        </button>
+                      </td>
+                      <td>
+                        <div className="d-flex gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-primary"
+                            onClick={() => handleEdit(brand)}
+                          >
+                            Sửa
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-danger"
+                            onClick={() => handleDelete(brand)}
+                          >
+                            Xóa
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default AdminBrands;

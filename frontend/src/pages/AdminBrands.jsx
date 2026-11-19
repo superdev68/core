@@ -272,7 +272,7 @@ function AdminBrands() {
                         title={`Chọn logo ${preset.name}`}
                       >
                         <img
-                          src={preset.imageUrl}
+                          src={resolveImageUrl(preset.imageUrl)}
                           alt={preset.name}
                           style={{ width: '32px', height: '18px', objectFit: 'contain' }}
                         />

@@ -314,39 +314,6 @@ function AdminBrands() {
                 />
               </div>
 
-              {/* Chọn nhanh logo có sẵn */}
-              <div className="mb-3">
-                <label className="form-label small text-secondary fw-semibold mb-1">
-                  Chọn nhanh mẫu logo có sẵn (Click để chọn):
-                </label>
-                <div
-                  className="d-flex flex-wrap gap-2 p-2 bg-light rounded-3 border"
-                  style={{ maxHeight: '150px', overflowY: 'auto' }}
-                >
-                  {PRESET_LOGOS.map((preset) => {
-                    const isSelected = !selectedFile && form.imageUrl === preset.imageUrl;
-                    return (
-                      <button
-                        key={preset.imageUrl}
-                        type="button"
-                        onClick={() => handlePresetSelect(preset)}
-                        className={`btn btn-sm d-flex align-items-center gap-1 bg-white border ${
-                          isSelected ? 'border-primary border-2 shadow-sm' : ''
-                        }`}
-                        title={`Chọn logo ${preset.name}`}
-                      >
-                        <img
-                          src={resolveImageUrl(preset.imageUrl)}
-                          alt={preset.name}
-                          style={{ width: '32px', height: '18px', objectFit: 'contain' }}
-                        />
-                        <span className="small">{preset.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* Xem trước Logo */}
               {(filePreview || form.imageUrl) && (
                 <div className="mb-3">

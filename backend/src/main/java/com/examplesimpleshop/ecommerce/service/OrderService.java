@@ -8,6 +8,7 @@ import com.examplesimpleshop.ecommerce.entity.OrderItem;
 import com.examplesimpleshop.ecommerce.entity.OrderStatus;
 import com.examplesimpleshop.ecommerce.entity.Product;
 import com.examplesimpleshop.ecommerce.entity.User;
+import com.examplesimpleshop.ecommerce.event.OrderCreatedEvent;
 import com.examplesimpleshop.ecommerce.repository.OrderRepository;
 import com.examplesimpleshop.ecommerce.repository.ProductRepository;
 import com.examplesimpleshop.ecommerce.repository.UserRepository;
@@ -15,6 +16,7 @@ import com.examplesimpleshop.ecommerce.service.base.BaseListService;
 import com.examplesimpleshop.ecommerce.service.ext.PaymentService;
 import com.examplesimpleshop.ecommerce.util.FilterUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -22,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -34,14 +35,16 @@ public class OrderService extends BaseListService<Order, ListOrdersRequest> {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
     private final PaymentService paymentService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public OrderService(OrderRepository orderRepository, ProductRepository productRepository,
-                        UserRepository userRepository, PaymentService paymentService
+                        UserRepository userRepository, PaymentService paymentService, ApplicationEventPublisher eventPublisher
     ) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.paymentService = paymentService;
+        this.eventPublisher = eventPublisher;
     }
 
     public List<Order> getAll() {
@@ -112,7 +115,20 @@ public class OrderService extends BaseListService<Order, ListOrdersRequest> {
             order.setPaymentLinkId(paymentLink.getPaymentLinkId());
             order.setCheckoutUrl(paymentLink.getCheckoutUrl());
         }
-        return orderRepository.save(order);
+        Order saved = orderRepository.save(order);
+        // publish order created event.
+        eventPublisher.publishEvent(new OrderCreatedEvent(
+                saved.getOrderCode(),
+                saved.getCustomerName(),
+                saved.getPhone(),
+                String.join(", ", saved.getAddress(), saved.getCity(), saved.getState()),
+                saved.getTotalAmount(),
+                saved.getCheckoutUrl(),
+                saved.getItems().stream()
+                        .map(i -> new OrderCreatedEvent.Line(
+                                i.getProduct().getName(), i.getQuantity(), i.getPrice()))
+                        .toList()));
+        return saved;
     }
 
     @Transactional

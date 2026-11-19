@@ -49,4 +49,12 @@ public class Product {
         this.imageUrl = imageUrl;
         this.category = category;
     }
+
+    public String getImageUrl() {
+        if (this.imageUrl != null && !this.imageUrl.startsWith("http://") && !this.imageUrl.startsWith("https://")) {
+            String path = this.imageUrl.startsWith("/") ? this.imageUrl : "/" + this.imageUrl;
+            return "http://localhost:8181" + path;
+        }
+        return this.imageUrl;
+    }
 }

@@ -22,6 +22,9 @@ public class BrandService {
     @Value("${app.upload.dir:public/uploads}")
     private String uploadDir;
 
+    @Value("${app.base-url}")
+    private String baseUrl;
+
     private final BrandRepository brandRepository;
 
     public BrandService(BrandRepository brandRepository) {
@@ -109,7 +112,7 @@ public class BrandService {
 
                 byte[] imageBytes = Base64.getDecoder().decode(base64Data);
 
-                Path targetDir = Paths.get(uploadDir, "brands").toAbsolutePath().normalize();
+                Path targetDir = Paths.get(uploadDir).toAbsolutePath().normalize();
                 if (!Files.exists(targetDir)) {
                     Files.createDirectories(targetDir);
                 }
@@ -118,7 +121,7 @@ public class BrandService {
                 Path targetFile = targetDir.resolve(newFilename);
                 Files.write(targetFile, imageBytes);
 
-                return "/images/brands/" + newFilename;
+                return baseUrl + "/images/" + newFilename;
             } catch (Exception e) {
                 // Nếu không decode được, trả về nguyên bản
                 return trimmed;

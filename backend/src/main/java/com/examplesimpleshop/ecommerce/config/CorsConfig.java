@@ -32,21 +32,21 @@ public class CorsConfig implements WebMvcConfigurer {
         Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
 
         // 1. Phục vụ các file trong classpath tĩnh hoặc ngoài ổ cứng (VD: /public/images/brand-logo-img/apple.webp)
-        registry.addResourceHandler("/public/**")
+        registry.addResourceHandler("/public/**", "/api/public/**")
                 .addResourceLocations(
                         "classpath:/static/",
                         "file:" + publicPath.toString() + "/"
                 );
 
         // 2. Phục vụ trực tiếp /images/** từ JAR (classpath:/static/images/) và ổ cứng ngoài
-        registry.addResourceHandler("/images/**")
+        registry.addResourceHandler("/images/**", "/api/images/**")
                 .addResourceLocations(
                         "classpath:/static/images/",
                         "file:" + publicPath.resolve("images").toString() + "/"
                 );
 
         // 3. Phục vụ thư mục uploads/** (VD: /uploads/products/xyz.jpg)
-        registry.addResourceHandler("/uploads/**")
+        registry.addResourceHandler("/uploads/**", "/api/uploads/**")
                 .addResourceLocations("file:" + uploadPath.toString() + "/");
     }
 }

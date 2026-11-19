@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { resolveImageUrl } from '../services/api';
 
 function ProductCard({ product, onAddToCart }) {
   const outOfStock = product.stock <= 0;
@@ -6,7 +7,7 @@ function ProductCard({ product, onAddToCart }) {
   return (
     <div className="card product-card h-100 border-0 shadow-sm">
       <img
-        src={product.imageUrl}
+        src={resolveImageUrl(product.imageUrl)}
         className="card-img-top product-image"
         alt={product.name}
         onError={(event) => {

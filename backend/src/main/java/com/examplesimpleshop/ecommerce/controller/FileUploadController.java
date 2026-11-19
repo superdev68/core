@@ -57,16 +57,8 @@ public class FileUploadController {
 
             Files.copy(file.getInputStream(), targetFile, StandardCopyOption.REPLACE_EXISTING);
 
-            // Xây dựng URL công khai trả về cho client
-            String scheme = request.getScheme();
-            String serverName = request.getServerName();
-            int serverPort = request.getServerPort();
-
-            boolean isDefaultPort = (scheme.equalsIgnoreCase("http") && serverPort == 80)
-                    || (scheme.equalsIgnoreCase("https") && serverPort == 443);
-
-            String portPart = isDefaultPort ? "" : (":" + serverPort);
-            String fileUrl = scheme + "://" + serverName + portPart + "/uploads/" + safeFolder + "/" + newFilename;
+            // Xây dựng URL công khai trả về cho client (dùng /api/uploads/... để đi qua proxy /api trên production)
+            String fileUrl = "/api/uploads/" + safeFolder + "/" + newFilename;
 
             Map<String, Object> response = new HashMap<>();
             response.put("url", fileUrl);

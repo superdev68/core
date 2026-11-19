@@ -8,11 +8,20 @@ export const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
 
 export const resolveImageUrl = (url) => {
   if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  if (url.startsWith('/public/') || url.startsWith('/images/') || url.startsWith('/uploads/')) {
-    return `${BACKEND_ORIGIN}${url}`;
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+    return url;
   }
-  return url;
+  const normalizedUrl = url.replace(/^\/public\/images\//, '/images/');
+  if (normalizedUrl.startsWith('/api/')) {
+    return `${BACKEND_ORIGIN}${normalizedUrl}`;
+  }
+  if (normalizedUrl.startsWith('/uploads/')) {
+    return `${API_BASE_URL}${normalizedUrl}`;
+  }
+  if (normalizedUrl.startsWith('/public/') || normalizedUrl.startsWith('/images/')) {
+    return `${BACKEND_ORIGIN}${normalizedUrl}`;
+  }
+  return normalizedUrl;
 };
 
 const api = axios.create({

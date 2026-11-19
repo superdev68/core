@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getProduct } from '../services/api';
+import { getProduct, resolveImageUrl } from '../services/api';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 
@@ -29,7 +29,7 @@ function ProductDetails({ onAddToCart }) {
       <Link to="/products" className="text-decoration-none">← Back to products</Link>
       <div className="row g-5 mt-1 align-items-center">
         <div className="col-lg-6">
-          <img src={product.imageUrl} alt={product.name} className="img-fluid rounded-4 shadow-sm details-image" onError={(event) => { event.currentTarget.src = 'https://placehold.co/900x650?text=SimpleShop'; }} />
+          <img src={resolveImageUrl(product.imageUrl)} alt={product.name} className="img-fluid rounded-4 shadow-sm details-image" onError={(event) => { event.currentTarget.src = 'https://placehold.co/900x650?text=SimpleShop'; }} />
         </div>
         <div className="col-lg-6">
           <span className="badge text-bg-light mb-2">{product.category?.name}</span>

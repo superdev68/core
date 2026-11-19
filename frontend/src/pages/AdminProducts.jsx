@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { deleteProduct, getProducts } from '../services/api';
+import { deleteProduct, getProducts, resolveImageUrl } from '../services/api';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 
@@ -47,7 +47,7 @@ function AdminProducts() {
             <tbody>
               {filtered.map((product) => (
                 <tr key={product.id}>
-                  <td><img className="admin-thumb" src={product.imageUrl} alt={product.name} /></td>
+                  <td><img className="admin-thumb" src={resolveImageUrl(product.imageUrl)} alt={product.name} /></td>
                   <td><div className="fw-semibold">{product.name}</div><div className="small text-secondary">ID: {product.id}</div></td>
                   <td>{product.category?.name}</td>
                   <td>₹{Number(product.price).toLocaleString('en-IN')}</td>

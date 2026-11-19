@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { uploadImage } from '../services/api';
+import { resolveImageUrl, uploadImage } from '../services/api';
 
 const emptyForm = {
   name: '',
@@ -127,7 +127,7 @@ function ProductForm({ categories, initialProduct, onSubmit, submitLabel }) {
           {form.imageUrl && (
             <div className="mt-2 position-relative d-inline-block">
               <img 
-                src={form.imageUrl} 
+                src={resolveImageUrl(form.imageUrl)} 
                 alt="Product preview" 
                 className="img-thumbnail"
                 style={{ width: '130px', height: '130px', objectFit: 'cover' }}

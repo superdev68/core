@@ -80,6 +80,30 @@ CREATE TABLE IF NOT EXISTS contacts (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS brands (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL UNIQUE,
+    image_url LONGTEXT NOT NULL,
+    description VARCHAR(500),
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    display_order INT NOT NULL DEFAULT 0,
+    created_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    modified_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+INSERT IGNORE INTO brands (id, name, image_url, description, active, display_order) VALUES
+(1, 'Apple', '/images/brand-logo-img/apple.webp', 'Apple MacBook, iMac, iPad & Accessories', TRUE, 1),
+(2, 'Dell', '/images/brand-logo-img/del.webp', 'Dell XPS, Inspiron & Alienware Laptops', TRUE, 2),
+(3, 'HP', '/images/brand-logo-img/hp.webp', 'HP Spectre, Envy & Pavilion Laptops', TRUE, 3),
+(4, 'Asus', '/images/brand-logo-img/asus.webp', 'Asus ZenBook, ROG & VivoBook', TRUE, 4),
+(5, 'MSI', '/images/brand-logo-img/msi.webp', 'MSI Gaming & Creator Laptops', TRUE, 5),
+(6, 'LG', '/images/brand-logo-img/lg.webp', 'LG Gram Laptops & UltraFine Monitors', TRUE, 6),
+(7, 'Samsung', '/images/brand-logo-img/samsung.webp', 'Samsung Galaxy Book, Monitors & SSD', TRUE, 7),
+(8, 'Sony', '/images/brand-logo-img/sony.webp', 'Sony Audio, Cameras & Electronics', TRUE, 8),
+(9, 'BenQ', '/images/brand-logo-img/benq.webp', 'BenQ Monitors & Projectors', TRUE, 9),
+(10, 'Toshiba', '/images/brand-logo-img/toshiba.webp', 'Toshiba Storage & Electronics', TRUE, 10),
+(11, 'Xiaomi', '/images/brand-logo-img/xiaomi.webp', 'Xiaomi Smart Devices & Accessories', TRUE, 11);
+
 INSERT IGNORE INTO categories (id, name, description) VALUES
 (1, 'Electronics', 'Gadgets and electronic devices'),
 (2, 'Clothing', 'Everyday clothes and footwear'),

@@ -22,6 +22,7 @@ import AdminOrders from './pages/AdminOrders';
 import AdminOrderDetails from './pages/AdminOrderDetails';
 import AdminUsers from './pages/AdminUsers';
 import AdminContacts from './pages/AdminContacts';
+import AdminBrands from './pages/AdminBrands';
 
 function getStoredUser() {
   try {
@@ -127,6 +128,7 @@ function App() {
             <Route path="/admin/orders/:id" element={<AdminOrderDetails />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/contacts" element={<AdminContacts />} />
+            <Route path="/admin/brands" element={<AdminBrands />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

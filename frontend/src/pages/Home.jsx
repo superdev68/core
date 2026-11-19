@@ -14,8 +14,8 @@ function Home({ onAddToCart }) {
   useEffect(() => {
     Promise.all([getProducts(), getCategories()])
       .then(([productResponse, categoryResponse]) => {
-        setProducts(productResponse.data);
-        setCategories(categoryResponse.data);
+        setProducts(Array.isArray(productResponse.data) ? productResponse.data : []);
+        setCategories(Array.isArray(categoryResponse.data) ? categoryResponse.data : []);
       })
       .catch(() => setError('Could not load the home page data. Make sure the backend is running.'))
       .finally(() => setLoading(false));

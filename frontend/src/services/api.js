@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-export const API_BASE_URL = '/api';
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? 'http://localhost:8181/api' : '/api');
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -38,3 +40,10 @@ export const getDashboardCounts = () => api.get('/dashboard/counts');
 export const getContacts = () => api.get('/contacts');
 export const updateContactStatus = (id, status) => api.patch(`/contacts/${id}/status?status=${status}`);
 export const deleteContact = (id) => api.delete(`/contacts/${id}`);
+
+export const getBrands = (params = {}) => api.get('/brands', { params });
+export const getBrand = (id) => api.get(`/brands/${id}`);
+export const createBrand = (data) => api.post('/brands', data);
+export const updateBrand = (id, data) => api.put(`/brands/${id}`, data);
+export const toggleBrandActive = (id) => api.patch(`/brands/${id}/toggle-active`);
+export const deleteBrand = (id) => api.delete(`/brands/${id}`);

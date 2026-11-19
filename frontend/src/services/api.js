@@ -4,6 +4,17 @@ export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   (import.meta.env.DEV ? 'http://localhost:8181/api' : '/api');
 
+export const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
+
+export const resolveImageUrl = (url) => {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  if (url.startsWith('/public/') || url.startsWith('/images/') || url.startsWith('/uploads/')) {
+    return `${BACKEND_ORIGIN}${url}`;
+  }
+  return url;
+};
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -47,3 +58,16 @@ export const createBrand = (data) => api.post('/brands', data);
 export const updateBrand = (id, data) => api.put(`/brands/${id}`, data);
 export const toggleBrandActive = (id) => api.patch(`/brands/${id}/toggle-active`);
 export const deleteBrand = (id) => api.delete(`/brands/${id}`);
+
+export const uploadImage = async (file, folder = 'products') => {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('folder', folder);
+
+  const response = await api.post('/upload/image', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
+  return response.data;
+};

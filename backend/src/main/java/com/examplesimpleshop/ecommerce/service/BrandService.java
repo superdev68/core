@@ -59,7 +59,7 @@ public class BrandService {
         }
 
         try {
-            Path targetDir = Paths.get(uploadDir, "brands").toAbsolutePath().normalize();
+            Path targetDir = Paths.get(uploadDir).toAbsolutePath().normalize();
             if (!Files.exists(targetDir)) {
                 Files.createDirectories(targetDir);
             }
@@ -69,7 +69,7 @@ public class BrandService {
 
             Files.copy(file.getInputStream(), targetFile, StandardCopyOption.REPLACE_EXISTING);
 
-            String fileUrl = "/api/uploads/brands/" + newFilename;
+            String fileUrl = baseUrl + "/images/" + newFilename;
 
             Map<String, Object> response = new HashMap<>();
             response.put("url", fileUrl);

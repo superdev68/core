@@ -2,8 +2,11 @@ package com.examplesimpleshop.ecommerce.controller;
 
 import com.examplesimpleshop.ecommerce.entity.Order;
 import com.examplesimpleshop.ecommerce.entity.OrderStatus;
+import com.examplesimpleshop.ecommerce.event.OrderCreatedEvent;
+import com.examplesimpleshop.ecommerce.event.OrderPaidEvent;
 import com.examplesimpleshop.ecommerce.repository.OrderRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,11 +22,13 @@ import java.util.List;
 public class PaymentController {
     private final PayOS payOS;
     private final OrderRepository orderRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public PaymentController(PayOS payOS, OrderRepository orderRepository) {
+    public PaymentController(PayOS payOS, OrderRepository orderRepository, ApplicationEventPublisher eventPublisher) {
         super();
         this.payOS = payOS;
         this.orderRepository = orderRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @PostMapping(path = "/payos_transfer_handler")
@@ -39,7 +44,17 @@ public class PaymentController {
                 Order order = orders.get(0);
                 if (order != null) {
                     order.setStatus(OrderStatus.CONFIRMED);
-                    orderRepository.save(order);
+                    Order saved = orderRepository.save(order);
+                    eventPublisher.publishEvent(new OrderPaidEvent(
+                            saved.getOrderCode(),
+                            saved.getCustomerName(),
+                            saved.getPhone(),
+                            String.join(", ", saved.getAddress(), saved.getCity(), saved.getState()),
+                            saved.getTotalAmount(),
+                            saved.getItems().stream()
+                                    .map(i -> new OrderCreatedEvent.Line(
+                                            i.getProduct().getName(), i.getQuantity(), i.getPrice()))
+                                    .toList()));
                 }
             }
         } catch (Exception e) {

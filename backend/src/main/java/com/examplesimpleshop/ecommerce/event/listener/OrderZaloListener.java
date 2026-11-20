@@ -1,6 +1,7 @@
 package com.examplesimpleshop.ecommerce.event.listener;
 
 import com.examplesimpleshop.ecommerce.event.OrderCreatedEvent;
+import com.examplesimpleshop.ecommerce.event.OrderPaidEvent;
 import com.examplesimpleshop.ecommerce.ext.ZaloBotClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +13,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
@@ -57,5 +59,51 @@ public class OrderZaloListener {
         } catch (Exception ex) {
             log.error("Gửi Zalo thất bại cho đơn {}", e.orderCode(), ex);
         }
+    }
+
+    @Async("zaloExecutor")
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onOrderPaid(OrderPaidEvent e) {
+        String text = """
+            ✅ ĐÃ THANH TOÁN
+            Mã đơn: %d
+            Khách: %s - %s
+            Địa chỉ: %s
+            %s
+            Tổng: %sđ
+            Trạng thái: Đã thanh toán
+            """.formatted(
+                e.orderCode(),
+                orDash(e.customerName()),
+                orDash(e.phone()),
+                cleanAddress(e.address()),
+                formatItems(e.items()),
+                VND.format(e.totalAmount().setScale(0, RoundingMode.HALF_UP)));
+        try {
+            zaloBotClient.sendToGroup(text);
+        } catch (Exception ex) {
+            log.error("Gửi Zalo thất bại cho đơn đã thanh toán {}", e.orderCode(), ex);
+        }
+    }
+
+    private String formatItems(List<OrderCreatedEvent.Line> items) {
+        return items.stream()
+                .map(i -> "• %s x%d - %sđ".formatted(
+                        i.productName(), i.quantity(),
+                        VND.format(i.price().setScale(0, RoundingMode.HALF_UP))))
+                .collect(Collectors.joining("\n"));
+    }
+
+    private String cleanAddress(String raw) {
+        if (raw == null) return "-";
+        String a = Arrays.stream(raw.split(","))
+                .map(String::trim)
+                .filter(p -> !p.isEmpty() && !p.equalsIgnoreCase("null"))
+                .collect(Collectors.joining(", "));
+        return a.isEmpty() ? "-" : a;
+    }
+
+    private String orDash(String s) {
+        return s == null || s.isBlank() ? "-" : s;
     }
 }

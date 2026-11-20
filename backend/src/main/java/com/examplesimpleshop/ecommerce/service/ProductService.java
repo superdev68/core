@@ -1,8 +1,12 @@
 package com.examplesimpleshop.ecommerce.service;
 
 import com.examplesimpleshop.ecommerce.dto.ProductRequest;
+import com.examplesimpleshop.ecommerce.dto.response.ProductListV2Response;
 import com.examplesimpleshop.ecommerce.entity.Category;
 import com.examplesimpleshop.ecommerce.entity.Product;
+import com.examplesimpleshop.ecommerce.mapper.CategoryContext;
+import com.examplesimpleshop.ecommerce.mapper.ProductV2Mapper;
+import com.examplesimpleshop.ecommerce.repository.CategoryAttributeRepository;
 import com.examplesimpleshop.ecommerce.repository.CategoryRepository;
 import com.examplesimpleshop.ecommerce.repository.ProductRepository;
 import org.springframework.stereotype.Service;
@@ -11,13 +15,17 @@ import java.util.List;
 
 @Service
 public class ProductService {
-
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final CategoryAttributeRepository categoryAttributeRepository;
+    private final ProductV2Mapper productV2Mapper;
 
-    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
+    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository,
+                          CategoryAttributeRepository categoryAttributeRepository, ProductV2Mapper productV2Mapper) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
+        this.categoryAttributeRepository = categoryAttributeRepository;
+        this.productV2Mapper = productV2Mapper;
     }
 
     public List<Product> getAll(String keyword, String categoryId) {
@@ -64,5 +72,19 @@ public class ProductService {
         product.setStock(request.getStock());
         product.setImageUrl(request.getImageUrl());
         product.setCategory(category);
+    }
+
+    public ProductListV2Response getAllV2(String keyword, String categoryId) {
+        long start = System.currentTimeMillis();
+
+        CategoryContext ctx = new CategoryContext(
+                categoryRepository.findAll(),
+                categoryAttributeRepository.findAllByOrderBySortOrderAsc());
+
+        List<ProductListV2Response.ProductV2Response> result = getAll(keyword, categoryId).stream()
+                .map(p -> productV2Mapper.toResponse(p, ctx))
+                .toList();
+
+        return new ProductListV2Response(result, System.currentTimeMillis() - start);
     }
 }

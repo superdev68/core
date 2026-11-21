@@ -1,5 +1,6 @@
 package com.examplesimpleshop.ecommerce.controller;
 
+import com.examplesimpleshop.ecommerce.dto.response.CategoryListV2Response;
 import com.examplesimpleshop.ecommerce.entity.Category;
 import com.examplesimpleshop.ecommerce.service.CategoryService;
 import jakarta.validation.Valid;
@@ -21,6 +22,11 @@ public class CategoryController {
     @GetMapping
     public List<Category> getAll() {
         return categoryService.getAll();
+    }
+
+    @GetMapping("/v2")
+    public CategoryListV2Response getAllV2(@RequestParam(required = false) String query) {
+        return categoryService.getAllV2(query);
     }
 
     @GetMapping("/{id}")

@@ -24,23 +24,29 @@ public class CategoryService {
         this.categoryV2Mapper = categoryV2Mapper;
     }
 
-    public List<Category> getAll() {
-        return categoryRepository.findAll();
+    public List<Category> getAll(String keyword, String parentId) {
+        return categoryRepository.searchCategories(
+                (keyword != null && !keyword.isBlank()) ? keyword.trim() : null,
+                (parentId != null && !parentId.isBlank()) ? parentId.trim() : null
+        );
     }
 
-    public CategoryListV2Response getAllV2(String query) {
+    public List<Category> getAll() {
+        return getAll(null, null);
+    }
+
+    public CategoryListV2Response getAllV2(String keyword, String parentId) {
         long start = System.currentTimeMillis();
-        String queryStr = (query != null && !query.isBlank()) ? query : "*[_type=='category']";
-        List<Category> categories = categoryRepository.findAll();
-        List<CategoryListV2Response.CategoryV2Response> result = categories.stream()
+
+        List<CategoryListV2Response.CategoryV2Response> result = getAll(keyword, parentId).stream()
                 .map(categoryV2Mapper::toResponse)
                 .toList();
-        long elapsed = System.currentTimeMillis() - start;
+
         return new CategoryListV2Response(
-                queryStr,
+                "*[_type=='category']",
                 result,
                 List.of("s1:dVvsZg"),
-                Math.max(1, elapsed)
+                System.currentTimeMillis() - start
         );
     }
 

@@ -20,13 +20,17 @@ public class CategoryController {
     }
 
     @GetMapping
-    public List<Category> getAll() {
-        return categoryService.getAll();
+    public List<Category> getAll(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String parentId) {
+        return categoryService.getAll(keyword, parentId);
     }
 
     @GetMapping("/v2")
-    public CategoryListV2Response getAllV2(@RequestParam(required = false) String query) {
-        return categoryService.getAllV2(query);
+    public CategoryListV2Response getAllV2(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String parentId) {
+        return categoryService.getAllV2(keyword, parentId);
     }
 
     @GetMapping("/{id}")

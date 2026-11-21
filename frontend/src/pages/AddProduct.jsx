@@ -3,31 +3,39 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createProduct, getBrands, getCategories } from '../services/api';
 import ProductForm from '../components/ProductForm';
 import Loading from '../components/Loading';
-import ErrorMessage from '../components/ErrorMessage';
+import ToastNotify, { useToast } from '../components/ToastNotify';
 
 function AddProduct() {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { notify, showNotify, closeNotify } = useToast();
 
   useEffect(() => {
     Promise.all([getCategories(), getBrands({ active: true })])
       .then(([categoryRes, brandRes]) => {
-        setCategories(categoryRes.data);
-        setBrands(brandRes.data);
+        setCategories(Array.isArray(categoryRes.data) ? categoryRes.data : []);
+        setBrands(Array.isArray(brandRes.data) ? brandRes.data : []);
       })
-      .catch(() => setError('Could not load categories or brands.'))
+      .catch(() => showNotify('Không thể tải danh mục hoặc thương hiệu.', 'error'))
       .finally(() => setLoading(false));
   }, []);
 
   const handleSubmit = async (data) => {
     try {
       await createProduct(data);
-      navigate('/admin/products');
+      navigate('/admin/products', {
+        state: {
+          notify: {
+            message: `Đã thêm sản phẩm "${data.name}" thành công!`,
+            type: 'success'
+          }
+        }
+      });
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not create product.');
+      let msg = err.response?.data?.message || 'Không thể tạo sản phẩm.';
+      showNotify(msg, 'error');
     }
   };
 
@@ -35,7 +43,10 @@ function AddProduct() {
     <main className="container py-5">
       <Link to="/admin/products" className="text-decoration-none">← Back to products</Link>
       <h1 className="section-title mt-3 mb-4">Add Product</h1>
-      <ErrorMessage message={error} />
+
+      {/* Toast Notification góc trên phía bên phải (Giống Brand) */}
+      <ToastNotify notify={notify} onClose={closeNotify} />
+
       {loading ? (
         <Loading />
       ) : (

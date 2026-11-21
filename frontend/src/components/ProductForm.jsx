@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { resolveImageUrl, uploadImage } from '../services/api';
+import ToastNotify, { useToast } from './ToastNotify';
+
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'];
 
 const emptyForm = {
   name: '',
@@ -99,6 +102,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
   const [uploading, setUploading] = useState(false);
   const [uploadGallery, setUploadGallery] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const { notify, showNotify, closeNotify } = useToast();
 
   useEffect(() => {
     if (initialProduct) {
@@ -148,15 +152,33 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
     const file = event.target.files?.[0];
     if (!file) return;
 
+    const ext = file.name.includes('.')
+      ? file.name.substring(file.name.lastIndexOf('.')).toLowerCase()
+      : '';
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      showNotify('Định dạng file không hợp lệ. Chỉ chấp nhận JPG, JPEG, PNG, GIF, WEBP, SVG.', 'error');
+      event.target.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      showNotify('Kích thước ảnh tối đa 5MB.', 'error');
+      event.target.value = '';
+      return;
+    }
+
     try {
       setUploading(true);
       setUploadError('');
       const data = await uploadImage(file, 'products');
       if (data?.url) {
         setForm((current) => ({ ...current, imageUrl: data.url }));
+        showNotify('Đã tải ảnh đại diện lên thành công!', 'success');
       }
     } catch (err) {
-      setUploadError(err.response?.data?.message || 'Tải ảnh lên thất bại. Vui lòng thử lại.');
+      const msg = err.response?.data?.message || 'Tải ảnh lên thất bại. Vui lòng thử lại.';
+      setUploadError(msg);
+      showNotify(msg, 'error');
     } finally {
       setUploading(false);
       event.target.value = '';
@@ -166,6 +188,28 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
   const handleGalleryFilesChange = async (event) => {
     const files = Array.from(event.target.files || []);
     if (!files.length) return;
+
+    if (files.length > 10) {
+      showNotify('Vui lòng chọn tối đa 10 ảnh cùng lúc.', 'error');
+      event.target.value = '';
+      return;
+    }
+
+    for (const file of files) {
+      const ext = file.name.includes('.')
+        ? file.name.substring(file.name.lastIndexOf('.')).toLowerCase()
+        : '';
+      if (!ALLOWED_EXTENSIONS.includes(ext)) {
+        showNotify(`File "${file.name}" không hợp lệ. Chỉ chấp nhận JPG, JPEG, PNG, GIF, WEBP, SVG.`, 'error');
+        event.target.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showNotify(`Ảnh "${file.name}" vượt quá kích thước tối đa 5MB.`, 'error');
+        event.target.value = '';
+        return;
+      }
+    }
 
     try {
       setUploadGallery(true);
@@ -187,8 +231,11 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
           images: [...current.images, ...newImgs]
         };
       });
+      showNotify(`Đã tải lên ${uploadedUrls.length} ảnh chi tiết thành công!`, 'success');
     } catch (err) {
-      setUploadError(err.response?.data?.message || 'Tải ảnh chi tiết thất bại. Vui lòng thử lại.');
+      const msg = err.response?.data?.message || 'Tải ảnh chi tiết thất bại. Vui lòng thử lại.';
+      setUploadError(msg);
+      showNotify(msg, 'error');
     } finally {
       setUploadGallery(false);
       event.target.value = '';
@@ -302,9 +349,11 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
           setJsonMode(false);
         } else {
           setJsonError('Dữ liệu JSON phải là một Object dạng { "key": "value" }.');
+          showNotify('Dữ liệu JSON phải là một Object dạng { "key": "value" }.', 'error');
         }
       } catch (err) {
         setJsonError('Định dạng JSON không hợp lệ: ' + err.message);
+        showNotify('Định dạng JSON không hợp lệ: ' + err.message, 'error');
       }
     }
   };
@@ -312,12 +361,45 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
   const handleSubmit = (event) => {
     event.preventDefault();
 
+    const trimmedName = form.name.trim();
+    if (!trimmedName) {
+      showNotify('Vui lòng nhập tên sản phẩm.', 'error');
+      return;
+    }
+
+    if (form.price === '' || form.price === null || isNaN(Number(form.price)) || Number(form.price) < 0) {
+      showNotify('Giá sản phẩm phải là số lớn hơn hoặc bằng 0.', 'error');
+      return;
+    }
+
+    if (form.discount !== '' && form.discount !== null) {
+      const disc = Number(form.discount);
+      if (isNaN(disc) || disc < 0) {
+        showNotify('Số tiền giảm giá không được âm.', 'error');
+        return;
+      }
+      if (disc > Number(form.price)) {
+        showNotify('Số tiền giảm giá không thể lớn hơn giá gốc của sản phẩm.', 'error');
+        return;
+      }
+    }
+
+    if (form.stock === '' || form.stock === null || isNaN(Number(form.stock)) || Number(form.stock) < 0) {
+      showNotify('Số lượng tồn kho phải là số nguyên không âm.', 'error');
+      return;
+    }
+
+    if (!form.categoryId) {
+      showNotify('Vui lòng chọn danh mục cho sản phẩm.', 'error');
+      return;
+    }
+
     let detailsObj = {};
     if (jsonMode) {
       try {
         detailsObj = JSON.parse(jsonText || '{}');
       } catch (err) {
-        alert('Dữ liệu JSON thông số kỹ thuật bị lỗi: ' + err.message);
+        showNotify('Dữ liệu JSON thông số kỹ thuật bị lỗi: ' + err.message, 'error');
         return;
       }
     } else {
@@ -334,6 +416,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
 
     onSubmit({
       ...form,
+      name: trimmedName,
       price: Number(form.price),
       discount: form.discount !== '' && form.discount !== null ? Number(form.discount) : null,
       stock: Number(form.stock),
@@ -348,7 +431,11 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
   };
 
   return (
-    <form onSubmit={handleSubmit} className="card card-body shadow-sm">
+    <>
+      {/* Toast Notification góc trên phía bên phải (Giống Brand) */}
+      <ToastNotify notify={notify} onClose={closeNotify} />
+
+      <form onSubmit={handleSubmit} className="card card-body shadow-sm">
       <div className="row g-3">
         <div className="col-md-6">
           <label className="form-label fw-semibold">Product Name *</label>
@@ -769,6 +856,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
         </button>
       </div>
     </form>
+    </>
   );
 }
 

@@ -1,8 +1,8 @@
 import { useEffect, useState, useMemo } from 'react';
 import { createCategory, deleteCategory, getCategories, updateCategory } from '../services/api';
-import ErrorMessage from '../components/ErrorMessage';
 import Loading from '../components/Loading';
 import CustomSelect from '../components/CustomSelect';
+import ToastNotify, { useToast } from '../components/ToastNotify';
 
 const emptyForm = { name: '', description: '', parentId: '' };
 
@@ -11,20 +11,23 @@ function AdminCategories() {
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [parentFilter, setParentFilter] = useState('');
+  const { notify, showNotify, closeNotify } = useToast();
 
-  const loadCategories = (keyword = searchTerm, parentId = parentFilter) => {
-    setLoading(true);
+  const loadCategories = (keyword = searchTerm, parentId = parentFilter, silent = false) => {
+    if (!silent) setLoading(true);
     const params = {};
     if (keyword) params.keyword = keyword;
     if (parentId) params.parentId = parentId;
 
-    getCategories(params)
-      .then((response) => setCategories(response.data))
-      .catch((err) => setError(err.response?.data?.message || 'Could not load categories.'))
-      .finally(() => setLoading(false));
+    return getCategories(params)
+      .then((response) => setCategories(Array.isArray(response.data) ? response.data : []))
+      .catch(() => showNotify('Không thể tải danh sách danh mục.', 'error'))
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   };
 
   useEffect(() => {
@@ -38,24 +41,63 @@ function AdminCategories() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError('');
+
+    const trimmedName = form.name.trim();
+    if (!trimmedName) {
+      showNotify('Vui lòng nhập tên danh mục.', 'error');
+      return;
+    }
+
+    // Kiểm tra trùng tên danh mục
+    const isDuplicate = categories.some(
+      (c) => c.name && c.name.trim().toLowerCase() === trimmedName.toLowerCase() && c.id !== editingId
+    );
+    if (isDuplicate) {
+      showNotify(`Tên danh mục "${trimmedName}" đã tồn tại.`, 'error');
+      return;
+    }
+
+    // Kiểm tra danh mục cha không được trùng chính nó
+    if (editingId && form.parentId === editingId) {
+      showNotify('Danh mục không thể làm cha của chính nó.', 'error');
+      return;
+    }
+
+    setSaving(true);
     try {
       const payload = {
-        name: form.name.trim(),
+        name: trimmedName,
         description: form.description ? form.description.trim() : '',
         parentId: form.parentId ? form.parentId.trim() : null
       };
 
       if (editingId) {
         await updateCategory(editingId, payload);
+        showNotify(`Đã cập nhật danh mục "${trimmedName}" thành công!`, 'success');
       } else {
         await createCategory(payload);
+        showNotify(`Đã thêm danh mục mới "${trimmedName}" thành công!`, 'success');
       }
       setForm(emptyForm);
       setEditingId(null);
-      loadCategories(searchTerm, parentFilter);
+      await loadCategories(searchTerm, parentFilter, true);
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not save category.');
+      let msg = err.response?.data?.message || 'Không thể lưu danh mục.';
+      if (typeof msg === 'string') {
+        const lower = msg.toLowerCase();
+        if (lower.includes('already exists')) {
+          msg = `Tên danh mục "${trimmedName}" đã tồn tại.`;
+        } else if (lower.includes('name is required') || lower.includes('required')) {
+          msg = 'Vui lòng nhập tên danh mục.';
+        } else if (lower.includes('own parent')) {
+          msg = 'Danh mục không thể làm cha của chính nó.';
+        } else if (lower.includes('circular reference')) {
+          msg = 'Không thể chọn danh mục con làm danh mục cha (phát hiện vòng lặp tham chiếu).';
+        }
+      }
+      showNotify(msg, 'error');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -70,12 +112,32 @@ function AdminCategories() {
   };
 
   const removeCategory = async (id) => {
-    if (!window.confirm('Delete this category?')) return;
+    const target = categories.find((c) => c.id === id);
+    const catName = target ? target.name : '';
+
+    if (!window.confirm(`Bạn có chắc muốn xóa danh mục "${catName || id}"?`)) return;
+
     try {
       await deleteCategory(id);
-      loadCategories(searchTerm, parentFilter);
+      if (editingId === id) {
+        setEditingId(null);
+        setForm(emptyForm);
+      }
+      showNotify(`Đã xóa danh mục "${catName || 'này'}" thành công!`, 'success');
+      await loadCategories(searchTerm, parentFilter, true);
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not delete category.');
+      let msg = err.response?.data?.message || 'Không thể xóa danh mục.';
+      if (typeof msg === 'string') {
+        const lower = msg.toLowerCase();
+        if (lower.includes('still has products')) {
+          msg = `Không thể xóa danh mục "${catName}" vì vẫn còn sản phẩm liên kết.`;
+        } else if (lower.includes('has subcategories')) {
+          msg = `Không thể xóa danh mục "${catName}" vì đang có danh mục con. Vui lòng chuyển hoặc xóa danh mục con trước.`;
+        } else if (lower.includes('cannot be deleted') || lower.includes('foreign key')) {
+          msg = `Không thể xóa danh mục "${catName}" vì đang được sử dụng ở dữ liệu khác.`;
+        }
+      }
+      showNotify(msg, 'error');
     }
   };
 
@@ -112,11 +174,12 @@ function AdminCategories() {
       <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
           <h1 className="section-title mb-1">Category Management</h1>
-          <p className="text-secondary mb-0">Add, edit, hierarchical organize and delete product categories.</p>
+          <p className="text-secondary mb-0">Quản lý danh mục, cấu trúc phân cấp, thêm, sửa và xóa danh mục sản phẩm.</p>
         </div>
       </div>
 
-      <ErrorMessage message={error} />
+      {/* Toast Notification góc trên phía bên phải (Giống Brand) */}
+      <ToastNotify notify={notify} onClose={closeNotify} />
 
       <div className="row g-4 align-items-start">
         {/* Form thêm / sửa */}
@@ -149,7 +212,7 @@ function AdminCategories() {
                   maxHeight="250px"
                   searchable={true}
                 />
-                <div className="form-text">Choose a parent category to create a subcategory.</div>
+                <div className="form-text">Chọn danh mục cha nếu muốn tạo danh mục con.</div>
               </div>
 
               <div className="mb-3">
@@ -164,13 +227,21 @@ function AdminCategories() {
               </div>
 
               <div className="d-flex gap-2">
-                <button type="submit" className="btn btn-primary">
-                  {editingId ? 'Update Category' : 'Add Category'}
+                <button type="submit" className="btn btn-primary" disabled={saving}>
+                  {saving ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                      Đang lưu...
+                    </>
+                  ) : (
+                    editingId ? 'Update Category' : 'Add Category'
+                  )}
                 </button>
                 {editingId && (
                   <button
                     type="button"
                     className="btn btn-outline-secondary"
+                    disabled={saving}
                     onClick={() => {
                       setEditingId(null);
                       setForm(emptyForm);
@@ -223,7 +294,7 @@ function AdminCategories() {
             <Loading />
           ) : categories.length === 0 ? (
             <div className="card border-0 shadow-sm p-4 text-center text-muted">
-              No categories found.
+              Không tìm thấy danh mục nào.
             </div>
           ) : (
             <div className="table-responsive bg-white rounded-4 shadow-sm">
@@ -243,7 +314,7 @@ function AdminCategories() {
                       <td>
                         <div className="fw-semibold text-dark">{category.name}</div>
                         <small className="text-muted font-monospace" style={{ fontSize: '0.75rem' }}>
-                          {category.id.substring(0, 8)}...
+                          {category.id ? category.id.substring(0, 8) : ''}...
                         </small>
                       </td>
                       <td>

@@ -1,32 +1,53 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { deleteProduct, getProducts, resolveImageUrl } from '../services/api';
 import Loading from '../components/Loading';
-import ErrorMessage from '../components/ErrorMessage';
+import ToastNotify, { useToast } from '../components/ToastNotify';
 
 function AdminProducts() {
+  const location = useLocation();
   const [products, setProducts] = useState([]);
   const [keyword, setKeyword] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { notify, showNotify, closeNotify } = useToast();
 
-  const loadProducts = () => {
-    setLoading(true);
+  const loadProducts = (silent = false) => {
+    if (!silent) setLoading(true);
     getProducts()
-      .then((response) => setProducts(response.data))
-      .catch(() => setError('Could not load products.'))
-      .finally(() => setLoading(false));
+      .then((response) => setProducts(Array.isArray(response.data) ? response.data : []))
+      .catch(() => showNotify('Không thể tải danh sách sản phẩm.', 'error'))
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   };
 
-  useEffect(() => { loadProducts(); }, []);
+  useEffect(() => {
+    loadProducts();
+  }, []);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this product?')) return;
+  // Hiển thị thông báo điều hướng từ AddProduct hoặc EditProduct nếu có
+  useEffect(() => {
+    if (location.state?.notify) {
+      showNotify(location.state.notify.message, location.state.notify.type || 'success');
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state, showNotify]);
+
+  const handleDelete = async (product) => {
+    if (!window.confirm(`Bạn có chắc muốn xóa sản phẩm "${product.name}"?`)) return;
     try {
-      await deleteProduct(id);
-      loadProducts();
+      await deleteProduct(product.id);
+      showNotify(`Đã xóa sản phẩm "${product.name}" thành công!`, 'success');
+      loadProducts(true);
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not delete product.');
+      let msg = err.response?.data?.message || 'Không thể xóa sản phẩm.';
+      if (typeof msg === 'string') {
+        const lower = msg.toLowerCase();
+        if (lower.includes('still used by another record') || lower.includes('constraint') || lower.includes('foreign key')) {
+          msg = `Không thể xóa sản phẩm "${product.name}" vì đã có đơn hàng hoặc dữ liệu liên kết.`;
+        }
+      }
+      showNotify(msg, 'error');
     }
   };
 
@@ -45,7 +66,10 @@ function AdminProducts() {
         </div>
         <Link to="/admin/products/add" className="btn btn-primary">+ Add Product</Link>
       </div>
-      <ErrorMessage message={error} />
+
+      {/* Toast Notification góc trên phía bên phải (Giống Brand) */}
+      <ToastNotify notify={notify} onClose={closeNotify} />
+
       <div className="card border-0 shadow-sm mb-4">
         <div className="card-body">
           <label className="form-label">Search products</label>
@@ -114,7 +138,7 @@ function AdminProducts() {
                     <div className="d-flex gap-2">
                       <Link className="btn btn-sm btn-outline-secondary" to={`/products/${product.id}`}>View</Link>
                       <Link className="btn btn-sm btn-outline-primary" to={`/admin/products/edit/${product.id}`}>Edit</Link>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(product.id)}>Delete</button>
+                      <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(product)}>Delete</button>
                     </div>
                   </td>
                 </tr>

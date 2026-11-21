@@ -9,6 +9,7 @@ import {
   uploadBrandImage
 } from '../services/api';
 import Loading from '../components/Loading';
+import ToastNotify from '../components/ToastNotify';
 
 // const PRESET_LOGOS = [
 //   { name: 'Apple', imageUrl: '/images/brand-logo-img/apple.webp' },
@@ -296,66 +297,7 @@ function AdminBrands() {
       </div>
 
       {/* Toast Notification góc trên phía bên phải (Hỗ trợ cả Success & Error) */}
-      {notify && (
-        <div
-          key={notify.id}
-          className="position-fixed top-0 end-0 p-3 p-md-4"
-          style={{ zIndex: 9999 }}
-        >
-          <div
-            className="toast show align-items-center bg-white border-0 shadow-lg rounded-4 overflow-hidden"
-            role="alert"
-            style={{
-              minWidth: '310px',
-              maxWidth: '400px',
-              animation: 'toastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
-              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06)'
-            }}
-          >
-            <div className="d-flex align-items-center p-3">
-              <div
-                className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0 me-3"
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  backgroundColor: notify.type === 'error' ? '#fee2e2' : '#dcfce7',
-                  color: notify.type === 'error' ? '#dc2626' : '#16a34a'
-                }}
-              >
-                {notify.type === 'error' ? (
-                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                ) : (
-                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                )}
-              </div>
-              <div className="flex-grow-1">
-                <div className="fw-bold text-dark" style={{ fontSize: '14px' }}>
-                  {notify.type === 'error' ? 'Thông báo lỗi' : 'Thành công'}
-                </div>
-                <div className="text-secondary small">{notify.message}</div>
-              </div>
-              <button
-                type="button"
-                className="btn-close ms-2 me-1"
-                onClick={() => setNotify(null)}
-                aria-label="Close"
-              ></button>
-            </div>
-            {/* Thanh tiến trình tự tắt */}
-            <div
-              style={{
-                height: '3px',
-                backgroundColor: notify.type === 'error' ? '#dc2626' : '#16a34a',
-                animation: 'toastProgress 3.5s linear forwards'
-              }}
-            />
-          </div>
-        </div>
-      )}
+      <ToastNotify notify={notify} onClose={() => setNotify(null)} />
 
       <div className="row g-4 align-items-start">
         {/* Form Thêm / Sửa Thương Hiệu */}

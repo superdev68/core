@@ -25,8 +25,17 @@ public class Category extends BaseEntity {
     @Column(length = 500)
     private String description;
 
-    @Column()
+    @Column(name = "parent_id")
     private String parentId;
+
+    @Transient
+    private String parentName;
+
+    @Transient
+    private Long productCount = 0L;
+
+    @Transient
+    private Long subCategoryCount = 0L;
 
     @JsonIgnore
     @OneToMany(mappedBy = "category")
@@ -40,5 +49,9 @@ public class Category extends BaseEntity {
         this.description = description;
     }
 
-
+    public Category(String name, String description, String parentId) {
+        this.name = name;
+        this.description = description;
+        this.parentId = parentId;
+    }
 }

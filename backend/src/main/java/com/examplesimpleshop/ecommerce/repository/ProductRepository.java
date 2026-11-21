@@ -14,6 +14,7 @@ public interface ProductRepository extends JpaRepository<Product, String>, JpaSp
     List<Product> findByCategoryId(String categoryId);
     List<Product> findByBrandId(Long brandId);
     boolean existsByCategoryId(String categoryId);
+    long countByCategoryId(String categoryId);
 
     Optional<Product> findBySlug(String slug);
     boolean existsBySlug(String slug);

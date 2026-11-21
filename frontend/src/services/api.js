@@ -35,8 +35,19 @@ export default api;
 
 export const getProducts = (params = {}) => api.get('/products', { params });
 export const getProduct = (id) => api.get(`/products/${id}`);
-export const createProduct = (data) => api.post('/products', data);
-export const updateProduct = (id, data) => api.put(`/products/${id}`, data);
+export const getProductBySlug = (slug) => api.get(`/products/slug/${slug}`);
+export const createProduct = (data) =>
+  api.post(
+    '/products',
+    data,
+    data instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined
+  );
+export const updateProduct = (id, data) =>
+  api.put(
+    `/products/${id}`,
+    data,
+    data instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined
+  );
 export const deleteProduct = (id) => api.delete(`/products/${id}`);
 
 export const getCategories = () => api.get('/categories');

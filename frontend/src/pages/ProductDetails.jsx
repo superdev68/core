@@ -62,6 +62,24 @@ function ProductDetails({ onAddToCart }) {
           )}
         </div>
       </div>
+
+      {product.details && Object.keys(product.details).length > 0 && (
+        <div className="mt-5 card border-0 shadow-sm rounded-4 p-4">
+          <h3 className="h5 fw-bold mb-3">⚙️ Thông số kỹ thuật (Specifications)</h3>
+          <div className="table-responsive">
+            <table className="table table-striped table-hover mb-0">
+              <tbody>
+                {Object.entries(product.details).map(([key, val]) => (
+                  <tr key={key}>
+                    <td className="fw-semibold text-secondary" style={{ width: '30%' }}>{key}</td>
+                    <td>{typeof val === 'boolean' ? (val ? 'Có (True)' : 'Không (False)') : String(val)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

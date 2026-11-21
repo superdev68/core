@@ -19,7 +19,7 @@ public class BrandService {
 
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg");
 
-    @Value("${app.upload.dir:public/uploads}")
+    @Value("${app.upload.dir:public/images}")
     private String uploadDir;
 
     @Value("${app.base-url}")

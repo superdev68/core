@@ -18,7 +18,7 @@ import java.util.*;
 @RequestMapping("/api/upload")
 public class FileUploadController {
 
-    @Value("${app.upload.dir:public/uploads}")
+    @Value("${app.upload.dir:public/images}")
     private String uploadDir;
 
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(".jpg", ".jpeg", ".png", ".gif", ".webp");
@@ -57,8 +57,8 @@ public class FileUploadController {
 
             Files.copy(file.getInputStream(), targetFile, StandardCopyOption.REPLACE_EXISTING);
 
-            // Xây dựng URL công khai trả về cho client (dùng /api/uploads/... để đi qua proxy /api trên production)
-            String fileUrl = "/api/uploads/" + safeFolder + "/" + newFilename;
+            // Xây dựng URL công khai trả về cho client từ thư mục public/images
+            String fileUrl = "/images/" + safeFolder + "/" + newFilename;
 
             Map<String, Object> response = new HashMap<>();
             response.put("url", fileUrl);

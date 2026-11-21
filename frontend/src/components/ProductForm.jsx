@@ -5,14 +5,99 @@ const emptyForm = {
   name: '',
   description: '',
   price: '',
+  discount: '',
   stock: '',
   imageUrl: '',
-  categoryId: ''
+  slug: '',
+  starRating: '5',
+  isOffer: false,
+  categoryId: '',
+  brandId: '',
+  images: [] // [{ url, sortOrder }]
 };
 
-function ProductForm({ categories, initialProduct, onSubmit, submitLabel }) {
+export const COMMON_SPEC_SUGGESTIONS = [
+  { key: 'cpu', label: 'Bộ vi xử lý (CPU)', type: 'text', placeholder: 'VD: Apple M3 Pro, Intel Core i7' },
+  { key: 'ram', label: 'RAM', type: 'text', placeholder: 'VD: 16 GB, 32 GB LPDDR5' },
+  { key: 'ssd', label: 'Ổ cứng SSD', type: 'text', placeholder: 'VD: 512 GB, 1 TB NVMe' },
+  { key: 'storage', label: 'Bộ nhớ trong (Storage)', type: 'text', placeholder: 'VD: 128 GB, 256 GB' },
+  { key: 'screen', label: 'Màn hình', type: 'text', placeholder: 'VD: 14.2 inch Liquid Retina XDR' },
+  { key: 'resolution', label: 'Độ phân giải', type: 'text', placeholder: 'VD: 3024 x 1964, 2560 x 1600' },
+  { key: 'refresh_rate', label: 'Tần số quét', type: 'text', placeholder: 'VD: 120Hz ProMotion, 165Hz' },
+  { key: 'display_type', label: 'Loại màn hình / Tấm nền', type: 'text', placeholder: 'VD: Mini-LED, IPS, OLED' },
+  { key: 'graphic', label: 'Card đồ họa (GPU)', type: 'text', placeholder: 'VD: 14-core GPU, 18-core GPU' },
+  { key: 'battery', label: 'Pin', type: 'text', placeholder: 'VD: 70Wh, Lên đến 18 giờ' },
+  { key: 'operating_system', label: 'Hệ điều hành', type: 'text', placeholder: 'VD: macOS Sonoma, Windows 11' },
+  { key: 'color', label: 'Màu sắc', type: 'text', placeholder: 'VD: Space Black, Silver, Midnight' },
+  { key: 'ports', label: 'Các cổng kết nối', type: 'text', placeholder: 'VD: 3x Thunderbolt 4, HDMI, SDXC, MagSafe 3' },
+  { key: 'connectionType', label: 'Loại kết nối', type: 'text', placeholder: 'VD: Có dây (Wired), Bluetooth, Wireless 2.4GHz' },
+  { key: 'type', label: 'Loại sản phẩm', type: 'text', placeholder: 'VD: Laptop, Bàn phím cơ, Chuột không dây' },
+  { key: 'layout', label: 'Bố cục bàn phím', type: 'text', placeholder: 'VD: English (US)' },
+  { key: 'warranty', label: 'Bảo hành', type: 'text', placeholder: 'VD: 12 tháng chính hãng' },
+  { key: 'width', label: 'Chiều rộng', type: 'text', placeholder: 'VD: 31.26 cm' },
+  { key: 'height', label: 'Chiều cao', type: 'text', placeholder: 'VD: 1.55 cm' },
+  { key: 'depth', label: 'Độ sâu', type: 'text', placeholder: 'VD: 22.12 cm' },
+  { key: 'mechanical_keys', label: 'Phím cơ', type: 'boolean', placeholder: '' },
+  { key: 'backlit_keys', label: 'Bàn phím có đèn nền', type: 'boolean', placeholder: '' },
+  { key: 'designed_for_gaming', label: 'Thiết kế cho Gaming', type: 'boolean', placeholder: '' },
+  { key: 'wireless', label: 'Kết nối không dây', type: 'boolean', placeholder: '' },
+  { key: 'noise_cancelling', label: 'Chống ồn', type: 'boolean', placeholder: '' },
+  { key: 'waterproof', label: 'Kháng nước', type: 'boolean', placeholder: '' },
+];
+
+const SPEC_TEMPLATES = {
+  macbook: {
+    label: 'Mẫu MacBook / Laptop',
+    items: [
+      { key: 'cpu', value: 'Apple M3 Pro', type: 'text' },
+      { key: 'ram', value: '18 GB', type: 'text' },
+      { key: 'ssd', value: '512 GB', type: 'text' },
+      { key: 'screen', value: '14.2 inch Liquid Retina XDR', type: 'text' },
+      { key: 'resolution', value: '3024 x 1964', type: 'text' },
+      { key: 'refresh_rate', value: '120Hz ProMotion', type: 'text' },
+      { key: 'graphic', value: '14-core GPU', type: 'text' },
+      { key: 'battery', value: '70Wh, Lên đến 18 giờ', type: 'text' },
+      { key: 'operating_system', value: 'macOS Sonoma', type: 'text' },
+      { key: 'color', value: 'Space Black', type: 'text' },
+      { key: 'ports', value: '3x Thunderbolt 4, HDMI, SDXC, MagSafe 3', type: 'text' },
+      { key: 'warranty', value: '12 tháng chính hãng', type: 'text' }
+    ]
+  },
+  keyboard: {
+    label: 'Mẫu Bàn phím / Phụ kiện',
+    items: [
+      { key: 'type', value: 'Bàn phím cơ', type: 'text' },
+      { key: 'connectionType', value: 'Có dây / Bluetooth', type: 'text' },
+      { key: 'ports', value: 'USB Type-C', type: 'text' },
+      { key: 'layout', value: 'English (US)', type: 'text' },
+      { key: 'mechanical_keys', value: 'true', type: 'boolean' },
+      { key: 'backlit_keys', value: 'true', type: 'boolean' },
+      { key: 'designed_for_gaming', value: 'true', type: 'boolean' },
+      { key: 'warranty', value: '24 tháng', type: 'text' }
+    ]
+  },
+  audio: {
+    label: 'Mẫu Tai nghe / Loa',
+    items: [
+      { key: 'type', value: 'Tai nghe chụp tai / In-ear', type: 'text' },
+      { key: 'connectionType', value: 'Bluetooth 5.3', type: 'text' },
+      { key: 'wireless', value: 'true', type: 'boolean' },
+      { key: 'noise_cancelling', value: 'true', type: 'boolean' },
+      { key: 'battery', value: 'Lên đến 30 giờ', type: 'text' },
+      { key: 'warranty', value: '12 tháng', type: 'text' }
+    ]
+  }
+};
+
+function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, submitLabel }) {
   const [form, setForm] = useState(emptyForm);
+  const [specs, setSpecs] = useState([]);
+  const [jsonMode, setJsonMode] = useState(false);
+  const [jsonText, setJsonText] = useState('');
+  const [jsonError, setJsonError] = useState('');
+
   const [uploading, setUploading] = useState(false);
+  const [uploadGallery, setUploadGallery] = useState(false);
   const [uploadError, setUploadError] = useState('');
 
   useEffect(() => {
@@ -21,16 +106,42 @@ function ProductForm({ categories, initialProduct, onSubmit, submitLabel }) {
         name: initialProduct.name || '',
         description: initialProduct.description || '',
         price: initialProduct.price ?? '',
+        discount: initialProduct.discount ?? '',
         stock: initialProduct.stock ?? '',
         imageUrl: initialProduct.imageUrl || '',
-        categoryId: initialProduct.category?.id || ''
+        slug: initialProduct.slug || '',
+        starRating: initialProduct.starRating ?? '5',
+        isOffer: Boolean(initialProduct.isOffer),
+        categoryId: initialProduct.category?.id || '',
+        brandId: initialProduct.brand?.id || '',
+        images: initialProduct.images ? initialProduct.images.map((img, idx) => ({
+          url: img.url,
+          sortOrder: img.sortOrder ?? idx
+        })) : []
       });
+
+      // Load existing details / specifications
+      if (initialProduct.details && typeof initialProduct.details === 'object' && Object.keys(initialProduct.details).length > 0) {
+        const loadedSpecs = Object.entries(initialProduct.details).map(([k, v]) => ({
+          key: k,
+          value: typeof v === 'boolean' ? (v ? 'true' : 'false') : String(v ?? ''),
+          type: typeof v === 'boolean' ? 'boolean' : 'text'
+        }));
+        setSpecs(loadedSpecs);
+        setJsonText(JSON.stringify(initialProduct.details, null, 2));
+      } else {
+        setSpecs([]);
+        setJsonText('{}');
+      }
     }
   }, [initialProduct]);
 
   const handleChange = (event) => {
-    const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    const { name, value, type, checked } = event.target;
+    setForm((current) => ({
+      ...current,
+      [name]: type === 'checkbox' ? checked : value
+    }));
   };
 
   const handleFileChange = async (event) => {
@@ -48,22 +159,191 @@ function ProductForm({ categories, initialProduct, onSubmit, submitLabel }) {
       setUploadError(err.response?.data?.message || 'Tải ảnh lên thất bại. Vui lòng thử lại.');
     } finally {
       setUploading(false);
-      // Reset input file value để có thể chọn lại cùng một file nếu muốn
       event.target.value = '';
     }
+  };
+
+  const handleGalleryFilesChange = async (event) => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+
+    try {
+      setUploadGallery(true);
+      setUploadError('');
+      const uploadedUrls = [];
+      for (const file of files) {
+        const res = await uploadImage(file, 'products');
+        if (res?.url) uploadedUrls.push(res.url);
+      }
+
+      setForm((current) => {
+        const nextOrderStart = current.images.length;
+        const newImgs = uploadedUrls.map((url, i) => ({
+          url,
+          sortOrder: nextOrderStart + i
+        }));
+        return {
+          ...current,
+          images: [...current.images, ...newImgs]
+        };
+      });
+    } catch (err) {
+      setUploadError(err.response?.data?.message || 'Tải ảnh chi tiết thất bại. Vui lòng thử lại.');
+    } finally {
+      setUploadGallery(false);
+      event.target.value = '';
+    }
+  };
+
+  const handleRemoveGalleryImage = (indexToRemove) => {
+    setForm((current) => ({
+      ...current,
+      images: current.images.filter((_, idx) => idx !== indexToRemove)
+    }));
   };
 
   const handleRemoveImage = () => {
     setForm((current) => ({ ...current, imageUrl: '' }));
   };
 
+  // Specification handlers
+  const handleAddSpec = (preset = null) => {
+    if (preset) {
+      setSpecs((current) => [
+        ...current,
+        {
+          key: preset.key,
+          value: preset.type === 'boolean' ? 'true' : '',
+          type: preset.type || 'text'
+        }
+      ]);
+    } else {
+      setSpecs((current) => [
+        ...current,
+        { key: '', value: '', type: 'text' }
+      ]);
+    }
+  };
+
+  const handleRemoveSpec = (index) => {
+    setSpecs((current) => current.filter((_, idx) => idx !== index));
+  };
+
+  const handleSpecChange = (index, field, value) => {
+    setSpecs((current) => {
+      const next = [...current];
+      next[index] = { ...next[index], [field]: value };
+
+      // Khi thay đổi key từ dropdown gợi ý, tự động cập nhật type và value tương ứng
+      if (field === 'key') {
+        const matched = COMMON_SPEC_SUGGESTIONS.find((s) => s.key === value);
+        if (matched) {
+          next[index].type = matched.type;
+          if (matched.type === 'boolean' && next[index].value !== 'true' && next[index].value !== 'false') {
+            next[index].value = 'true';
+          }
+        }
+      }
+
+      if (field === 'type' && value === 'boolean') {
+        if (next[index].value !== 'true' && next[index].value !== 'false') {
+          next[index].value = 'true';
+        }
+      }
+      return next;
+    });
+  };
+
+  const handleApplyTemplate = (templateKey) => {
+    const template = SPEC_TEMPLATES[templateKey];
+    if (!template) return;
+    if (specs.length > 0 && !window.confirm(`Áp dụng "${template.label}" sẽ thay thế các thông số hiện có. Bạn có muốn tiếp tục?`)) {
+      return;
+    }
+    setSpecs(template.items.map((item) => ({ ...item })));
+  };
+
+  const handleClearAllSpecs = () => {
+    if (specs.length === 0) return;
+    if (window.confirm('Bạn có chắc chắn muốn xóa toàn bộ thông số kỹ thuật?')) {
+      setSpecs([]);
+    }
+  };
+
+  // Đồng bộ giữa giao diện trực quan và chế độ JSON
+  const handleToggleJsonMode = () => {
+    if (!jsonMode) {
+      // Chuyển sang JSON mode: tạo json string từ specs hiện tại
+      const obj = {};
+      specs.forEach((s) => {
+        const k = s.key?.trim();
+        if (!k) return;
+        if (s.type === 'boolean') {
+          obj[k] = s.value === 'true' || s.value === true;
+        } else {
+          obj[k] = s.value;
+        }
+      });
+      setJsonText(JSON.stringify(obj, null, 2));
+      setJsonError('');
+      setJsonMode(true);
+    } else {
+      // Chuyển từ JSON mode về UI: parse json text
+      try {
+        const parsed = JSON.parse(jsonText || '{}');
+        if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+          const nextSpecs = Object.entries(parsed).map(([k, v]) => ({
+            key: k,
+            value: typeof v === 'boolean' ? (v ? 'true' : 'false') : String(v ?? ''),
+            type: typeof v === 'boolean' ? 'boolean' : 'text'
+          }));
+          setSpecs(nextSpecs);
+          setJsonError('');
+          setJsonMode(false);
+        } else {
+          setJsonError('Dữ liệu JSON phải là một Object dạng { "key": "value" }.');
+        }
+      } catch (err) {
+        setJsonError('Định dạng JSON không hợp lệ: ' + err.message);
+      }
+    }
+  };
+
   const handleSubmit = (event) => {
     event.preventDefault();
+
+    let detailsObj = {};
+    if (jsonMode) {
+      try {
+        detailsObj = JSON.parse(jsonText || '{}');
+      } catch (err) {
+        alert('Dữ liệu JSON thông số kỹ thuật bị lỗi: ' + err.message);
+        return;
+      }
+    } else {
+      specs.forEach((item) => {
+        const k = item.key?.trim();
+        if (!k) return;
+        if (item.type === 'boolean') {
+          detailsObj[k] = item.value === 'true' || item.value === true;
+        } else {
+          detailsObj[k] = item.value;
+        }
+      });
+    }
+
     onSubmit({
       ...form,
       price: Number(form.price),
+      discount: form.discount !== '' && form.discount !== null ? Number(form.discount) : null,
       stock: Number(form.stock),
-      categoryId: form.categoryId 
+      categoryId: form.categoryId,
+      brandId: form.brandId ? Number(form.brandId) : null,
+      starRating: form.starRating ? Number(form.starRating) : null,
+      isOffer: Boolean(form.isOffer),
+      slug: form.slug?.trim() || null,
+      images: form.images,
+      details: detailsObj
     });
   };
 
@@ -71,30 +351,81 @@ function ProductForm({ categories, initialProduct, onSubmit, submitLabel }) {
     <form onSubmit={handleSubmit} className="card card-body shadow-sm">
       <div className="row g-3">
         <div className="col-md-6">
-          <label className="form-label">Product Name</label>
+          <label className="form-label fw-semibold">Product Name *</label>
           <input className="form-control" name="name" value={form.name} onChange={handleChange} required />
         </div>
+
+        <div className="col-md-6">
+          <label className="form-label fw-semibold">Slug (SEO Friendly URL)</label>
+          <input className="form-control" name="slug" value={form.slug} onChange={handleChange} placeholder="Tự sinh từ tên nếu để trống" />
+        </div>
+
         <div className="col-md-3">
-          <label className="form-label">Price (₫)</label>
+          <label className="form-label fw-semibold">Price (₫) *</label>
           <input className="form-control" type="number" min="0" step="0.01" name="price" value={form.price} onChange={handleChange} required />
         </div>
+
         <div className="col-md-3">
-          <label className="form-label">Stock</label>
+          <label className="form-label fw-semibold">Discount (₫)</label>
+          <input className="form-control" type="number" min="0" step="0.01" name="discount" value={form.discount} onChange={handleChange} placeholder="0.00" />
+        </div>
+
+        <div className="col-md-3">
+          <label className="form-label fw-semibold">Stock *</label>
           <input className="form-control" type="number" min="0" name="stock" value={form.stock} onChange={handleChange} required />
         </div>
+
+        <div className="col-md-3">
+          <label className="form-label fw-semibold">Star Rating</label>
+          <select className="form-select" name="starRating" value={form.starRating} onChange={handleChange}>
+            <option value="5">5 ⭐⭐⭐⭐⭐</option>
+            <option value="4">4 ⭐⭐⭐⭐</option>
+            <option value="3">3 ⭐⭐⭐</option>
+            <option value="2">2 ⭐⭐</option>
+            <option value="1">1 ⭐</option>
+          </select>
+        </div>
+
         <div className="col-md-6">
-          <label className="form-label">Category</label>
+          <label className="form-label fw-semibold">Category *</label>
           <select className="form-select" name="categoryId" value={form.categoryId} onChange={handleChange} required>
-            <option value="">Select category</option>
+            <option value="">-- Select category --</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>{category.name}</option>
             ))}
           </select>
         </div>
 
-        {/* PHẦN UPLOAD VÀ XEM TRƯỚC ẢNH */}
         <div className="col-md-6">
-          <label className="form-label">Product Image</label>
+          <label className="form-label fw-semibold">Brand</label>
+          <select className="form-select" name="brandId" value={form.brandId} onChange={handleChange}>
+            <option value="">-- Select brand (Optional) --</option>
+            {brands.map((brand) => (
+              <option key={brand.id} value={brand.id}>{brand.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="col-12">
+          <div className="form-check form-switch">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              role="switch"
+              id="isOfferCheck"
+              name="isOffer"
+              checked={form.isOffer}
+              onChange={handleChange}
+            />
+            <label className="form-check-label fw-semibold" htmlFor="isOfferCheck">
+              Special Offer / Hot Deal
+            </label>
+          </div>
+        </div>
+
+        {/* PHẦN UPLOAD VÀ XEM TRƯỚC ẢNH ĐẠI DIỆN CHÍNH */}
+        <div className="col-md-6">
+          <label className="form-label fw-semibold">Primary Product Image</label>
           <div className="input-group mb-2">
             <input 
               type="file" 
@@ -110,11 +441,7 @@ function ProductForm({ categories, initialProduct, onSubmit, submitLabel }) {
               Đang tải ảnh lên máy chủ...
             </div>
           )}
-          {uploadError && (
-            <div className="text-danger small mb-2">{uploadError}</div>
-          )}
 
-          {/* Đường dẫn URL (vẫn cho phép nhập hoặc chỉnh sửa trực tiếp) */}
           <input 
             className="form-control form-control-sm" 
             name="imageUrl" 
@@ -123,7 +450,6 @@ function ProductForm({ categories, initialProduct, onSubmit, submitLabel }) {
             placeholder="Hoặc nhập đường dẫn ảnh (URL)..." 
           />
 
-          {/* Xem trước ảnh preview */}
           {form.imageUrl && (
             <div className="mt-2 position-relative d-inline-block">
               <img 
@@ -149,13 +475,296 @@ function ProductForm({ categories, initialProduct, onSubmit, submitLabel }) {
           )}
         </div>
 
+        {/* PHẦN GALLERY / ẢNH PHỤ */}
+        <div className="col-md-6">
+          <label className="form-label fw-semibold">Gallery Images (Ảnh chi tiết)</label>
+          <div className="input-group mb-2">
+            <input 
+              type="file" 
+              className="form-control" 
+              accept="image/*" 
+              multiple 
+              onChange={handleGalleryFilesChange} 
+              disabled={uploadGallery}
+            />
+          </div>
+          {uploadGallery && (
+            <div className="text-primary small mb-2">
+              <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+              Đang tải danh sách ảnh lên...
+            </div>
+          )}
+
+          {uploadError && (
+            <div className="text-danger small mb-2">{uploadError}</div>
+          )}
+
+          <div className="d-flex flex-wrap gap-2 mt-2">
+            {form.images?.map((img, idx) => (
+              <div key={idx} className="position-relative d-inline-block">
+                <img 
+                  src={resolveImageUrl(img.url)} 
+                  alt={`Gallery ${idx + 1}`} 
+                  className="img-thumbnail"
+                  style={{ width: '65px', height: '65px', objectFit: 'cover' }}
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = 'https://placehold.co/65x65?text=Img';
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-sm btn-danger position-absolute top-0 end-0"
+                  style={{ padding: '0.05rem 0.3rem', fontSize: '0.65rem', lineHeight: 1 }}
+                  onClick={() => handleRemoveGalleryImage(idx)}
+                  title="Xóa ảnh"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ======================================================== */}
+        {/* PHẦN THÔNG SỐ KỸ THUẬT (SPECIFICATIONS / DETAILS)         */}
+        {/* ======================================================== */}
         <div className="col-12">
-          <label className="form-label">Description</label>
+          <div className="border rounded-3 p-3 bg-light-subtle">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h5 className="mb-0 fw-bold text-primary d-flex align-items-center gap-2">
+                  <span>⚙️</span> Thông số kỹ thuật (Specifications)
+                </h5>
+                <small className="text-muted">
+                  Các thông số này sẽ hiển thị trực tiếp ở mục "Chi tiết sản phẩm" phía khách hàng.
+                </small>
+              </div>
+
+              <div className="d-flex flex-wrap gap-2">
+                <div className="btn-group">
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-secondary dropdown-toggle"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                  >
+                    ⚡ Mẫu thông số có sẵn
+                  </button>
+                  <ul className="dropdown-menu dropdown-menu-end shadow-sm">
+                    {Object.entries(SPEC_TEMPLATES).map(([key, tpl]) => (
+                      <li key={key}>
+                        <button
+                          type="button"
+                          className="dropdown-item"
+                          onClick={() => handleApplyTemplate(key)}
+                        >
+                          {tpl.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-primary"
+                  onClick={handleToggleJsonMode}
+                >
+                  {jsonMode ? '📝 Quay lại giao diện bảng' : '💻 Chế độ JSON'}
+                </button>
+
+                {!jsonMode && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-success"
+                    onClick={() => handleAddSpec()}
+                  >
+                    + Thêm thông số
+                  </button>
+                )}
+
+                {specs.length > 0 && !jsonMode && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-danger"
+                    onClick={handleClearAllSpecs}
+                    title="Xóa toàn bộ thông số"
+                  >
+                    Xóa tất cả
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {jsonMode ? (
+              <div>
+                <label className="form-label small fw-semibold text-secondary">
+                  Dán hoặc chỉnh sửa mã JSON thông số kỹ thuật (dạng key - value):
+                </label>
+                <textarea
+                  className={`form-control font-monospace ${jsonError ? 'is-invalid' : ''}`}
+                  rows={8}
+                  value={jsonText}
+                  onChange={(e) => {
+                    setJsonText(e.target.value);
+                    setJsonError('');
+                  }}
+                  placeholder='{\n  "cpu": "Apple M3 Pro",\n  "ram": "18 GB",\n  "ssd": "512 GB"\n}'
+                />
+                {jsonError && <div className="invalid-feedback d-block">{jsonError}</div>}
+                <div className="form-text text-muted">
+                  Mẹo: Các khóa chuẩn tương thích bộ dịch tự động gồm: <code>cpu</code>, <code>ram</code>, <code>ssd</code>, <code>screen</code>, <code>resolution</code>, <code>refresh_rate</code>, <code>graphic</code>, <code>battery</code>, <code>operating_system</code>, <code>ports</code>, <code>connectionType</code>, <code>warranty</code>, <code>color</code>, <code>mechanical_keys</code>, <code>backlit_keys</code>, <code>designed_for_gaming</code>.
+                </div>
+              </div>
+            ) : (
+              <div>
+                {specs.length === 0 ? (
+                  <div className="text-center py-4 border border-dashed rounded-3 bg-white text-secondary">
+                    <p className="mb-2">Chưa có thông số kỹ thuật nào được thiết lập.</p>
+                    <div className="d-flex justify-content-center gap-2">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-primary"
+                        onClick={() => handleAddSpec()}
+                      >
+                        + Thêm dòng thông số
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-primary"
+                        onClick={() => handleApplyTemplate('macbook')}
+                      >
+                        Áp dụng mẫu MacBook
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="table-responsive bg-white rounded border">
+                    <table className="table table-sm align-middle mb-0">
+                      <thead className="table-light">
+                        <tr>
+                          <th style={{ width: '32%' }}>Tên thông số (Key)</th>
+                          <th style={{ width: '20%' }}>Loại dữ liệu</th>
+                          <th style={{ width: '40%' }}>Giá trị (Value)</th>
+                          <th style={{ width: '8%', textAlign: 'center' }}>Xóa</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {specs.map((item, index) => {
+                          const isCustomKey = !COMMON_SPEC_SUGGESTIONS.some((s) => s.key === item.key);
+                          const matchedSuggestion = COMMON_SPEC_SUGGESTIONS.find((s) => s.key === item.key);
+
+                          return (
+                            <tr key={index}>
+                              <td>
+                                <div className="d-flex flex-column gap-1">
+                                  <select
+                                    className="form-select form-select-sm"
+                                    value={isCustomKey && item.key ? '__custom__' : item.key}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      if (val === '__custom__') {
+                                        handleSpecChange(index, 'key', '');
+                                      } else {
+                                        handleSpecChange(index, 'key', val);
+                                      }
+                                    }}
+                                  >
+                                    <option value="">-- Chọn thông số mẫu --</option>
+                                    {COMMON_SPEC_SUGGESTIONS.map((s) => (
+                                      <option key={s.key} value={s.key}>
+                                        {s.label} ({s.key})
+                                      </option>
+                                    ))}
+                                    <option value="__custom__">✎ Tùy chỉnh (Tự nhập mã khác)...</option>
+                                  </select>
+
+                                  {(isCustomKey || !item.key) && (
+                                    <input
+                                      className="form-control form-control-sm"
+                                      placeholder="Nhập mã key (vd: weight, material)..."
+                                      value={item.key}
+                                      onChange={(e) => handleSpecChange(index, 'key', e.target.value)}
+                                    />
+                                  )}
+                                </div>
+                              </td>
+
+                              <td>
+                                <select
+                                  className="form-select form-select-sm"
+                                  value={item.type}
+                                  onChange={(e) => handleSpecChange(index, 'type', e.target.value)}
+                                >
+                                  <option value="text">Văn bản (Text)</option>
+                                  <option value="boolean">Có / Không (Boolean)</option>
+                                </select>
+                              </td>
+
+                              <td>
+                                {item.type === 'boolean' ? (
+                                  <select
+                                    className="form-select form-select-sm"
+                                    value={item.value === 'true' || item.value === true ? 'true' : 'false'}
+                                    onChange={(e) => handleSpecChange(index, 'value', e.target.value)}
+                                  >
+                                    <option value="true">Có (True)</option>
+                                    <option value="false">Không (False)</option>
+                                  </select>
+                                ) : (
+                                  <input
+                                    className="form-control form-control-sm"
+                                    value={item.value}
+                                    onChange={(e) => handleSpecChange(index, 'value', e.target.value)}
+                                    placeholder={matchedSuggestion?.placeholder || 'Nhập giá trị thông số...'}
+                                  />
+                                )}
+                              </td>
+
+                              <td className="text-center">
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline-danger border-0 px-2"
+                                  onClick={() => handleRemoveSpec(index)}
+                                  title="Xóa thông số này"
+                                >
+                                  ✕
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                <div className="d-flex justify-content-between align-items-center mt-2">
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-primary"
+                    onClick={() => handleAddSpec()}
+                  >
+                    + Thêm thông số mới
+                  </button>
+
+                  <div className="small text-muted">
+                    Đã cấu hình <strong>{specs.filter((s) => s.key?.trim()).length}</strong> thông số.
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="col-12">
+          <label className="form-label fw-semibold">Description</label>
           <textarea className="form-control" rows="4" name="description" value={form.description} onChange={handleChange}></textarea>
         </div>
       </div>
       <div className="mt-4 d-flex gap-2">
-        <button className="btn btn-primary" type="submit" disabled={uploading}>
+        <button className="btn btn-primary" type="submit" disabled={uploading || uploadGallery}>
           {submitLabel}
         </button>
       </div>

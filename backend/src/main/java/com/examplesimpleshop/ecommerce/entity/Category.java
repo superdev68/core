@@ -1,11 +1,11 @@
 package com.examplesimpleshop.ecommerce.entity;
 
+import com.examplesimpleshop.ecommerce.entity.base.BaseEntity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,10 +13,10 @@ import java.util.List;
 @Table(name = "categories")
 @Getter
 @Setter
-public class Category {
+public class Category extends BaseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
 
     @Column(nullable = false, unique = true)
@@ -27,12 +27,6 @@ public class Category {
 
     @Column()
     private String parentId;
-
-    @Column(nullable = false)
-    private LocalDateTime createdDate;
-
-    @Column(nullable = false)
-    private LocalDateTime modifiedDate;
 
     @JsonIgnore
     @OneToMany(mappedBy = "category")
@@ -45,4 +39,6 @@ public class Category {
         this.name = name;
         this.description = description;
     }
+
+
 }

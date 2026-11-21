@@ -24,6 +24,7 @@ public record ProductListV2Response(List<ProductV2Response> result, long ms) {
             Boolean isOffer,
             @JsonProperty("irrprice") BigDecimal irrPrice,
             @JsonProperty("irrdiscount") BigDecimal irrDiscount,
+            String imageUrl,
             List<ImageV2> image,
             SlugV2 slug,
             Integer starRating,

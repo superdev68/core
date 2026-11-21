@@ -7,6 +7,7 @@ import com.examplesimpleshop.ecommerce.event.OrderPaidEvent;
 import com.examplesimpleshop.ecommerce.repository.OrderRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,6 +33,7 @@ public class PaymentController {
     }
 
     @PostMapping(path = "/payos_transfer_handler")
+    @Transactional
     public void payosTransferHandler(@RequestBody Object body)
             throws IllegalArgumentException {
         try {

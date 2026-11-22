@@ -133,6 +133,41 @@ a {
   }
 }
 
+/* Pagination Custom Styling */
+.pagination {
+  gap: 3px;
+}
+
+.pagination .page-link {
+  border-radius: 8px !important;
+  border: 1px solid #dee2e6;
+  color: #374151;
+  padding: 0.35rem 0.65rem;
+  font-weight: 500;
+  transition: all 0.15s ease-in-out;
+  box-shadow: none !important;
+}
+
+.pagination .page-link:hover:not(:disabled) {
+  background-color: #e9ecef;
+  color: #0d6efd;
+  border-color: #ced4da;
+}
+
+.pagination .page-item.active .page-link {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(13, 110, 253, 0.25) !important;
+}
+
+.pagination .page-item.disabled .page-link {
+  color: #9ca3af;
+  background-color: #f8fafc;
+  border-color: #e5e7eb;
+}
+
 @media (max-width: 767.98px) {
   .hero-section {
     padding: 48px 0;

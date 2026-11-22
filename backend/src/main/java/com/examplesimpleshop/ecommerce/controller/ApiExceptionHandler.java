@@ -35,7 +35,20 @@ public class ApiExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> handleDatabaseConstraint(DataIntegrityViolationException ex) {
-        return Map.of("message", "This record is still used by another record and cannot be deleted.");
+        String msg = ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : ex.getMessage();
+        if (msg != null) {
+            String lower = msg.toLowerCase();
+            if (lower.contains("out of range") || lower.contains("data truncation")) {
+                return Map.of("message", "Giá trị dữ liệu vượt quá giới hạn cho phép (ví dụ: giá tiền hoặc số lượng quá lớn).");
+            }
+            if (lower.contains("foreign key") || lower.contains("cannot delete or update a parent row")) {
+                return Map.of("message", "Bản ghi này đang được sử dụng bởi dữ liệu khác và không thể xóa.");
+            }
+            if (lower.contains("duplicate entry")) {
+                return Map.of("message", "Dữ liệu bị trùng lặp với bản ghi đã tồn tại trong hệ thống.");
+            }
+        }
+        return Map.of("message", "Dữ liệu không hợp lệ hoặc vi phạm ràng buộc cơ sở dữ liệu.");
     }
 
     @ExceptionHandler(Exception.class)

@@ -3,6 +3,7 @@ import { createCategory, deleteCategory, getCategories, updateCategory } from '.
 import Loading from '../components/Loading';
 import CustomSelect from '../components/CustomSelect';
 import ToastNotify, { useToast } from '../components/ToastNotify';
+import Pagination from '../components/Pagination';
 
 const emptyForm = { name: '', description: '', parentId: '' };
 
@@ -14,6 +15,8 @@ function AdminCategories() {
   const [saving, setSaving] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [parentFilter, setParentFilter] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const { notify, showNotify, closeNotify } = useToast();
 
   const loadCategories = (keyword = searchTerm, parentId = parentFilter, silent = false) => {
@@ -31,11 +34,13 @@ function AdminCategories() {
   };
 
   useEffect(() => {
+    setCurrentPage(1);
     loadCategories(searchTerm, parentFilter);
   }, [parentFilter]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
+    setCurrentPage(1);
     loadCategories(searchTerm, parentFilter);
   };
 
@@ -169,6 +174,19 @@ function AdminCategories() {
     ];
   }, [categories]);
 
+  const totalPages = Math.max(1, Math.ceil(categories.length / pageSize));
+  const validCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIndex = (validCurrentPage - 1) * pageSize;
+  const paginatedCategories = useMemo(() => {
+    return categories.slice(startIndex, startIndex + pageSize);
+  }, [categories, startIndex, pageSize]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [totalPages, currentPage]);
+
   return (
     <main className="container py-5">
       <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
@@ -297,65 +315,87 @@ function AdminCategories() {
               Không tìm thấy danh mục nào.
             </div>
           ) : (
-            <div className="table-responsive bg-white rounded-4 shadow-sm">
-              <table className="table align-middle mb-0 table-hover">
-                <thead className="table-light">
-                  <tr>
-                    <th>Name</th>
-                    <th>Parent</th>
-                    <th>Products</th>
-                    <th>Description</th>
-                    <th className="text-end">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {categories.map((category) => (
-                    <tr key={category.id}>
-                      <td>
-                        <div className="fw-semibold text-dark">{category.name}</div>
-                        <small className="text-muted font-monospace" style={{ fontSize: '0.75rem' }}>
-                          {category.id ? category.id.substring(0, 8) : ''}...
-                        </small>
-                      </td>
-                      <td>
-                        {category.parentName ? (
-                          <span className="badge bg-light text-dark border">
-                            📁 {category.parentName}
-                          </span>
-                        ) : (
-                          <span className="text-muted small">Root</span>
-                        )}
-                      </td>
-                      <td>
-                        <span className="badge bg-secondary-subtle text-secondary border">
-                          {category.productCount || 0} items
-                        </span>
-                      </td>
-                      <td style={{ maxWidth: '180px' }} className="text-truncate" title={category.description}>
-                        {category.description || <span className="text-muted small">—</span>}
-                      </td>
-                      <td className="text-end">
-                        <div className="d-inline-flex gap-2">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-primary"
-                            onClick={() => editCategory(category)}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() => removeCategory(category.id)}
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
+            <div className="bg-white rounded-4 shadow-sm overflow-hidden">
+              <div className="table-responsive">
+                <table className="table align-middle mb-0 table-hover">
+                  <thead className="table-light">
+                    <tr>
+                      <th style={{ width: '45px' }} className="text-center">#</th>
+                      <th>Name</th>
+                      <th>Parent</th>
+                      <th>Products</th>
+                      <th>Description</th>
+                      <th className="text-end">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {paginatedCategories.map((category, idx) => (
+                      <tr key={category.id}>
+                        <td className="text-center text-muted small fw-semibold">
+                          {startIndex + idx + 1}
+                        </td>
+                        <td>
+                          <div className="fw-semibold text-dark">{category.name}</div>
+                          <small className="text-muted font-monospace" style={{ fontSize: '0.75rem' }}>
+                            {category.id ? category.id.substring(0, 8) : ''}...
+                          </small>
+                        </td>
+                        <td>
+                          {category.parentName ? (
+                            <span className="badge bg-light text-dark border">
+                              📁 {category.parentName}
+                            </span>
+                          ) : (
+                            <span className="text-muted small">Root</span>
+                          )}
+                        </td>
+                        <td>
+                          <span className="badge bg-secondary-subtle text-secondary border">
+                            {category.productCount || 0} items
+                          </span>
+                        </td>
+                        <td style={{ maxWidth: '180px' }} className="text-truncate" title={category.description}>
+                          {category.description || <span className="text-muted small">—</span>}
+                        </td>
+                        <td className="text-end">
+                          <div className="d-inline-flex gap-2">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-primary"
+                              onClick={() => editCategory(category)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-danger"
+                              onClick={() => removeCategory(category.id)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {categories.length > 0 && (
+                <div className="border-top p-3 bg-white">
+                  <Pagination
+                    currentPage={validCurrentPage}
+                    totalItems={categories.length}
+                    pageSize={pageSize}
+                    onPageChange={(p) => setCurrentPage(p)}
+                    onPageSizeChange={(newSize) => {
+                      setPageSize(newSize);
+                      setCurrentPage(1);
+                    }}
+                    pageSizeOptions={[5, 10, 20, 50, 100]}
+                    itemLabel="danh mục"
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>

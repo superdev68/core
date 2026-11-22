@@ -24,7 +24,8 @@ public interface ProductRepository extends JpaRepository<Product, String>, JpaSp
            "(:keyword IS NULL OR :keyword = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(COALESCE(p.description, '')) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
            "(:categoryId IS NULL OR :categoryId = '' OR p.category.id = :categoryId) AND " +
            "(:brandId IS NULL OR p.brand.id = :brandId) AND " +
-           "(:isOffer IS NULL OR p.isOffer = :isOffer)")
+           "(:isOffer IS NULL OR p.isOffer = :isOffer) " +
+           "ORDER BY p.createdDate DESC, p.registerDate DESC")
     List<Product> searchProducts(
             @Param("keyword") String keyword,
             @Param("categoryId") String categoryId,

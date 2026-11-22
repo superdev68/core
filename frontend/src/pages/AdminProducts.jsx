@@ -1,20 +1,32 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { deleteProduct, getProducts, resolveImageUrl } from '../services/api';
 import Loading from '../components/Loading';
 import ToastNotify, { useToast } from '../components/ToastNotify';
+import Pagination from '../components/Pagination';
 
 function AdminProducts() {
   const location = useLocation();
   const [products, setProducts] = useState([]);
   const [keyword, setKeyword] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
   const { notify, showNotify, closeNotify } = useToast();
 
   const loadProducts = (silent = false) => {
     if (!silent) setLoading(true);
     getProducts()
-      .then((response) => setProducts(Array.isArray(response.data) ? response.data : []))
+      .then((response) => {
+        const list = Array.isArray(response.data) ? response.data : [];
+        // Đảm bảo sản phẩm mới tạo luôn hiển thị ở đầu danh sách
+        list.sort((a, b) => {
+          const dateA = new Date(a.createdDate || a.registerDate || 0).getTime();
+          const dateB = new Date(b.createdDate || b.registerDate || 0).getTime();
+          return dateB - dateA;
+        });
+        setProducts(list);
+      })
       .catch(() => showNotify('Không thể tải danh sách sản phẩm.', 'error'))
       .finally(() => {
         if (!silent) setLoading(false);
@@ -51,11 +63,28 @@ function AdminProducts() {
     }
   };
 
-  const filtered = products.filter((product) => 
-    product.name.toLowerCase().includes(keyword.toLowerCase()) ||
-    (product.brand?.name && product.brand.name.toLowerCase().includes(keyword.toLowerCase())) ||
-    (product.category?.name && product.category.name.toLowerCase().includes(keyword.toLowerCase()))
-  );
+  const filtered = useMemo(() => {
+    const kw = keyword.toLowerCase().trim();
+    if (!kw) return products;
+    return products.filter((product) => 
+      (product.name && product.name.toLowerCase().includes(kw)) ||
+      (product.brand?.name && product.brand.name.toLowerCase().includes(kw)) ||
+      (product.category?.name && product.category.name.toLowerCase().includes(kw))
+    );
+  }, [products, keyword]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const validCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIndex = (validCurrentPage - 1) * pageSize;
+  const paginatedProducts = useMemo(() => {
+    return filtered.slice(startIndex, startIndex + pageSize);
+  }, [filtered, startIndex, pageSize]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [totalPages, currentPage]);
 
   return (
     <main className="container py-5">
@@ -76,82 +105,107 @@ function AdminProducts() {
           <input 
             className="form-control" 
             value={keyword} 
-            onChange={(e) => setKeyword(e.target.value)} 
+            onChange={(e) => {
+              setKeyword(e.target.value);
+              setCurrentPage(1);
+            }} 
             placeholder="Tìm theo tên sản phẩm, thương hiệu hoặc danh mục..." 
           />
         </div>
       </div>
       {loading ? <Loading /> : (
-        <div className="table-responsive bg-white rounded-4 shadow-sm">
-          <table className="table align-middle mb-0">
-            <thead className="table-light">
-              <tr>
-                <th>Image</th>
-                <th>Product</th>
-                <th>Brand</th>
-                <th>Category</th>
-                <th>Price / Discount</th>
-                <th>Stock</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((product) => (
-                <tr key={product.id}>
-                  <td>
-                    <img 
-                      className="admin-thumb" 
-                      src={resolveImageUrl(product.imageUrl)} 
-                      alt={product.name} 
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = 'https://placehold.co/60x60?text=No+Img';
-                      }}
-                    />
-                  </td>
-                  <td>
-                    <div className="fw-semibold">{product.name}</div>
-                    <div className="small text-secondary">
-                      Slug: {product.slug || '—'} {product.isOffer && <span className="badge text-bg-danger ms-1">Hot Deal</span>}
-                    </div>
-                  </td>
-                  <td>
-                    {product.brand?.name ? (
-                      <span className="badge text-bg-light border">{product.brand.name}</span>
-                    ) : (
-                      <span className="text-muted">—</span>
-                    )}
-                  </td>
-                  <td>{product.category?.name || '—'}</td>
-                  <td>
-                    <div className="fw-semibold">₫{Number(product.price).toLocaleString('vi-VN')}</div>
-                    {product.discount > 0 && (
-                      <div className="small text-danger">Giảm: ₫{Number(product.discount).toLocaleString('vi-VN')}</div>
-                    )}
-                  </td>
-                  <td>
-                    <span className={product.stock <= 0 ? 'text-danger fw-bold' : ''}>
-                      {product.stock}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="d-flex gap-2">
-                      <Link className="btn btn-sm btn-outline-secondary" to={`/products/${product.id}`}>View</Link>
-                      <Link className="btn btn-sm btn-outline-primary" to={`/admin/products/edit/${product.id}`}>Edit</Link>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(product)}>Delete</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filtered.length === 0 && (
+        <div className="bg-white rounded-4 shadow-sm overflow-hidden">
+          <div className="table-responsive">
+            <table className="table align-middle mb-0 table-hover">
+              <thead className="table-light">
                 <tr>
-                  <td colSpan="7" className="text-center py-4 text-secondary">
-                    Không tìm thấy sản phẩm nào.
-                  </td>
+                  <th style={{ width: '45px' }} className="text-center">#</th>
+                  <th>Image</th>
+                  <th>Product</th>
+                  <th>Brand</th>
+                  <th>Category</th>
+                  <th>Price / Discount</th>
+                  <th>Stock</th>
+                  <th className="text-end">Actions</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {paginatedProducts.map((product, idx) => (
+                  <tr key={product.id}>
+                    <td className="text-center text-muted small fw-semibold">
+                      {startIndex + idx + 1}
+                    </td>
+                    <td>
+                      <img 
+                        className="admin-thumb" 
+                        src={resolveImageUrl(product.imageUrl)} 
+                        alt={product.name} 
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = 'https://placehold.co/60x60?text=No+Img';
+                        }}
+                      />
+                    </td>
+                    <td>
+                      <div className="fw-semibold">{product.name}</div>
+                      <div className="small text-secondary">
+                        Slug: {product.slug || '—'} {product.isOffer && <span className="badge text-bg-danger ms-1">Hot Deal</span>}
+                      </div>
+                    </td>
+                    <td>
+                      {product.brand?.name ? (
+                        <span className="badge text-bg-light border">{product.brand.name}</span>
+                      ) : (
+                        <span className="text-muted">—</span>
+                      )}
+                    </td>
+                    <td>{product.category?.name || '—'}</td>
+                    <td>
+                      <div className="fw-semibold">₫{Number(product.price).toLocaleString('vi-VN')}</div>
+                      {product.discount > 0 && (
+                        <div className="small text-danger">Giảm: ₫{Number(product.discount).toLocaleString('vi-VN')}</div>
+                      )}
+                    </td>
+                    <td>
+                      <span className={product.stock <= 0 ? 'text-danger fw-bold' : ''}>
+                        {product.stock}
+                      </span>
+                    </td>
+                    <td className="text-end">
+                      <div className="d-inline-flex gap-2">
+                        <Link className="btn btn-sm btn-outline-secondary" to={`/products/${product.id}`}>View</Link>
+                        <Link className="btn btn-sm btn-outline-primary" to={`/admin/products/edit/${product.id}`}>Edit</Link>
+                        <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(product)}>Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {filtered.length === 0 && (
+                  <tr>
+                    <td colSpan="8" className="text-center py-4 text-secondary">
+                      Không tìm thấy sản phẩm nào.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {filtered.length > 0 && (
+            <div className="border-top p-3 bg-white">
+              <Pagination
+                currentPage={validCurrentPage}
+                totalItems={filtered.length}
+                pageSize={pageSize}
+                onPageChange={(p) => setCurrentPage(p)}
+                onPageSizeChange={(newSize) => {
+                  setPageSize(newSize);
+                  setCurrentPage(1);
+                }}
+                pageSizeOptions={[5, 10, 20, 50, 100]}
+                itemLabel="sản phẩm"
+              />
+            </div>
+          )}
         </div>
       )}
     </main>

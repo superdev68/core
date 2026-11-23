@@ -150,7 +150,7 @@ function AdminOrders() {
                     </td>
                     <td>{new Date(order.orderDate).toLocaleString()}</td>
                     <td className="fw-semibold text-primary">
-                      ₹{Number(order.totalAmount).toLocaleString('en-IN')}
+                      ₫{Number(order.totalAmount).toLocaleString('vi-VN')}
                     </td>
                     <td>
                       <select

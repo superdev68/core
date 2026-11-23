@@ -84,11 +84,11 @@ function Checkout({ user, cart, onClear }) {
               {cart.map((item) => (
                 <div className="d-flex justify-content-between gap-3 mt-3" key={item.product.id}>
                   <span>{item.product.name} × {item.quantity}</span>
-                  <span className="fw-semibold">₹{(Number(item.product.price) * item.quantity).toLocaleString('en-IN')}</span>
+                  <span className="fw-semibold">₫{(Number(item.product.price) * item.quantity).toLocaleString('vi-VN')}</span>
                 </div>
               ))}
               <hr />
-              <div className="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span>₹{total.toLocaleString('en-IN')}</span></div>
+              <div className="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span>₫{total.toLocaleString('vi-VN')}</span></div>
             </div>
           </div>
         </div>

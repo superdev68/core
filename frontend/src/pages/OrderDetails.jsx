@@ -35,10 +35,10 @@ function OrderDetails() {
               <div className="table-responsive">
                 <table className="table align-middle">
                   <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
-                  <tbody>{order.items.map((item) => <tr key={item.id}><td>{item.product.name}</td><td>{item.quantity}</td><td>₹{Number(item.price).toLocaleString('en-IN')}</td><td>₹{(Number(item.price) * item.quantity).toLocaleString('en-IN')}</td></tr>)}</tbody>
+                  <tbody>{order.items.map((item) => <tr key={item.id}><td>{item.product.name}</td><td>{item.quantity}</td><td>₫{Number(item.price).toLocaleString('vi-VN')}</td><td>₫{(Number(item.price) * item.quantity).toLocaleString('vi-VN')}</td></tr>)}</tbody>
                 </table>
               </div>
-              <div className="text-end fw-bold fs-5">Total: ₹{Number(order.totalAmount).toLocaleString('en-IN')}</div>
+              <div className="text-end fw-bold fs-5">Total: ₫{Number(order.totalAmount).toLocaleString('vi-VN')}</div>
             </div>
             <div className="col-lg-5">
               <div className="bg-light rounded-4 p-4">

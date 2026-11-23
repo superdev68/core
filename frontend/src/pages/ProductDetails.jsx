@@ -35,7 +35,10 @@ function ProductDetails({ onAddToCart }) {
           <span className="badge text-bg-light mb-2">{product.category?.name}</span>
           <h1 className="display-6 fw-bold">{product.name}</h1>
           <p className="text-secondary fs-5">{product.description}</p>
-          <div className="fs-2 fw-bold mb-2">₹{Number(product.price).toLocaleString('en-IN')}</div>
+          <div className="fs-2 fw-bold mb-1 text-primary">₫{Number(product.price).toLocaleString('vi-VN')}</div>
+          {product.discount > 0 && (
+            <div className="text-danger fw-semibold mb-2">Giảm: ₫{Number(product.discount).toLocaleString('vi-VN')}</div>
+          )}
           <p className={outOfStock ? 'text-danger fw-semibold' : 'text-success fw-semibold'}>
             {outOfStock ? 'Out of Stock' : `${product.stock} items available`}
           </p>

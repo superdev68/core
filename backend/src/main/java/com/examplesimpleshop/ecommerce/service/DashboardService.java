@@ -2,6 +2,7 @@ package com.examplesimpleshop.ecommerce.service;
 
 import com.examplesimpleshop.ecommerce.repository.BrandRepository;
 import com.examplesimpleshop.ecommerce.repository.CategoryRepository;
+import com.examplesimpleshop.ecommerce.repository.ContactRepository;
 import com.examplesimpleshop.ecommerce.repository.OrderRepository;
 import com.examplesimpleshop.ecommerce.repository.ProductRepository;
 import com.examplesimpleshop.ecommerce.repository.UserRepository;
@@ -17,15 +18,17 @@ public class DashboardService {
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
     private final BrandRepository brandRepository;
+    private final ContactRepository contactRepository;
 
     public DashboardService(ProductRepository productRepository, CategoryRepository categoryRepository,
                             UserRepository userRepository, OrderRepository orderRepository,
-                            BrandRepository brandRepository) {
+                            BrandRepository brandRepository, ContactRepository contactRepository) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.userRepository = userRepository;
         this.orderRepository = orderRepository;
         this.brandRepository = brandRepository;
+        this.contactRepository = contactRepository;
     }
 
     public Map<String, Long> getCounts() {
@@ -34,7 +37,8 @@ public class DashboardService {
                 "categories", categoryRepository.count(),
                 "users", userRepository.count(),
                 "orders", orderRepository.count(),
-                "brands", brandRepository.count()
+                "brands", brandRepository.count(),
+                "contacts", contactRepository.count()
         );
     }
 }

@@ -5,7 +5,7 @@ import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 
 function AdminDashboard() {
-  const [counts, setCounts] = useState({ products: 0, categories: 0, users: 0, orders: 0, brands: 0 });
+  const [counts, setCounts] = useState({ products: 0, categories: 0, users: 0, orders: 0, brands: 0, contacts: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -23,7 +23,8 @@ function AdminDashboard() {
     { label: 'Categories', value: counts.categories, icon: '🗂️', link: '/admin/categories' },
     { label: 'Brands', value: counts.brands ?? 0, icon: '🏷️', link: '/admin/brands' },
     { label: 'Users', value: counts.users, icon: '👥', link: '/admin/users' },
-    { label: 'Orders', value: counts.orders, icon: '🧾', link: '/admin/orders' }
+    { label: 'Orders', value: counts.orders, icon: '🧾', link: '/admin/orders' },
+    { label: 'Contacts', value: counts.contacts ?? 0, icon: '📬', link: '/admin/contacts' }
   ];
 
   return (

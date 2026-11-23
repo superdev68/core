@@ -1,228 +1,579 @@
-import { useEffect, useState } from 'react';
-import { getContacts, deleteContact } from '../services/api';
+import { useEffect, useState, useMemo } from 'react';
+import { getContacts, createContact, updateContactStatus, deleteContact } from '../services/api';
 import Loading from '../components/Loading';
-import ErrorMessage from '../components/ErrorMessage';
+import ToastNotify, { useToast } from '../components/ToastNotify';
+import Pagination from '../components/Pagination';
+
+const STATUS_CONFIG = {
+  NEW: {
+    label: 'Mới nhận',
+    badgeClass: 'badge text-bg-danger'
+  },
+  PROCESSING: {
+    label: 'Đang xử lý',
+    badgeClass: 'badge text-bg-warning'
+  },
+  RESOLVED: {
+    label: 'Đã giải quyết',
+    badgeClass: 'badge text-bg-success'
+  },
+  CANCELLED: {
+    label: 'Đã hủy',
+    badgeClass: 'badge text-bg-secondary'
+  }
+};
+
+const initialAddForm = {
+  name: '',
+  email: '',
+  phone: '',
+  message: ''
+};
 
 function AdminContacts() {
   const [contacts, setContacts] = useState([]);
   const [keyword, setKeyword] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [selectedContact, setSelectedContact] = useState(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [addForm, setAddForm] = useState(initialAddForm);
+  const [submitting, setSubmitting] = useState(false);
+  const [updatingId, setUpdatingId] = useState(null);
 
-  const loadContacts = () => {
-    setLoading(true);
+  const { notify, showNotify, closeNotify } = useToast();
+
+  const loadContacts = (silent = false) => {
+    if (!silent) setLoading(true);
     getContacts()
-      .then((response) => setContacts(response.data))
-      .catch(() => setError('Could not load contacts.'))
-      .finally(() => setLoading(false));
+      .then((response) => {
+        const list = Array.isArray(response.data) ? response.data : [];
+        // Đảm bảo liên hệ mới nhất luôn hiển thị ở đầu danh sách
+        list.sort((a, b) => {
+          const dateA = new Date(a.createdAt || 0).getTime();
+          const dateB = new Date(b.createdAt || 0).getTime();
+          return dateB - dateA;
+        });
+        setContacts(list);
+      })
+      .catch(() => showNotify('Không thể tải danh sách liên hệ.', 'error'))
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   };
 
   useEffect(() => {
     loadContacts();
   }, []);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this contact?')) return;
+  const handleDelete = async (contact) => {
+    if (!window.confirm(`Bạn có chắc muốn xóa liên hệ của "${contact.name}"?`)) return;
     try {
-      await deleteContact(id);
-      loadContacts();
+      await deleteContact(contact.id);
+      showNotify(`Đã xóa liên hệ của "${contact.name}" thành công!`, 'success');
+      if (selectedContact && selectedContact.id === contact.id) {
+        setSelectedContact(null);
+      }
+      loadContacts(true);
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not delete contact.');
+      showNotify(err.response?.data?.message || 'Không thể xóa liên hệ.', 'error');
     }
   };
 
-  const filtered = contacts.filter((c) => {
-    const q = keyword.toLowerCase();
-    return (
-      (c.name && c.name.toLowerCase().includes(q)) ||
-      (c.email && c.email.toLowerCase().includes(q)) ||
-      (c.phone && c.phone.toLowerCase().includes(q)) ||
-      (c.message && c.message.toLowerCase().includes(q))
-    );
-  });
+  const handleStatusChange = async (id, newStatus) => {
+    setUpdatingId(id);
+    try {
+      await updateContactStatus(id, newStatus);
+      setContacts((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, status: newStatus } : c))
+      );
+      if (selectedContact && selectedContact.id === id) {
+        setSelectedContact((prev) => ({ ...prev, status: newStatus }));
+      }
+      showNotify(`Đã chuyển trạng thái sang "${STATUS_CONFIG[newStatus]?.label || newStatus}"`, 'success');
+    } catch {
+      showNotify('Cập nhật trạng thái thất bại. Vui lòng thử lại.', 'error');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleCreateContact = async (e) => {
+    e.preventDefault();
+    if (!addForm.name.trim() || !addForm.email.trim() || !addForm.phone.trim() || !addForm.message.trim()) {
+      showNotify('Vui lòng điền đầy đủ các thông tin bắt buộc.', 'error');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await createContact(addForm);
+      showNotify(`Đã thêm liên hệ của "${addForm.name}" thành công!`, 'success');
+      setAddForm(initialAddForm);
+      setShowAddModal(false);
+      loadContacts(true);
+    } catch (err) {
+      showNotify(err.response?.data?.message || 'Không thể thêm liên hệ mới.', 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const filtered = useMemo(() => {
+    const kw = keyword.toLowerCase().trim();
+    return contacts.filter((contact) => {
+      const matchKeyword =
+        !kw ||
+        (contact.name && contact.name.toLowerCase().includes(kw)) ||
+        (contact.email && contact.email.toLowerCase().includes(kw)) ||
+        (contact.phone && contact.phone.toLowerCase().includes(kw)) ||
+        (contact.message && contact.message.toLowerCase().includes(kw));
+      const matchStatus = statusFilter === 'ALL' || contact.status === statusFilter;
+      return matchKeyword && matchStatus;
+    });
+  }, [contacts, keyword, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const validCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIndex = (validCurrentPage - 1) * pageSize;
+  const paginatedContacts = useMemo(() => {
+    return filtered.slice(startIndex, startIndex + pageSize);
+  }, [filtered, startIndex, pageSize]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [totalPages, currentPage]);
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '—';
+    try {
+      const d = new Date(dateStr);
+      return d.toLocaleString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
+    } catch {
+      return dateStr;
+    }
+  };
 
   return (
     <main className="container py-5">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
           <h1 className="section-title mb-1">Contact Management</h1>
-          <p className="text-secondary mb-0">Review and manage customer contact messages.</p>
+          <p className="text-secondary mb-0">Quản lý danh sách và thông tin phản hồi từ khách hàng.</p>
         </div>
+        <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>
+          + Add Contact
+        </button>
       </div>
 
-      <ErrorMessage message={error} />
+      {/* Toast Notification góc trên phía bên phải (Giống Product) */}
+      <ToastNotify notify={notify} onClose={closeNotify} />
 
       <div className="card border-0 shadow-sm mb-4">
         <div className="card-body">
-          <label className="form-label">Search contacts</label>
-          <input
-            className="form-control"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            placeholder="Type a customer name, email, phone or message keyword"
-          />
+          <div className="row g-3">
+            <div className="col-md-8 col-lg-9">
+              <label className="form-label">Search contacts</label>
+              <input
+                className="form-control"
+                value={keyword}
+                onChange={(e) => {
+                  setKeyword(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Tìm theo họ tên, email, số điện thoại hoặc nội dung..."
+              />
+            </div>
+            <div className="col-md-4 col-lg-3">
+              <label className="form-label">Filter by status</label>
+              <select
+                className="form-select"
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+              >
+                <option value="ALL">All Statuses ({contacts.length})</option>
+                <option value="NEW">Mới nhận ({contacts.filter((c) => c.status === 'NEW').length})</option>
+                <option value="PROCESSING">Đang xử lý ({contacts.filter((c) => c.status === 'PROCESSING').length})</option>
+                <option value="RESOLVED">Đã giải quyết ({contacts.filter((c) => c.status === 'RESOLVED').length})</option>
+                <option value="CANCELLED">Đã hủy ({contacts.filter((c) => c.status === 'CANCELLED').length})</option>
+              </select>
+            </div>
+          </div>
         </div>
       </div>
 
       {loading ? (
         <Loading />
-      ) : filtered.length === 0 ? (
-        <div className="card border-0 shadow-sm bg-white rounded-4 p-5 text-center text-muted">
-          No contacts found.
-        </div>
       ) : (
-        <div className="table-responsive bg-white rounded-4 shadow-sm">
-          <table className="table align-middle mb-0">
-            <thead className="table-light">
-              <tr>
-                <th style={{ width: '70px' }}>Avatar</th>
-                <th>Customer</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Message</th>
-                <th>Date</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((contact) => (
-                <tr key={contact.id}>
-                  <td>
-                    <div
-                      className="admin-thumb d-flex align-items-center justify-content-center text-white fw-bold shadow-sm"
-                      style={{
-                        backgroundColor: '#1dbfaf',
-                        borderRadius: '12px',
-                        width: '48px',
-                        height: '48px',
-                        fontSize: '18px',
-                      }}
-                    >
-                      {contact.name ? contact.name.trim().charAt(0).toUpperCase() : 'C'}
-                    </div>
-                  </td>
-                  <td>
-                    <div className="fw-semibold">{contact.name}</div>
-                    <div className="small text-secondary">ID: {contact.id}</div>
-                  </td>
-                  <td>
-                    <a
-                      href={`mailto:${contact.email}`}
-                      className="text-decoration-none"
-                    >
-                      {contact.email}
-                    </a>
-                  </td>
-                  <td>
-                    <a
-                      href={`tel:${contact.phone}`}
-                      className="text-decoration-none"
-                    >
-                      {contact.phone}
-                    </a>
-                  </td>
-                  <td>
-                    <div
-                      style={{
-                        maxWidth: '280px',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                      title={contact.message}
-                    >
-                      {contact.message}
-                    </div>
-                  </td>
-                  <td className="text-secondary small" style={{ whiteSpace: 'nowrap' }}>
-                    {contact.createdAt
-                      ? new Date(contact.createdAt).toLocaleString('vi-VN')
-                      : '—'}
-                  </td>
-                  <td>
-                    <div className="d-flex gap-2">
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-secondary"
-                        onClick={() => setSelectedContact(contact)}
-                      >
-                        View
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-danger"
-                        onClick={() => handleDelete(contact.id)}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
+        <div className="bg-white rounded-4 shadow-sm overflow-hidden">
+          <div className="table-responsive">
+            <table className="table align-middle mb-0 table-hover">
+              <thead className="table-light">
+                <tr>
+                  <th style={{ width: '45px' }} className="text-center">#</th>
+                  <th>Customer</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th style={{ minWidth: '220px' }}>Message</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th className="text-end">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {paginatedContacts.map((contact, idx) => (
+                  <tr key={contact.id}>
+                    <td className="text-center text-muted small fw-semibold">
+                      {startIndex + idx + 1}
+                    </td>
+                    <td>
+                      <div className="fw-semibold text-dark">{contact.name}</div>
+                      <div className="small text-secondary">
+                        ID: #{contact.id}
+                        {contact.status === 'NEW' && (
+                          <span className="badge text-bg-danger ms-1">New</span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <a href={`mailto:${contact.email}`} className="text-decoration-none">
+                        {contact.email}
+                      </a>
+                    </td>
+                    <td>
+                      <a href={`tel:${contact.phone}`} className="text-decoration-none text-dark fw-medium">
+                        {contact.phone}
+                      </a>
+                    </td>
+                    <td>
+                      <div
+                        className="text-truncate"
+                        style={{ maxWidth: '280px' }}
+                        title={contact.message}
+                      >
+                        {contact.message}
+                      </div>
+                    </td>
+                    <td>
+                      <span className="small text-secondary">
+                        {formatDate(contact.createdAt)}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="dropdown">
+                        <button
+                          className={`btn btn-sm dropdown-toggle border-0 p-0 ${STATUS_CONFIG[contact.status]?.badgeClass || 'badge text-bg-secondary'}`}
+                          type="button"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false"
+                          disabled={updatingId === contact.id}
+                        >
+                          {STATUS_CONFIG[contact.status]?.label || contact.status}
+                        </button>
+                        <ul className="dropdown-menu shadow-sm border-0 rounded-3">
+                          <li><h6 className="dropdown-header small">Đổi trạng thái:</h6></li>
+                          {Object.entries(STATUS_CONFIG).map(([key, config]) => (
+                            <li key={key}>
+                              <button
+                                type="button"
+                                className={`dropdown-item small py-2 d-flex align-items-center justify-content-between ${contact.status === key ? 'active fw-bold' : ''}`}
+                                onClick={() => handleStatusChange(contact.id, key)}
+                              >
+                                {config.label}
+                                {contact.status === key && <span>✓</span>}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </td>
+                    <td className="text-end">
+                      <div className="d-inline-flex gap-2">
+                        <button
+                          className="btn btn-sm btn-outline-secondary"
+                          onClick={() => setSelectedContact(contact)}
+                        >
+                          View
+                        </button>
+                        <button
+                          className="btn btn-sm btn-outline-danger"
+                          onClick={() => handleDelete(contact)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {filtered.length === 0 && (
+                  <tr>
+                    <td colSpan="8" className="text-center py-4 text-secondary">
+                      Không tìm thấy liên hệ nào.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {filtered.length > 0 && (
+            <div className="border-top p-3 bg-white">
+              <Pagination
+                currentPage={validCurrentPage}
+                totalItems={filtered.length}
+                pageSize={pageSize}
+                onPageChange={(p) => setCurrentPage(p)}
+                onPageSizeChange={(newSize) => {
+                  setPageSize(newSize);
+                  setCurrentPage(1);
+                }}
+                pageSizeOptions={[5, 10, 20, 50, 100]}
+                itemLabel="liên hệ"
+              />
+            </div>
+          )}
         </div>
       )}
 
-      {/* View Detail Modal */}
+      {/* Modal View Detail */}
       {selectedContact && (
         <div
           className="modal fade show d-block"
           tabIndex={-1}
           style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
         >
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content border-0 rounded-4 shadow">
-              <div className="modal-header border-0 pb-0">
-                <h5 className="modal-title fw-bold">Chi tiết liên hệ #{selectedContact.id}</h5>
+          <div className="modal-dialog modal-dialog-centered modal-lg">
+            <div className="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+              <div className="modal-header bg-light border-bottom py-3 px-4">
+                <div className="d-flex align-items-center gap-2">
+                  <h5 className="modal-title fw-bold mb-0">
+                    Contact Details #{selectedContact.id}
+                  </h5>
+                  <span className={STATUS_CONFIG[selectedContact.status]?.badgeClass || 'badge text-bg-secondary'}>
+                    {STATUS_CONFIG[selectedContact.status]?.label || selectedContact.status}
+                  </span>
+                </div>
                 <button
                   type="button"
                   className="btn-close"
                   onClick={() => setSelectedContact(null)}
                 />
               </div>
-              <div className="modal-body py-4">
-                <div className="mb-3">
-                  <div className="text-secondary small">Khách hàng</div>
-                  <div className="fw-semibold fs-5">{selectedContact.name}</div>
-                </div>
-                <div className="row g-3 mb-3">
-                  <div className="col-6">
-                    <div className="text-secondary small">Email</div>
-                    <a href={`mailto:${selectedContact.email}`} className="text-decoration-none fw-medium">
-                      {selectedContact.email}
-                    </a>
+
+              <div className="modal-body p-4">
+                <div className="row g-4 mb-4">
+                  <div className="col-md-6">
+                    <div className="p-3 bg-light rounded-3 h-100">
+                      <div className="text-secondary small fw-bold text-uppercase mb-2">
+                        Thông tin khách hàng
+                      </div>
+                      <div className="fs-5 fw-bold text-dark mb-2">
+                        {selectedContact.name}
+                      </div>
+                      <div className="d-flex align-items-center justify-content-between mb-2">
+                        <span className="text-muted small">Email:</span>
+                        <a
+                          href={`mailto:${selectedContact.email}`}
+                          className="text-primary text-decoration-none fw-medium small"
+                        >
+                          {selectedContact.email}
+                        </a>
+                      </div>
+                      <div className="d-flex align-items-center justify-content-between">
+                        <span className="text-muted small">Điện thoại:</span>
+                        <a
+                          href={`tel:${selectedContact.phone}`}
+                          className="text-success text-decoration-none fw-bold small"
+                        >
+                          {selectedContact.phone}
+                        </a>
+                      </div>
+                    </div>
                   </div>
-                  <div className="col-6">
-                    <div className="text-secondary small">Số điện thoại</div>
-                    <a href={`tel:${selectedContact.phone}`} className="text-decoration-none fw-medium">
-                      {selectedContact.phone}
-                    </a>
+
+                  <div className="col-md-6">
+                    <div className="p-3 bg-light rounded-3 h-100">
+                      <div className="text-secondary small fw-bold text-uppercase mb-2">
+                        Thời gian & Trạng thái
+                      </div>
+                      <div className="mb-3">
+                        <span className="text-muted small d-block">Thời điểm gửi:</span>
+                        <span className="fw-medium text-dark">
+                          {formatDate(selectedContact.createdAt)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-muted small d-block mb-1">Chuyển trạng thái:</span>
+                        <div className="d-flex flex-wrap gap-2">
+                          {Object.entries(STATUS_CONFIG).map(([key, config]) => (
+                            <button
+                              key={key}
+                              type="button"
+                              className={`btn btn-sm rounded-pill px-3 ${selectedContact.status === key ? 'btn-dark fw-bold' : 'btn-outline-secondary'}`}
+                              disabled={updatingId === selectedContact.id}
+                              onClick={() => handleStatusChange(selectedContact.id, key)}
+                            >
+                              {config.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div className="mb-3">
-                  <div className="text-secondary small">Thời gian gửi</div>
-                  <div>
-                    {selectedContact.createdAt
-                      ? new Date(selectedContact.createdAt).toLocaleString('vi-VN')
-                      : '—'}
+
+                <div className="mb-2">
+                  <div className="text-secondary small fw-bold text-uppercase mb-2">
+                    Nội dung lời nhắn:
                   </div>
-                </div>
-                <div className="p-3 bg-light rounded-3">
-                  <div className="text-secondary small mb-1 fw-bold">Nội dung liên hệ:</div>
-                  <div style={{ whiteSpace: 'pre-wrap' }}>{selectedContact.message}</div>
+                  <div
+                    className="p-3 rounded-3 border bg-white shadow-sm"
+                    style={{
+                      whiteSpace: 'pre-wrap',
+                      lineHeight: '1.6',
+                      minHeight: '110px',
+                      fontSize: '15px'
+                    }}
+                  >
+                    {selectedContact.message}
+                  </div>
                 </div>
               </div>
-              <div className="modal-footer border-0 pt-0">
+
+              <div className="modal-footer bg-light border-top py-3 px-4 d-flex justify-content-between">
+                <div>
+                  <button
+                    type="button"
+                    className="btn btn-outline-danger btn-sm"
+                    onClick={() => handleDelete(selectedContact)}
+                  >
+                    Delete Contact
+                  </button>
+                </div>
+                <div className="d-flex gap-2">
+                  <a
+                    href={`tel:${selectedContact.phone}`}
+                    className="btn btn-outline-success"
+                  >
+                    📞 Gọi điện
+                  </a>
+                  <a
+                    href={`mailto:${selectedContact.email}?subject=Phản hồi liên hệ #${selectedContact.id}`}
+                    className="btn btn-primary"
+                  >
+                    ✉️ Gửi Email
+                  </a>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setSelectedContact(null)}
+                  >
+                    Đóng
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Add Contact */}
+      {showAddModal && (
+        <div
+          className="modal fade show d-block"
+          tabIndex={-1}
+          style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+        >
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+              <div className="modal-header bg-light border-bottom py-3 px-4">
+                <h5 className="modal-title fw-bold mb-0">Add Contact</h5>
                 <button
                   type="button"
-                  className="btn btn-secondary rounded-pill px-4"
-                  onClick={() => setSelectedContact(null)}
-                >
-                  Đóng
-                </button>
+                  className="btn-close"
+                  onClick={() => setShowAddModal(false)}
+                />
               </div>
+
+              <form onSubmit={handleCreateContact}>
+                <div className="modal-body p-4">
+                  <div className="mb-3">
+                    <label className="form-label fw-semibold">Họ tên *</label>
+                    <input
+                      className="form-control"
+                      value={addForm.name}
+                      onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
+                      placeholder="Nhập họ tên khách hàng..."
+                      required
+                    />
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label fw-semibold">Email *</label>
+                    <input
+                      type="email"
+                      className="form-control"
+                      value={addForm.email}
+                      onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
+                      placeholder="example@gmail.com"
+                      required
+                    />
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label fw-semibold">Số điện thoại *</label>
+                    <input
+                      type="tel"
+                      className="form-control"
+                      value={addForm.phone}
+                      onChange={(e) => setAddForm({ ...addForm, phone: e.target.value })}
+                      placeholder="0912345678"
+                      required
+                    />
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label fw-semibold">Nội dung liên hệ *</label>
+                    <textarea
+                      className="form-control"
+                      rows="4"
+                      value={addForm.message}
+                      onChange={(e) => setAddForm({ ...addForm, message: e.target.value })}
+                      placeholder="Nhập nội dung cần tư vấn hoặc ghi chú..."
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="modal-footer bg-light border-top py-3 px-4">
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={() => setShowAddModal(false)}
+                    disabled={submitting}
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={submitting}
+                  >
+                    {submitting ? 'Đang lưu...' : '+ Lưu liên hệ'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>

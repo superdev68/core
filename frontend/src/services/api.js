@@ -71,6 +71,7 @@ export const updateOrderStatus = (id, status) => api.put(`/orders/${id}/status`,
 export const getDashboardCounts = () => api.get('/dashboard/counts');
 
 export const getContacts = () => api.get('/contacts');
+export const createContact = (data) => api.post('/contacts', data);
 export const updateContactStatus = (id, status) => api.patch(`/contacts/${id}/status?status=${status}`);
 export const deleteContact = (id) => api.delete(`/contacts/${id}`);
 

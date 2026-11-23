@@ -18,8 +18,15 @@ function Categories() {
 
   return (
     <main className="container py-5">
-      <h1 className="section-title">Categories</h1>
-      <p className="text-secondary mb-4">Browse the SimpleShop catalog by category.</p>
+      <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+          <h1 className="section-title mb-1">Categories</h1>
+          <p className="text-secondary mb-0">Browse the SimpleShop catalog by category.</p>
+        </div>
+        <Link to="/admin/categories" className="btn btn-primary">
+          ⚙️ Quản trị Category
+        </Link>
+      </div>
       <ErrorMessage message={error} />
       {loading ? <Loading /> : (
         <div className="row g-4">

@@ -3,6 +3,7 @@ import { getContacts, createContact, updateContactStatus, deleteContact } from '
 import Loading from '../components/Loading';
 import ToastNotify, { useToast } from '../components/ToastNotify';
 import Pagination from '../components/Pagination';
+import ConfirmModal from '../components/ConfirmModal';
 
 const STATUS_CONFIG = {
   NEW: {
@@ -42,6 +43,8 @@ function AdminContacts() {
   const [addForm, setAddForm] = useState(initialAddForm);
   const [submitting, setSubmitting] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
+  const [contactToDelete, setContactToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const { notify, showNotify, closeNotify } = useToast();
 
@@ -68,17 +71,21 @@ function AdminContacts() {
     loadContacts();
   }, []);
 
-  const handleDelete = async (contact) => {
-    if (!window.confirm(`Bạn có chắc muốn xóa liên hệ của "${contact.name}"?`)) return;
+  const confirmDeleteContact = async () => {
+    if (!contactToDelete) return;
+    setIsDeleting(true);
     try {
-      await deleteContact(contact.id);
-      showNotify(`Đã xóa liên hệ của "${contact.name}" thành công!`, 'success');
-      if (selectedContact && selectedContact.id === contact.id) {
+      await deleteContact(contactToDelete.id);
+      showNotify(`Đã xóa liên hệ của "${contactToDelete.name}" thành công!`, 'success');
+      if (selectedContact && selectedContact.id === contactToDelete.id) {
         setSelectedContact(null);
       }
+      setContactToDelete(null);
       loadContacts(true);
     } catch (err) {
       showNotify(err.response?.data?.message || 'Không thể xóa liên hệ.', 'error');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -309,7 +316,7 @@ function AdminContacts() {
                         </button>
                         <button
                           className="btn btn-sm btn-outline-danger"
-                          onClick={() => handleDelete(contact)}
+                          onClick={() => setContactToDelete(contact)}
                         >
                           Delete
                         </button>
@@ -456,7 +463,7 @@ function AdminContacts() {
                   <button
                     type="button"
                     className="btn btn-outline-danger btn-sm"
-                    onClick={() => handleDelete(selectedContact)}
+                    onClick={() => setContactToDelete(selectedContact)}
                   >
                     Delete Contact
                   </button>
@@ -578,6 +585,17 @@ function AdminContacts() {
           </div>
         </div>
       )}
+
+      {/* Modal xác nhận xóa liên hệ ở giữa trang */}
+      <ConfirmModal
+        isOpen={Boolean(contactToDelete)}
+        title="Xác nhận xóa liên hệ"
+        itemName={contactToDelete?.name}
+        confirmText="Xác nhận xóa"
+        loading={isDeleting}
+        onClose={() => setContactToDelete(null)}
+        onConfirm={confirmDeleteContact}
+      />
     </main>
   );
 }

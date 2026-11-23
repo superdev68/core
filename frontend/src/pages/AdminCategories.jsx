@@ -1,9 +1,11 @@
 import { useEffect, useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { createCategory, deleteCategory, getCategories, updateCategory } from '../services/api';
 import Loading from '../components/Loading';
 import CustomSelect from '../components/CustomSelect';
 import ToastNotify, { useToast } from '../components/ToastNotify';
 import Pagination from '../components/Pagination';
+import ConfirmModal from '../components/ConfirmModal';
 
 const emptyForm = { name: '', description: '', parentId: '' };
 
@@ -17,6 +19,8 @@ function AdminCategories() {
   const [parentFilter, setParentFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [categoryToDelete, setCategoryToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const { notify, showNotify, closeNotify } = useToast();
 
   const loadCategories = (keyword = searchTerm, parentId = parentFilter, silent = false) => {
@@ -116,12 +120,11 @@ function AdminCategories() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const removeCategory = async (id) => {
-    const target = categories.find((c) => c.id === id);
-    const catName = target ? target.name : '';
+  const confirmDeleteCategory = async () => {
+    if (!categoryToDelete) return;
+    const { id, name: catName } = categoryToDelete;
 
-    if (!window.confirm(`Bạn có chắc muốn xóa danh mục "${catName || id}"?`)) return;
-
+    setIsDeleting(true);
     try {
       await deleteCategory(id);
       if (editingId === id) {
@@ -129,6 +132,7 @@ function AdminCategories() {
         setForm(emptyForm);
       }
       showNotify(`Đã xóa danh mục "${catName || 'này'}" thành công!`, 'success');
+      setCategoryToDelete(null);
       await loadCategories(searchTerm, parentFilter, true);
     } catch (err) {
       let msg = err.response?.data?.message || 'Không thể xóa danh mục.';
@@ -143,6 +147,8 @@ function AdminCategories() {
         }
       }
       showNotify(msg, 'error');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -194,6 +200,9 @@ function AdminCategories() {
           <h1 className="section-title mb-1">Category Management</h1>
           <p className="text-secondary mb-0">Quản lý danh mục, cấu trúc phân cấp, thêm, sửa và xóa danh mục sản phẩm.</p>
         </div>
+        <Link to="/categories" className="btn btn-outline-secondary">
+          ← Danh sách Category
+        </Link>
       </div>
 
       {/* Toast Notification góc trên phía bên phải (Giống Brand) */}
@@ -369,7 +378,7 @@ function AdminCategories() {
                             <button
                               type="button"
                               className="btn btn-sm btn-outline-danger"
-                              onClick={() => removeCategory(category.id)}
+                              onClick={() => setCategoryToDelete(category)}
                             >
                               Delete
                             </button>
@@ -400,6 +409,17 @@ function AdminCategories() {
           )}
         </div>
       </div>
+
+      {/* Modal xác nhận xóa danh mục ở giữa trang */}
+      <ConfirmModal
+        isOpen={Boolean(categoryToDelete)}
+        title="Xác nhận xóa danh mục"
+        itemName={categoryToDelete?.name}
+        confirmText="Xác nhận xóa"
+        loading={isDeleting}
+        onClose={() => setCategoryToDelete(null)}
+        onConfirm={confirmDeleteCategory}
+      />
     </main>
   );
 }

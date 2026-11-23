@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { resolveImageUrl, uploadImage } from '../services/api';
 import ToastNotify, { useToast } from './ToastNotify';
+import ConfirmModal from './ConfirmModal';
 
 const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'];
 
@@ -102,6 +103,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
   const [uploading, setUploading] = useState(false);
   const [uploadGallery, setUploadGallery] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [confirmConfig, setConfirmConfig] = useState(null);
   const { notify, showNotify, closeNotify } = useToast();
 
   useEffect(() => {
@@ -304,7 +306,17 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
   const handleApplyTemplate = (templateKey) => {
     const template = SPEC_TEMPLATES[templateKey];
     if (!template) return;
-    if (specs.length > 0 && !window.confirm(`Áp dụng "${template.label}" sẽ thay thế các thông số hiện có. Bạn có muốn tiếp tục?`)) {
+    if (specs.length > 0) {
+      setConfirmConfig({
+        title: 'Áp dụng mẫu thông số',
+        message: `Áp dụng "${template.label}" sẽ thay thế các thông số hiện có. Bạn có muốn tiếp tục?`,
+        confirmText: 'Áp dụng',
+        confirmVariant: 'primary',
+        onConfirm: () => {
+          setSpecs(template.items.map((item) => ({ ...item })));
+          setConfirmConfig(null);
+        }
+      });
       return;
     }
     setSpecs(template.items.map((item) => ({ ...item })));
@@ -312,9 +324,16 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
 
   const handleClearAllSpecs = () => {
     if (specs.length === 0) return;
-    if (window.confirm('Bạn có chắc chắn muốn xóa toàn bộ thông số kỹ thuật?')) {
-      setSpecs([]);
-    }
+    setConfirmConfig({
+      title: 'Xác nhận xóa thông số',
+      message: 'Bạn có chắc chắn muốn xóa toàn bộ thông số kỹ thuật không?',
+      confirmText: 'Xóa toàn bộ',
+      confirmVariant: 'danger',
+      onConfirm: () => {
+        setSpecs([]);
+        setConfirmConfig(null);
+      }
+    });
   };
 
   // Đồng bộ giữa giao diện trực quan và chế độ JSON
@@ -856,6 +875,17 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
         </button>
       </div>
     </form>
+
+    {/* Modal xác nhận ở giữa trang */}
+    <ConfirmModal
+      isOpen={Boolean(confirmConfig)}
+      title={confirmConfig?.title || 'Xác nhận xóa'}
+      message={confirmConfig?.message}
+      confirmText={confirmConfig?.confirmText || 'Xóa'}
+      confirmVariant={confirmConfig?.confirmVariant || 'danger'}
+      onClose={() => setConfirmConfig(null)}
+      onConfirm={confirmConfig?.onConfirm}
+    />
     </>
   );
 }

@@ -4,6 +4,7 @@ import { deleteProduct, getProducts, resolveImageUrl } from '../services/api';
 import Loading from '../components/Loading';
 import ToastNotify, { useToast } from '../components/ToastNotify';
 import Pagination from '../components/Pagination';
+import ConfirmModal from '../components/ConfirmModal';
 
 function AdminProducts() {
   const location = useLocation();
@@ -12,6 +13,8 @@ function AdminProducts() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
+  const [productToDelete, setProductToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const { notify, showNotify, closeNotify } = useToast();
 
   const loadProducts = (silent = false) => {
@@ -45,21 +48,25 @@ function AdminProducts() {
     }
   }, [location.state, showNotify]);
 
-  const handleDelete = async (product) => {
-    if (!window.confirm(`Bạn có chắc muốn xóa sản phẩm "${product.name}"?`)) return;
+  const confirmDelete = async () => {
+    if (!productToDelete) return;
+    setIsDeleting(true);
     try {
-      await deleteProduct(product.id);
-      showNotify(`Đã xóa sản phẩm "${product.name}" thành công!`, 'success');
+      await deleteProduct(productToDelete.id);
+      showNotify(`Đã xóa sản phẩm "${productToDelete.name}" thành công!`, 'success');
+      setProductToDelete(null);
       loadProducts(true);
     } catch (err) {
       let msg = err.response?.data?.message || 'Không thể xóa sản phẩm.';
       if (typeof msg === 'string') {
         const lower = msg.toLowerCase();
         if (lower.includes('still used by another record') || lower.includes('constraint') || lower.includes('foreign key')) {
-          msg = `Không thể xóa sản phẩm "${product.name}" vì đã có đơn hàng hoặc dữ liệu liên kết.`;
+          msg = `Không thể xóa sản phẩm "${productToDelete.name}" vì đã có đơn hàng hoặc dữ liệu liên kết.`;
         }
       }
       showNotify(msg, 'error');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -175,7 +182,7 @@ function AdminProducts() {
                       <div className="d-inline-flex gap-2">
                         <Link className="btn btn-sm btn-outline-secondary" to={`/products/${product.id}`}>View</Link>
                         <Link className="btn btn-sm btn-outline-primary" to={`/admin/products/edit/${product.id}`}>Edit</Link>
-                        <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(product)}>Delete</button>
+                        <button className="btn btn-sm btn-outline-danger" onClick={() => setProductToDelete(product)}>Delete</button>
                       </div>
                     </td>
                   </tr>
@@ -208,6 +215,17 @@ function AdminProducts() {
           )}
         </div>
       )}
+
+      {/* Modal xác nhận xóa ở giữa trang */}
+      <ConfirmModal
+        isOpen={Boolean(productToDelete)}
+        title="Xác nhận xóa sản phẩm"
+        itemName={productToDelete?.name}
+        confirmText="Xác nhận xóa"
+        loading={isDeleting}
+        onClose={() => setProductToDelete(null)}
+        onConfirm={confirmDelete}
+      />
     </main>
   );
 }

@@ -10,6 +10,7 @@ import {
 } from '../services/api';
 import Loading from '../components/Loading';
 import ToastNotify from '../components/ToastNotify';
+import ConfirmModal from '../components/ConfirmModal';
 
 // const PRESET_LOGOS = [
 //   { name: 'Apple', imageUrl: '/images/brand-logo-img/apple.webp' },
@@ -69,6 +70,8 @@ function AdminBrands() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [brandToDelete, setBrandToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [notify, setNotify] = useState(null);
 
   const showNotify = (message, type = 'success') => {
@@ -222,20 +225,24 @@ function AdminBrands() {
     }
   };
 
-  const handleDelete = async (brand) => {
-    if (!window.confirm(`Bạn có chắc muốn xóa thương hiệu "${brand.name}"?`)) return;
+  const confirmDeleteBrand = async () => {
+    if (!brandToDelete) return;
+    setIsDeleting(true);
     try {
-      await deleteBrand(brand.id);
-      if (editingId === brand.id) {
+      await deleteBrand(brandToDelete.id);
+      if (editingId === brandToDelete.id) {
         setEditingId(null);
         setForm(emptyForm);
         setSelectedFile(null);
         setFilePreview('');
       }
-      showNotify(`Đã xóa thương hiệu "${brand.name}".`, 'success');
+      showNotify(`Đã xóa thương hiệu "${brandToDelete.name}".`, 'success');
+      setBrandToDelete(null);
       loadBrands(true);
     } catch (err) {
       showNotify(err.response?.data?.message || 'Không thể xóa thương hiệu.', 'error');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -599,7 +606,7 @@ function AdminBrands() {
                                 <button
                                   type="button"
                                   className="btn btn-sm btn-outline-danger text-nowrap"
-                                  onClick={() => handleDelete(brand)}
+                                  onClick={() => setBrandToDelete(brand)}
                                 >
                                   Xóa
                                 </button>
@@ -616,6 +623,17 @@ function AdminBrands() {
           </div>
         </div>
       </div>
+
+      {/* Modal xác nhận xóa thương hiệu ở giữa trang */}
+      <ConfirmModal
+        isOpen={Boolean(brandToDelete)}
+        title="Xác nhận xóa thương hiệu"
+        itemName={brandToDelete?.name}
+        confirmText="Xác nhận xóa"
+        loading={isDeleting}
+        onClose={() => setBrandToDelete(null)}
+        onConfirm={confirmDeleteBrand}
+      />
     </main>
   );
 }

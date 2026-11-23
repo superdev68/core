@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { getCategories, getProducts } from '../services/api';
 import ProductCard from '../components/ProductCard';
 import Loading from '../components/Loading';
@@ -42,11 +42,14 @@ function Products({ onAddToCart }) {
 
   return (
     <main className="container py-5">
-      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
           <h1 className="section-title mb-1">All Products</h1>
           <p className="text-secondary mb-0">Search and filter products easily.</p>
         </div>
+        <Link to="/admin/products" className="btn btn-primary">
+          ⚙️ Quản trị Product
+        </Link>
       </div>
 
       <div className="card border-0 shadow-sm mb-4">

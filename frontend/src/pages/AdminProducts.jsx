@@ -100,7 +100,12 @@ function AdminProducts() {
           <h1 className="section-title mb-1">Product Management</h1>
           <p className="text-secondary mb-0">Quản lý danh sách và thông tin chi tiết sản phẩm.</p>
         </div>
-        <Link to="/admin/products/add" className="btn btn-primary">+ Add Product</Link>
+        <div className="d-flex gap-2">
+          <Link to="/products" className="btn btn-outline-secondary">
+            ← Danh sách Product
+          </Link>
+          <Link to="/admin/products/add" className="btn btn-primary">+ Add Product</Link>
+        </div>
       </div>
 
       {/* Toast Notification góc trên phía bên phải (Giống Brand) */}

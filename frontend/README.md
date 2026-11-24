@@ -52,7 +52,6 @@ src/
 │   ├── ProductDetails.jsx
 │   ├── Categories.jsx
 │   ├── Login.jsx
-│   ├── Register.jsx
 │   ├── Cart.jsx
 │   ├── Checkout.jsx
 │   ├── MyOrders.jsx

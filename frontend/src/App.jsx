@@ -8,7 +8,6 @@ import Products from './pages/Products';
 import ProductDetails from './pages/ProductDetails';
 import Categories from './pages/Categories';
 import Login from './pages/Login';
-import Register from './pages/Register';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminProducts from './pages/AdminProducts';
 import AddProduct from './pages/AddProduct';
@@ -54,28 +53,6 @@ function App() {
     localStorage.removeItem('simpleshopUser');
   };
 
-  const handleAddToCart = (product, quantity = 1) => {
-    if (product.stock <= 0) {
-      window.alert('This product is out of stock.');
-      return;
-    }
-
-    setCart((currentCart) => {
-      const existing = currentCart.find((item) => item.product.id === product.id);
-      if (!existing) {
-        return [...currentCart, { product, quantity: Math.min(quantity, product.stock) }];
-      }
-
-      const nextQuantity = Math.min(existing.quantity + quantity, product.stock);
-      if (nextQuantity === existing.quantity) {
-        window.alert('You already have the maximum available stock in your cart.');
-        return currentCart;
-      }
-
-      return currentCart.map((item) => item.product.id === product.id ? { ...item, quantity: nextQuantity } : item);
-    });
-  };
-
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -84,12 +61,11 @@ function App() {
 
       <div className="flex-grow-1">
         <Routes>
-          <Route path="/" element={<Home onAddToCart={handleAddToCart} />} />
-          <Route path="/products" element={<Products onAddToCart={handleAddToCart} />} />
-          <Route path="/products/:id" element={<ProductDetails onAddToCart={handleAddToCart} />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/products/:id" element={<ProductDetails />} />
           <Route path="/categories" element={<Categories />} />
           <Route path="/login" element={<Login onLogin={handleLogin} />} />
-          <Route path="/register" element={<Register />} />
 
           <Route element={<ProtectedRoute user={user} adminOnly />}>
             <Route path="/admin" element={<AdminDashboard />} />

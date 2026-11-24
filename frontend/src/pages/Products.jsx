@@ -5,7 +5,7 @@ import ProductCard from '../components/ProductCard';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 
-function Products({ onAddToCart }) {
+function Products() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -77,7 +77,7 @@ function Products({ onAddToCart }) {
           <div className="row g-4">
             {filteredProducts.map((product) => (
               <div className="col-sm-6 col-lg-4 col-xl-3" key={product.id}>
-                <ProductCard product={product} onAddToCart={onAddToCart} />
+                <ProductCard product={product} />
               </div>
             ))}
           </div>

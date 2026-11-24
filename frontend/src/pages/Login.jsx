@@ -70,9 +70,6 @@ function Login({ onLogin }) {
                   {loading ? "Logging in..." : "Login"}
                 </button>
               </form>
-              <p className="small mt-3 mb-0">
-                New customer? <Link to="/register">Create an account</Link>
-              </p>
             </div>
           </div>
         </div>

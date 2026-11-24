@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 
-function Navbar({ user, cartCount, onLogout }) {
+function Navbar({ user, onLogout }) {
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -54,7 +54,6 @@ function Navbar({ user, cartCount, onLogout }) {
             ) : (
               <>
                 <Link className="btn btn-outline-light btn-sm" to="/login">Login</Link>
-                <Link className="btn btn-light btn-sm" to="/register">Register</Link>
               </>
             )}
           </div>

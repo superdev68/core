@@ -8,19 +8,35 @@ import ConfirmModal from '../components/ConfirmModal';
 const STATUS_CONFIG = {
   NEW: {
     label: 'Mới nhận',
-    badgeClass: 'badge text-bg-danger'
+    color: '#b91c1c',
+    bg: '#fee2e2',
+    border: '#fca5a5',
+    dotColor: '#ef4444',
+    badgeClass: 'status-pill status-NEW'
   },
   PROCESSING: {
     label: 'Đang xử lý',
-    badgeClass: 'badge text-bg-warning'
+    color: '#b45309',
+    bg: '#fef3c7',
+    border: '#fcd34d',
+    dotColor: '#f59e0b',
+    badgeClass: 'status-pill status-PROCESSING'
   },
   RESOLVED: {
     label: 'Đã giải quyết',
-    badgeClass: 'badge text-bg-success'
+    color: '#15803d',
+    bg: '#dcfce7',
+    border: '#86efac',
+    dotColor: '#10b981',
+    badgeClass: 'status-pill status-RESOLVED'
   },
   CANCELLED: {
     label: 'Đã hủy',
-    badgeClass: 'badge text-bg-secondary'
+    color: '#475569',
+    bg: '#f1f5f9',
+    border: '#cbd5e1',
+    dotColor: '#94a3b8',
+    badgeClass: 'status-pill status-CANCELLED'
   }
 };
 
@@ -127,6 +143,23 @@ function AdminContacts() {
     }
   };
 
+  // Thống kê số lượng theo từng trạng thái
+  const counts = useMemo(() => {
+    const res = {
+      ALL: contacts.length,
+      NEW: 0,
+      PROCESSING: 0,
+      RESOLVED: 0,
+      CANCELLED: 0
+    };
+    contacts.forEach((c) => {
+      if (res[c.status] !== undefined) {
+        res[c.status]++;
+      }
+    });
+    return res;
+  }, [contacts]);
+
   const filtered = useMemo(() => {
     const kw = keyword.toLowerCase().trim();
     return contacts.filter((contact) => {
@@ -158,13 +191,14 @@ function AdminContacts() {
     if (!dateStr) return '—';
     try {
       const d = new Date(dateStr);
-      return d.toLocaleString('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      });
+      if (isNaN(d.getTime())) return dateStr;
+      const pad = (n) => String(n).padStart(2, '0');
+      const hours = pad(d.getHours());
+      const minutes = pad(d.getMinutes());
+      const day = pad(d.getDate());
+      const month = pad(d.getMonth() + 1);
+      const year = d.getFullYear();
+      return `${hours}:${minutes} - ${day}/${month}/${year}`;
     } catch {
       return dateStr;
     }
@@ -172,36 +206,147 @@ function AdminContacts() {
 
   return (
     <main className="container py-5">
+      {/* Tiêu đề & Nút thêm mới */}
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
           <h1 className="section-title mb-1">Contact Management</h1>
           <p className="text-secondary mb-0">Quản lý danh sách và thông tin phản hồi từ khách hàng.</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>
-          + Add Contact
+        <button
+          className="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold"
+          onClick={() => setShowAddModal(true)}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Thêm liên hệ
         </button>
       </div>
 
-      {/* Toast Notification góc trên phía bên phải (Giống Product) */}
+      {/* Toast Notification */}
       <ToastNotify notify={notify} onClose={closeNotify} />
 
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body">
-          <div className="row g-3">
-            <div className="col-md-8 col-lg-9">
-              <label className="form-label">Search contacts</label>
-              <input
-                className="form-control"
-                value={keyword}
-                onChange={(e) => {
-                  setKeyword(e.target.value);
-                  setCurrentPage(1);
-                }}
-                placeholder="Tìm theo họ tên, email, số điện thoại hoặc nội dung..."
-              />
+      {/* KPI / Quick Filter Badges */}
+      <div className="row g-3 mb-4">
+        <div className="col-6 col-md">
+          <div
+            className={`card border-0 shadow-sm rounded-3 p-3 contact-stat-card ${statusFilter === 'ALL' ? 'active-stat border-primary bg-primary-subtle' : 'bg-white'}`}
+            onClick={() => {
+              setStatusFilter('ALL');
+              setCurrentPage(1);
+            }}
+          >
+            <div className="d-flex align-items-center justify-content-between mb-1">
+              <span className="small text-secondary fw-semibold">Tất cả liên hệ</span>
+              <span className="badge rounded-pill bg-secondary">{counts.ALL}</span>
             </div>
-            <div className="col-md-4 col-lg-3">
-              <label className="form-label">Filter by status</label>
+            <div className="fs-4 fw-bold text-dark">{counts.ALL}</div>
+          </div>
+        </div>
+        <div className="col-6 col-md">
+          <div
+            className={`card border-0 shadow-sm rounded-3 p-3 contact-stat-card ${statusFilter === 'NEW' ? 'active-stat border-danger bg-danger-subtle' : 'bg-white'}`}
+            onClick={() => {
+              setStatusFilter('NEW');
+              setCurrentPage(1);
+            }}
+          >
+            <div className="d-flex align-items-center justify-content-between mb-1">
+              <span className="small text-danger fw-semibold">Mới nhận</span>
+              <span className="status-dot bg-danger" />
+            </div>
+            <div className="fs-4 fw-bold text-danger">{counts.NEW}</div>
+          </div>
+        </div>
+        <div className="col-6 col-md">
+          <div
+            className={`card border-0 shadow-sm rounded-3 p-3 contact-stat-card ${statusFilter === 'PROCESSING' ? 'active-stat border-warning bg-warning-subtle' : 'bg-white'}`}
+            onClick={() => {
+              setStatusFilter('PROCESSING');
+              setCurrentPage(1);
+            }}
+          >
+            <div className="d-flex align-items-center justify-content-between mb-1">
+              <span className="small text-warning-emphasis fw-semibold">Đang xử lý</span>
+              <span className="status-dot bg-warning" />
+            </div>
+            <div className="fs-4 fw-bold text-warning-emphasis">{counts.PROCESSING}</div>
+          </div>
+        </div>
+        <div className="col-6 col-md">
+          <div
+            className={`card border-0 shadow-sm rounded-3 p-3 contact-stat-card ${statusFilter === 'RESOLVED' ? 'active-stat border-success bg-success-subtle' : 'bg-white'}`}
+            onClick={() => {
+              setStatusFilter('RESOLVED');
+              setCurrentPage(1);
+            }}
+          >
+            <div className="d-flex align-items-center justify-content-between mb-1">
+              <span className="small text-success fw-semibold">Đã giải quyết</span>
+              <span className="status-dot bg-success" />
+            </div>
+            <div className="fs-4 fw-bold text-success">{counts.RESOLVED}</div>
+          </div>
+        </div>
+        <div className="col-6 col-md">
+          <div
+            className={`card border-0 shadow-sm rounded-3 p-3 contact-stat-card ${statusFilter === 'CANCELLED' ? 'active-stat border-secondary bg-secondary-subtle' : 'bg-white'}`}
+            onClick={() => {
+              setStatusFilter('CANCELLED');
+              setCurrentPage(1);
+            }}
+          >
+            <div className="d-flex align-items-center justify-content-between mb-1">
+              <span className="small text-secondary fw-semibold">Đã hủy</span>
+              <span className="status-dot bg-secondary" />
+            </div>
+            <div className="fs-4 fw-bold text-secondary">{counts.CANCELLED}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter & Search Bar */}
+      <div className="card border-0 shadow-sm mb-4">
+        <div className="card-body p-3">
+          <div className="row g-3 align-items-center">
+            <div className="col-md-7 col-lg-8">
+              <div className="position-relative">
+                <span
+                  className="position-absolute top-50 translate-middle-y text-muted ps-3"
+                  style={{ pointerEvents: 'none' }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </span>
+                <input
+                  className="form-control ps-5 pe-4"
+                  value={keyword}
+                  onChange={(e) => {
+                    setKeyword(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder="Tìm theo họ tên, email, số điện thoại hoặc nội dung..."
+                  style={{ borderRadius: '10px' }}
+                />
+                {keyword && (
+                  <button
+                    type="button"
+                    className="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 text-muted border-0 p-1"
+                    onClick={() => {
+                      setKeyword('');
+                      setCurrentPage(1);
+                    }}
+                    title="Xóa tìm kiếm"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="col-md-5 col-lg-4 d-flex gap-2">
               <select
                 className="form-select"
                 value={statusFilter}
@@ -209,13 +354,30 @@ function AdminContacts() {
                   setStatusFilter(e.target.value);
                   setCurrentPage(1);
                 }}
+                style={{ borderRadius: '10px' }}
               >
-                <option value="ALL">All Statuses ({contacts.length})</option>
-                <option value="NEW">Mới nhận ({contacts.filter((c) => c.status === 'NEW').length})</option>
-                <option value="PROCESSING">Đang xử lý ({contacts.filter((c) => c.status === 'PROCESSING').length})</option>
-                <option value="RESOLVED">Đã giải quyết ({contacts.filter((c) => c.status === 'RESOLVED').length})</option>
-                <option value="CANCELLED">Đã hủy ({contacts.filter((c) => c.status === 'CANCELLED').length})</option>
+                <option value="ALL">Tất cả trạng thái ({contacts.length})</option>
+                <option value="NEW">Mới nhận ({counts.NEW})</option>
+                <option value="PROCESSING">Đang xử lý ({counts.PROCESSING})</option>
+                <option value="RESOLVED">Đã giải quyết ({counts.RESOLVED})</option>
+                <option value="CANCELLED">Đã hủy ({counts.CANCELLED})</option>
               </select>
+
+              {(keyword || statusFilter !== 'ALL') && (
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary text-nowrap"
+                  onClick={() => {
+                    setKeyword('');
+                    setStatusFilter('ALL');
+                    setCurrentPage(1);
+                  }}
+                  title="Đặt lại bộ lọc"
+                  style={{ borderRadius: '10px' }}
+                >
+                  Đặt lại
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -224,110 +386,123 @@ function AdminContacts() {
       {loading ? (
         <Loading />
       ) : (
-        <div className="bg-white rounded-4 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-4 shadow-sm overflow-hidden border">
           <div className="table-responsive">
             <table className="table align-middle mb-0 table-hover">
               <thead className="table-light">
                 <tr>
-                  <th style={{ width: '45px' }} className="text-center">#</th>
-                  <th>Customer</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th style={{ minWidth: '220px' }}>Message</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th className="text-end">Actions</th>
+                  <th style={{ width: '50px' }} className="text-center text-secondary small fw-bold">#</th>
+                  <th style={{ minWidth: '180px' }} className="text-secondary small fw-bold">KHÁCH HÀNG</th>
+                  <th style={{ minWidth: '190px' }} className="text-secondary small fw-bold">EMAIL</th>
+                  <th style={{ minWidth: '130px', whiteSpace: 'nowrap' }} className="text-secondary small fw-bold">ĐIỆN THOẠI</th>
+                  <th style={{ minWidth: '240px' }} className="text-secondary small fw-bold">NỘI DUNG</th>
+                  <th style={{ width: '160px', minWidth: '150px', whiteSpace: 'nowrap' }} className="text-secondary small fw-bold">THỜI GIAN</th>
+                  <th style={{ width: '160px', minWidth: '150px' }} className="text-secondary small fw-bold">TRẠNG THÁI</th>
+                  <th style={{ width: '150px', minWidth: '140px' }} className="text-end text-secondary small fw-bold pe-3">THAO TÁC</th>
                 </tr>
               </thead>
               <tbody>
-                {paginatedContacts.map((contact, idx) => (
-                  <tr key={contact.id}>
-                    <td className="text-center text-muted small fw-semibold">
-                      {startIndex + idx + 1}
-                    </td>
-                    <td>
-                      <div className="fw-semibold text-dark">{contact.name}</div>
-                      <div className="small text-secondary">
-                        ID: #{contact.id}
-                        {contact.status === 'NEW' && (
-                          <span className="badge text-bg-danger ms-1">New</span>
-                        )}
-                      </div>
-                    </td>
-                    <td>
-                      <a href={`mailto:${contact.email}`} className="text-decoration-none">
-                        {contact.email}
-                      </a>
-                    </td>
-                    <td>
-                      <a href={`tel:${contact.phone}`} className="text-decoration-none text-dark fw-medium">
-                        {contact.phone}
-                      </a>
-                    </td>
-                    <td>
-                      <div
-                        className="text-truncate"
-                        style={{ maxWidth: '280px' }}
-                        title={contact.message}
-                      >
-                        {contact.message}
-                      </div>
-                    </td>
-                    <td>
-                      <span className="small text-secondary">
-                        {formatDate(contact.createdAt)}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="dropdown">
-                        <button
-                          className={`btn btn-sm dropdown-toggle border-0 p-0 ${STATUS_CONFIG[contact.status]?.badgeClass || 'badge text-bg-secondary'}`}
-                          type="button"
-                          data-bs-toggle="dropdown"
-                          aria-expanded="false"
-                          disabled={updatingId === contact.id}
-                        >
-                          {STATUS_CONFIG[contact.status]?.label || contact.status}
-                        </button>
-                        <ul className="dropdown-menu shadow-sm border-0 rounded-3">
-                          <li><h6 className="dropdown-header small">Đổi trạng thái:</h6></li>
-                          {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                            <li key={key}>
-                              <button
-                                type="button"
-                                className={`dropdown-item small py-2 d-flex align-items-center justify-content-between ${contact.status === key ? 'active fw-bold' : ''}`}
-                                onClick={() => handleStatusChange(contact.id, key)}
-                              >
-                                {config.label}
-                                {contact.status === key && <span>✓</span>}
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </td>
-                    <td className="text-end">
-                      <div className="d-inline-flex gap-2">
-                        <button
-                          className="btn btn-sm btn-outline-secondary"
+                {paginatedContacts.map((contact, idx) => {
+                  const cfg = STATUS_CONFIG[contact.status] || STATUS_CONFIG.NEW;
+                  return (
+                    <tr key={contact.id}>
+                      <td className="text-center text-muted small fw-semibold">
+                        {startIndex + idx + 1}
+                      </td>
+                      <td>
+                        <div className="fw-bold text-dark">{contact.name}</div>
+                        <div className="small text-secondary">
+                          ID: #{contact.id}
+                        </div>
+                      </td>
+                      <td>
+                        <a href={`mailto:${contact.email}`} className="text-decoration-none text-primary fw-medium small">
+                          {contact.email}
+                        </a>
+                      </td>
+                      <td>
+                        <a href={`tel:${contact.phone}`} className="text-decoration-none text-dark fw-medium small text-nowrap">
+                          {contact.phone}
+                        </a>
+                      </td>
+                      <td>
+                        <div
+                          className="text-truncate text-secondary small"
+                          style={{ maxWidth: '280px', cursor: 'pointer' }}
+                          title={`${contact.message} (Click để xem chi tiết)`}
                           onClick={() => setSelectedContact(contact)}
                         >
-                          View
-                        </button>
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          onClick={() => setContactToDelete(contact)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          {contact.message}
+                        </div>
+                      </td>
+                      <td>
+                        <span className="small text-secondary text-nowrap">
+                          {formatDate(contact.createdAt)}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="d-inline-flex align-items-center">
+                          <select
+                            className={`form-select form-select-sm status-select-pill status-${contact.status}`}
+                            value={contact.status}
+                            onChange={(e) => handleStatusChange(contact.id, e.target.value)}
+                            disabled={updatingId === contact.id}
+                            title="Chọn để đổi trạng thái"
+                          >
+                            {Object.entries(STATUS_CONFIG).map(([key, itemConfig]) => (
+                              <option key={key} value={key}>
+                                {itemConfig.label}
+                              </option>
+                            ))}
+                          </select>
+                          {updatingId === contact.id && (
+                            <span
+                              className="spinner-border spinner-border-sm text-secondary ms-2"
+                              style={{ width: '0.8rem', height: '0.8rem' }}
+                              title="Đang cập nhật..."
+                            />
+                          )}
+                        </div>
+                      </td>
+                      <td className="text-end pe-3">
+                        <div className="d-inline-flex gap-2">
+                          <button
+                            className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                            onClick={() => setSelectedContact(contact)}
+                            title="Xem chi tiết"
+                          >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                              <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <span>Xem</span>
+                          </button>
+                          <button
+                            className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+                            onClick={() => setContactToDelete(contact)}
+                            title="Xóa liên hệ"
+                          >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="3 6 5 6 21 6"></polyline>
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                            <span>Xóa</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan="8" className="text-center py-4 text-secondary">
-                      Không tìm thấy liên hệ nào.
+                    <td colSpan="8" className="text-center py-5">
+                      <div className="text-secondary py-3">
+                        <div className="fs-1 mb-2">📭</div>
+                        <div className="fw-semibold text-dark">Không tìm thấy liên hệ nào.</div>
+                        <div className="small text-muted mt-1">
+                          Thử tìm kiếm với từ khóa khác hoặc điều chỉnh bộ lọc trạng thái.
+                        </div>
+                      </div>
                     </td>
                   </tr>
                 )}
@@ -358,17 +533,20 @@ function AdminContacts() {
         <div
           className="modal fade show d-block"
           tabIndex={-1}
-          style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+          style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1055 }}
         >
           <div className="modal-dialog modal-dialog-centered modal-lg">
             <div className="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
               <div className="modal-header bg-light border-bottom py-3 px-4">
-                <div className="d-flex align-items-center gap-2">
+                <div className="d-flex align-items-center gap-3">
                   <h5 className="modal-title fw-bold mb-0">
-                    Contact Details #{selectedContact.id}
+                    Chi tiết liên hệ #{selectedContact.id}
                   </h5>
-                  <span className={STATUS_CONFIG[selectedContact.status]?.badgeClass || 'badge text-bg-secondary'}>
-                    {STATUS_CONFIG[selectedContact.status]?.label || selectedContact.status}
+                  <span className={`status-pill status-${selectedContact.status}`}>
+                    <span className="status-dot" />
+                    <span>
+                      {STATUS_CONFIG[selectedContact.status]?.label || selectedContact.status}
+                    </span>
                   </span>
                 </div>
                 <button
@@ -381,14 +559,14 @@ function AdminContacts() {
               <div className="modal-body p-4">
                 <div className="row g-4 mb-4">
                   <div className="col-md-6">
-                    <div className="p-3 bg-light rounded-3 h-100">
-                      <div className="text-secondary small fw-bold text-uppercase mb-2">
-                        Thông tin khách hàng
+                    <div className="p-3 bg-light rounded-3 h-100 border">
+                      <div className="text-secondary small fw-bold text-uppercase mb-3 d-flex align-items-center gap-2">
+                        <span>👤</span> THÔNG TIN KHÁCH HÀNG
                       </div>
-                      <div className="fs-5 fw-bold text-dark mb-2">
+                      <div className="fs-5 fw-bold text-dark mb-3">
                         {selectedContact.name}
                       </div>
-                      <div className="d-flex align-items-center justify-content-between mb-2">
+                      <div className="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
                         <span className="text-muted small">Email:</span>
                         <a
                           href={`mailto:${selectedContact.email}`}
@@ -410,39 +588,65 @@ function AdminContacts() {
                   </div>
 
                   <div className="col-md-6">
-                    <div className="p-3 bg-light rounded-3 h-100">
-                      <div className="text-secondary small fw-bold text-uppercase mb-2">
-                        Thời gian & Trạng thái
+                    <div className="p-3 bg-light rounded-3 h-100 border">
+                      <div className="text-secondary small fw-bold text-uppercase mb-3 d-flex align-items-center gap-2">
+                        <span>⏱️</span> THỜI GIAN & TRẠNG THÁI
                       </div>
-                      <div className="mb-3">
+                      <div className="mb-3 pb-2 border-bottom">
                         <span className="text-muted small d-block">Thời điểm gửi:</span>
-                        <span className="fw-medium text-dark">
+                        <span className="fw-semibold text-dark">
                           {formatDate(selectedContact.createdAt)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-muted small d-block mb-1">Chuyển trạng thái:</span>
+                        <span className="text-muted small d-block mb-2">Chuyển trạng thái:</span>
                         <div className="d-flex flex-wrap gap-2">
-                          {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                            <button
-                              key={key}
-                              type="button"
-                              className={`btn btn-sm rounded-pill px-3 ${selectedContact.status === key ? 'btn-dark fw-bold' : 'btn-outline-secondary'}`}
-                              disabled={updatingId === selectedContact.id}
-                              onClick={() => handleStatusChange(selectedContact.id, key)}
-                            >
-                              {config.label}
-                            </button>
-                          ))}
+                          {Object.entries(STATUS_CONFIG).map(([key, config]) => {
+                            const isActive = selectedContact.status === key;
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                className={`btn btn-sm rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1.5 fw-semibold ${
+                                  isActive
+                                    ? key === 'NEW'
+                                      ? 'btn-danger text-white shadow-sm'
+                                      : key === 'PROCESSING'
+                                      ? 'btn-warning text-dark shadow-sm'
+                                      : key === 'RESOLVED'
+                                      ? 'btn-success text-white shadow-sm'
+                                      : 'btn-secondary text-white shadow-sm'
+                                    : 'btn-outline-secondary'
+                                }`}
+                                disabled={updatingId === selectedContact.id}
+                                onClick={() => handleStatusChange(selectedContact.id, key)}
+                              >
+                                <span
+                                  className="rounded-circle"
+                                  style={{
+                                    width: '7px',
+                                    height: '7px',
+                                    backgroundColor: isActive
+                                      ? key === 'PROCESSING'
+                                        ? '#000'
+                                        : '#fff'
+                                      : config.dotColor
+                                  }}
+                                />
+                                {config.label}
+                                {isActive && <span>✓</span>}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="mb-2">
-                  <div className="text-secondary small fw-bold text-uppercase mb-2">
-                    Nội dung lời nhắn:
+                <div>
+                  <div className="text-secondary small fw-bold text-uppercase mb-2 d-flex align-items-center gap-2">
+                    <span>💬</span> NỘI DUNG LỜI NHẮN:
                   </div>
                   <div
                     className="p-3 rounded-3 border bg-white shadow-sm"
@@ -450,7 +654,8 @@ function AdminContacts() {
                       whiteSpace: 'pre-wrap',
                       lineHeight: '1.6',
                       minHeight: '110px',
-                      fontSize: '15px'
+                      fontSize: '15px',
+                      color: '#212529'
                     }}
                   >
                     {selectedContact.message}
@@ -462,22 +667,26 @@ function AdminContacts() {
                 <div>
                   <button
                     type="button"
-                    className="btn btn-outline-danger btn-sm"
+                    className="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1"
                     onClick={() => setContactToDelete(selectedContact)}
                   >
-                    Delete Contact
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    <span>Xóa liên hệ</span>
                   </button>
                 </div>
                 <div className="d-flex gap-2">
                   <a
                     href={`tel:${selectedContact.phone}`}
-                    className="btn btn-outline-success"
+                    className="btn btn-outline-success d-inline-flex align-items-center gap-1.5"
                   >
                     📞 Gọi điện
                   </a>
                   <a
                     href={`mailto:${selectedContact.email}?subject=Phản hồi liên hệ #${selectedContact.id}`}
-                    className="btn btn-primary"
+                    className="btn btn-primary d-inline-flex align-items-center gap-1.5"
                   >
                     ✉️ Gửi Email
                   </a>
@@ -500,12 +709,12 @@ function AdminContacts() {
         <div
           className="modal fade show d-block"
           tabIndex={-1}
-          style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+          style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1055 }}
         >
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
               <div className="modal-header bg-light border-bottom py-3 px-4">
-                <h5 className="modal-title fw-bold mb-0">Add Contact</h5>
+                <h5 className="modal-title fw-bold mb-0">Thêm liên hệ mới</h5>
                 <button
                   type="button"
                   className="btn-close"
@@ -516,18 +725,22 @@ function AdminContacts() {
               <form onSubmit={handleCreateContact}>
                 <div className="modal-body p-4">
                   <div className="mb-3">
-                    <label className="form-label fw-semibold">Họ tên *</label>
+                    <label className="form-label fw-semibold">
+                      Họ tên khách hàng <span className="text-danger">*</span>
+                    </label>
                     <input
                       className="form-control"
                       value={addForm.name}
                       onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
-                      placeholder="Nhập họ tên khách hàng..."
+                      placeholder="Ví dụ: Nguyễn Văn A"
                       required
                     />
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-semibold">Email *</label>
+                    <label className="form-label fw-semibold">
+                      Email <span className="text-danger">*</span>
+                    </label>
                     <input
                       type="email"
                       className="form-control"
@@ -539,7 +752,9 @@ function AdminContacts() {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-semibold">Số điện thoại *</label>
+                    <label className="form-label fw-semibold">
+                      Số điện thoại <span className="text-danger">*</span>
+                    </label>
                     <input
                       type="tel"
                       className="form-control"
@@ -551,7 +766,9 @@ function AdminContacts() {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-semibold">Nội dung liên hệ *</label>
+                    <label className="form-label fw-semibold">
+                      Nội dung liên hệ <span className="text-danger">*</span>
+                    </label>
                     <textarea
                       className="form-control"
                       rows="4"
@@ -574,10 +791,13 @@ function AdminContacts() {
                   </button>
                   <button
                     type="submit"
-                    className="btn btn-primary"
+                    className="btn btn-primary d-inline-flex align-items-center gap-1.5"
                     disabled={submitting}
                   >
-                    {submitting ? 'Đang lưu...' : '+ Lưu liên hệ'}
+                    {submitting && (
+                      <span className="spinner-border spinner-border-sm" />
+                    )}
+                    <span>{submitting ? 'Đang lưu...' : '+ Lưu liên hệ'}</span>
                   </button>
                 </div>
               </form>

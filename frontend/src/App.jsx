@@ -9,10 +9,6 @@ import ProductDetails from './pages/ProductDetails';
 import Categories from './pages/Categories';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import Cart from './pages/Cart';
-import Checkout from './pages/Checkout';
-import MyOrders from './pages/MyOrders';
-import OrderDetails from './pages/OrderDetails';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminProducts from './pages/AdminProducts';
 import AddProduct from './pages/AddProduct';
@@ -80,22 +76,6 @@ function App() {
     });
   };
 
-  const handleIncrease = (productId) => {
-    setCart((currentCart) => currentCart.map((item) => {
-      if (item.product.id !== productId) return item;
-      if (item.quantity >= item.product.stock) return item;
-      return { ...item, quantity: item.quantity + 1 };
-    }));
-  };
-
-  const handleDecrease = (productId) => {
-    setCart((currentCart) => currentCart
-      .map((item) => item.product.id === productId ? { ...item, quantity: item.quantity - 1 } : item)
-      .filter((item) => item.quantity > 0));
-  };
-
-  const handleRemove = (productId) => setCart((currentCart) => currentCart.filter((item) => item.product.id !== productId));
-  const handleClearCart = () => setCart([]);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -110,13 +90,6 @@ function App() {
           <Route path="/categories" element={<Categories />} />
           <Route path="/login" element={<Login onLogin={handleLogin} />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/cart" element={<Cart cart={cart} onIncrease={handleIncrease} onDecrease={handleDecrease} onRemove={handleRemove} onClear={handleClearCart} />} />
-
-          <Route element={<ProtectedRoute user={user} />}>
-            <Route path="/checkout" element={<Checkout user={user} cart={cart} onClear={handleClearCart} />} />
-            <Route path="/orders" element={<MyOrders user={user} />} />
-            <Route path="/orders/:id" element={<OrderDetails />} />
-          </Route>
 
           <Route element={<ProtectedRoute user={user} adminOnly />}>
             <Route path="/admin" element={<AdminDashboard />} />

@@ -35,11 +35,6 @@ function Navbar({ user, cartCount, onLogout }) {
             <li className="nav-item"><NavLink to="/" className={linkClass}>Home</NavLink></li>
             <li className="nav-item"><NavLink to="/products" className={linkClass}>Products</NavLink></li>
             <li className="nav-item"><NavLink to="/categories" className={linkClass}>Categories</NavLink></li>
-            <li className="nav-item">
-              <NavLink to="/cart" className={linkClass}>
-                Cart <span className="badge bg-light text-primary ms-1">{cartCount}</span>
-              </NavLink>
-            </li>
             {user?.role === 'ADMIN' && (
               <li className="nav-item"><NavLink to="/admin" className={linkClass}>Admin</NavLink></li>
             )}

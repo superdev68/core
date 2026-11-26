@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from '../lib/router';
 
-function Navbar({ user, onLogout }) {
+function Navbar({ user, onLogout , cartCount }) {
   const navigate = useNavigate();
 
   const handleLogout = () => {

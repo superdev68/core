@@ -5,7 +5,7 @@ import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 
 function AdminDashboard() {
-  const [counts, setCounts] = useState({ products: 0, categories: 0, users: 0, orders: 0, brands: 0, contacts: 0 });
+  const [counts, setCounts] = useState({ products: 0, categories: 0, users: 0, orders: 0, brands: 0, contacts: 0, blogPosts: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -24,7 +24,8 @@ function AdminDashboard() {
     { label: 'Brands', value: counts.brands ?? 0, icon: '🏷️', link: '/admin/brands' },
     { label: 'Users', value: counts.users, icon: '👥', link: '/admin/users' },
     { label: 'Orders', value: counts.orders, icon: '🧾', link: '/admin/orders' },
-    { label: 'Contacts', value: counts.contacts ?? 0, icon: '📬', link: '/admin/contacts' }
+    { label: 'Contacts', value: counts.contacts ?? 0, icon: '📬', link: '/admin/contacts' },
+    { label: 'Blog Posts', value: counts.blogPosts ?? 0, icon: '📰', link: '/admin/blog' }
   ];
 
   return (
@@ -47,6 +48,7 @@ function AdminDashboard() {
         <div className="col-lg-4"><div className="card border-0 shadow-sm h-100"><div className="card-body p-4"><h5>Brand Management</h5><p className="text-secondary">Quản lý và dễ dàng thay đổi thương hiệu hiển thị.</p><Link className="btn btn-primary" to="/admin/brands">Manage Brands</Link></div></div></div>
         <div className="col-lg-4"><div className="card border-0 shadow-sm h-100"><div className="card-body p-4"><h5>Order Management</h5><p className="text-secondary">Review orders and update their status.</p><Link className="btn btn-primary" to="/admin/orders">Manage Orders</Link></div></div></div>
         <div className="col-lg-4"><div className="card border-0 shadow-sm h-100"><div className="card-body p-4"><h5>Customer Contacts</h5><p className="text-secondary">Xem và xử lý liên hệ từ khách hàng.</p><Link className="btn btn-primary" to="/admin/contacts">Manage Contacts</Link></div></div></div>
+        <div className="col-lg-4"><div className="card border-0 shadow-sm h-100"><div className="card-body p-4"><h5>Blog & Tin tức</h5><p className="text-secondary">Đăng bài viết, chuyên mục, mẹo vặt và bài đánh giá.</p><Link className="btn btn-primary" to="/admin/blog">Quản lý Blog</Link></div></div></div>
       </div>
     </main>
   );

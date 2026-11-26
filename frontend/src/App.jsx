@@ -18,6 +18,9 @@ import AdminOrderDetails from './pages/AdminOrderDetails';
 import AdminUsers from './pages/AdminUsers';
 import AdminContacts from './pages/AdminContacts';
 import AdminBrands from './pages/AdminBrands';
+import AdminBlogPosts from './pages/AdminBlogPosts';
+import AdminBlogCategories from './pages/AdminBlogCategories';
+import AdminBlogAuthors from './pages/AdminBlogAuthors';
 
 function getStoredUser() {
   try {
@@ -78,6 +81,9 @@ function App() {
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/contacts" element={<AdminContacts />} />
             <Route path="/admin/brands" element={<AdminBrands />} />
+            <Route path="/admin/blog" element={<AdminBlogPosts />} />
+            <Route path="/admin/blog/categories" element={<AdminBlogCategories />} />
+            <Route path="/admin/blog/authors" element={<AdminBlogAuthors />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

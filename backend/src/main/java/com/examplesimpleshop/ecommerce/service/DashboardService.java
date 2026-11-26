@@ -4,6 +4,7 @@ import com.examplesimpleshop.ecommerce.repository.BrandRepository;
 import com.examplesimpleshop.ecommerce.repository.CategoryRepository;
 import com.examplesimpleshop.ecommerce.repository.ContactRepository;
 import com.examplesimpleshop.ecommerce.repository.OrderRepository;
+import com.examplesimpleshop.ecommerce.repository.PostRepository;
 import com.examplesimpleshop.ecommerce.repository.ProductRepository;
 import com.examplesimpleshop.ecommerce.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -19,16 +20,19 @@ public class DashboardService {
     private final OrderRepository orderRepository;
     private final BrandRepository brandRepository;
     private final ContactRepository contactRepository;
+    private final PostRepository postRepository;
 
     public DashboardService(ProductRepository productRepository, CategoryRepository categoryRepository,
                             UserRepository userRepository, OrderRepository orderRepository,
-                            BrandRepository brandRepository, ContactRepository contactRepository) {
+                            BrandRepository brandRepository, ContactRepository contactRepository,
+                            PostRepository postRepository) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.userRepository = userRepository;
         this.orderRepository = orderRepository;
         this.brandRepository = brandRepository;
         this.contactRepository = contactRepository;
+        this.postRepository = postRepository;
     }
 
     public Map<String, Long> getCounts() {
@@ -38,7 +42,8 @@ public class DashboardService {
                 "users", userRepository.count(),
                 "orders", orderRepository.count(),
                 "brands", brandRepository.count(),
-                "contacts", contactRepository.count()
+                "contacts", contactRepository.count(),
+                "blogPosts", postRepository.count()
         );
     }
 }

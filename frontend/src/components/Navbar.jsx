@@ -36,7 +36,10 @@ function Navbar({ user, onLogout }) {
             <li className="nav-item"><NavLink to="/products" className={linkClass}>Products</NavLink></li>
             <li className="nav-item"><NavLink to="/categories" className={linkClass}>Categories</NavLink></li>
             {user?.role === 'ADMIN' && (
-              <li className="nav-item"><NavLink to="/admin" className={linkClass}>Admin</NavLink></li>
+              <>
+                <li className="nav-item"><NavLink to="/admin" className={linkClass}>Admin</NavLink></li>
+                <li className="nav-item"><NavLink to="/admin/blog" className={linkClass}>Quản lý Blog</NavLink></li>
+              </>
             )}
           </ul>
 

@@ -1,20 +1,15 @@
 package com.examplesimpleshop.ecommerce.config;
 
-import com.examplesimpleshop.ecommerce.entity.Brand;
-import com.examplesimpleshop.ecommerce.entity.Category;
-import com.examplesimpleshop.ecommerce.entity.Product;
-import com.examplesimpleshop.ecommerce.entity.Role;
-import com.examplesimpleshop.ecommerce.entity.User;
-import com.examplesimpleshop.ecommerce.repository.BrandRepository;
-import com.examplesimpleshop.ecommerce.repository.CategoryRepository;
-import com.examplesimpleshop.ecommerce.repository.ProductRepository;
-import com.examplesimpleshop.ecommerce.repository.UserRepository;
+import com.examplesimpleshop.ecommerce.entity.*;
+import com.examplesimpleshop.ecommerce.repository.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Configuration
 public class DataInitializer {
@@ -23,7 +18,12 @@ public class DataInitializer {
     CommandLineRunner loadSampleData(CategoryRepository categoryRepository,
                                      ProductRepository productRepository,
                                      UserRepository userRepository,
-                                     BrandRepository brandRepository) {
+                                     BrandRepository brandRepository,
+                                     AuthorRepository authorRepository,
+                                     BlogCategoryRepository blogCategoryRepository,
+                                     TagRepository tagRepository,
+                                     PostRepository postRepository,
+                                     RelatedPostRepository relatedPostRepository) {
         return args -> {
             if (categoryRepository.count() == 0) {
                 Category electronics = categoryRepository.save(new Category("Electronics", "Gadgets and electronic devices"));
@@ -136,6 +136,83 @@ public class DataInitializer {
                     brandRepository.save(brand);
                 }
             });
+
+            // Khởi tạo dữ liệu mẫu cho Blog nếu chưa có
+            if (postRepository.count() == 0) {
+                Author author1 = authorRepository.findByName("Admin BanMacbook")
+                        .orElseGet(() -> authorRepository.save(new Author("Admin BanMacbook", "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150")));
+                Author author2 = authorRepository.findByName("Chuyên Gia Công Nghệ")
+                        .orElseGet(() -> authorRepository.save(new Author("Chuyên Gia Công Nghệ", "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150")));
+
+                BlogCategory catTech = blogCategoryRepository.findBySlug("tin-tuc-cong-nghe")
+                        .orElseGet(() -> blogCategoryRepository.save(new BlogCategory("Tin tức công nghệ", "tin-tuc-cong-nghe", "Cập nhật tin tức công nghệ mới nhất về Apple và MacBook", 1)));
+                BlogCategory catReview = blogCategoryRepository.findBySlug("danh-gia-review")
+                        .orElseGet(() -> blogCategoryRepository.save(new BlogCategory("Đánh giá & Review", "danh-gia-review", "Đánh giá chi tiết các dòng MacBook, phụ kiện và phần mềm", 2)));
+                BlogCategory catTips = blogCategoryRepository.findBySlug("thu-thuat-huong-dan")
+                        .orElseGet(() -> blogCategoryRepository.save(new BlogCategory("Thủ thuật & Hướng dẫn", "thu-thuat-huong-dan", "Mẹo sử dụng macOS, tối ưu pin và hiệu năng", 3)));
+
+                Tag tagMbPro = tagRepository.findBySlug("macbook-pro")
+                        .orElseGet(() -> tagRepository.save(new Tag("MacBook Pro", "macbook-pro")));
+                Tag tagMbAir = tagRepository.findBySlug("macbook-air")
+                        .orElseGet(() -> tagRepository.save(new Tag("MacBook Air", "macbook-air")));
+                Tag tagM3 = tagRepository.findBySlug("apple-m3")
+                        .orElseGet(() -> tagRepository.save(new Tag("Apple M3", "apple-m3")));
+                Tag tagTips = tagRepository.findBySlug("meo-macos")
+                        .orElseGet(() -> tagRepository.save(new Tag("Mẹo macOS", "meo-macos")));
+                Tag tagBattery = tagRepository.findBySlug("pin-macbook")
+                        .orElseGet(() -> tagRepository.save(new Tag("Pin MacBook", "pin-macbook")));
+
+                Post p1 = new Post();
+                p1.setTitle("Đánh giá MacBook Pro M3: Đỉnh cao hiệu năng cho lập trình viên và sáng tạo nội dung");
+                p1.setSlug("danh-gia-macbook-pro-m3-dinh-cao-hieu-nang");
+                p1.setCategory(catTech);
+                p1.setAuthor(author1);
+                p1.setExcerpt("MacBook Pro thế hệ mới với chip Apple Silicon M3 mang lại bước nhảy vọt về hiệu suất đồ họa, thời lượng pin ấn tượng lên đến 22 tiếng và màn hình Liquid Retina XDR xuất sắc.");
+                p1.setContent("<h2>1. Giới thiệu tổng quan về MacBook Pro M3</h2><p>MacBook Pro M3 là bước tiến lớn của Apple trong việc tối ưu hóa hiệu năng và điện năng tiêu thụ. Với tiến trình 3nm tiên tiến, vi xử lý M3 không chỉ mạnh mẽ hơn về CPU mà còn sở hữu kiến trúc GPU hoàn toàn mới với Dynamic Caching, Mesh Shading và Ray Tracing phần cứng.</p><img src=\"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=1000\" alt=\"MacBook Pro M3\" style=\"width:100%; border-radius: 12px; margin: 20px 0;\" /><h2>2. Hiệu năng thực tế qua các bài test nặng</h2><p>Khi biên dịch các dự án lập trình lớn, chip M3 thể hiện tốc độ đáng kinh ngạc. Nhiệt độ máy luôn mát mẻ và quạt tản nhiệt gần như không bao giờ phải quay ở mức tối đa.</p><ul><li><strong>CPU:</strong> Xử lý đa luồng nhanh hơn 20% so với thế hệ M2 tiền nhiệm.</li><li><strong>GPU:</strong> Hỗ trợ Dynamic Caching giúp phân bổ bộ nhớ GPU tối ưu theo thời gian thực.</li><li><strong>Màn hình:</strong> Liquid Retina XDR độ sáng tối đa 1600 nits cho nội dung HDR, tần số quét ProMotion 120Hz mượt mà.</li></ul><h2>3. Thời lượng pin kỷ lục</h2><p>Bạn hoàn toàn có thể yên tâm làm việc trọn vẹn cả ngày dài mà không cần mang theo củ sạc. Trong bài thử nghiệm thực tế với công việc văn phòng, xem video và lướt web, máy đạt tới gần 18 tiếng liên tục.</p><h2>4. Kết luận</h2><p>MacBook Pro M3 là sự đầu tư xứng đáng cho bất kỳ ai tìm kiếm một cỗ máy làm việc bền bỉ, sang trọng và mạnh mẽ hàng đầu hiện nay.</p>");
+                p1.setThumbnailUrl("https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800");
+                p1.setReadMinutes(5);
+                p1.setStatus(PostStatus.published);
+                p1.setViewCount(152L);
+                p1.setShareCount(12L);
+                p1.setPublishedAt(LocalDateTime.now().minusDays(2));
+                p1.setTags(Set.of(tagMbPro, tagM3));
+                p1 = postRepository.save(p1);
+
+                Post p2 = new Post();
+                p2.setTitle("Top 10 mẹo tối ưu hóa pin MacBook giúp kéo dài tuổi thọ gấp đôi");
+                p2.setSlug("top-10-meo-toi-uu-hoa-pin-macbook");
+                p2.setCategory(catTips);
+                p2.setAuthor(author2);
+                p2.setExcerpt("Khám phá các thiết lập đơn giản trên macOS Sonoma giúp giảm chu kỳ sạc, kiểm soát ứng dụng ngốn pin ngầm và giữ cho pin MacBook luôn ở trạng thái tốt nhất.");
+                p2.setContent("<h2>Cách bảo vệ và tối ưu hóa pin MacBook</h2><p>Pin là linh kiện quan trọng hàng đầu trên laptop. Dưới đây là những mẹo hữu ích đã được kiểm chứng:</p><ol><li><strong>Bật tính năng Optimized Battery Charging:</strong> Giúp macOS học thói quen sạc của bạn và tạm dừng sạc trên 80% khi cắm sạc liên tục.</li><li><strong>Kiểm soát ứng dụng chạy ngầm bằng Activity Monitor:</strong> Tắt các ứng dụng chạy tiêu hao CPU không cần thiết.</li><li><strong>Điều chỉnh độ sáng màn hình hợp lý:</strong> Màn hình là thành phần tiêu thụ điện năng nhiều nhất.</li><li><strong>Cập nhật phiên bản macOS mới nhất:</strong> Apple luôn tối ưu driver quản lý năng lượng qua các bản vá.</li></ol>");
+                p2.setThumbnailUrl("https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=800");
+                p2.setReadMinutes(4);
+                p2.setStatus(PostStatus.published);
+                p2.setViewCount(98L);
+                p2.setShareCount(8L);
+                p2.setPublishedAt(LocalDateTime.now().minusDays(1));
+                p2.setTags(Set.of(tagTips, tagBattery));
+                p2 = postRepository.save(p2);
+
+                Post p3 = new Post();
+                p3.setTitle("So sánh MacBook Air M2 và MacBook Pro M3: Nên chọn máy nào?");
+                p3.setSlug("so-sanh-macbook-air-m2-va-macbook-pro-m3");
+                p3.setCategory(catReview);
+                p3.setAuthor(author1);
+                p3.setExcerpt("Phân tích chi tiết sự khác biệt về thiết kế, hiệu năng, màn hình, cổng kết nối và giá bán để giúp bạn chọn chiếc máy tính xách tay phù hợp nhất với nhu cầu.");
+                p3.setContent("<h2>1. Nhu cầu nào cho MacBook Air M2?</h2><p>Nếu bạn cần một chiếc máy cực kỳ mỏng nhẹ, tính di động cao cho các công việc văn phòng, học tập, đồ họa cơ bản thì MacBook Air M2 là lựa chọn kinh tế hàng đầu.</p><h2>2. Khi nào nên nâng cấp lên MacBook Pro M3?</h2><p>Nếu bạn là developer, designer, dựng video chuyên nghiệp cần quạt tản nhiệt chủ động, màn hình 120Hz ProMotion và nhiều cổng kết nối (HDMI, thẻ nhớ SD) thì MacBook Pro M3 là lựa chọn vượt trội.</p>");
+                p3.setThumbnailUrl("https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800");
+                p3.setReadMinutes(6);
+                p3.setStatus(PostStatus.published);
+                p3.setViewCount(84L);
+                p3.setShareCount(5L);
+                p3.setPublishedAt(LocalDateTime.now());
+                p3.setTags(Set.of(tagMbPro, tagMbAir));
+                p3 = postRepository.save(p3);
+
+                relatedPostRepository.save(new RelatedPost(p1, p3, 1));
+                relatedPostRepository.save(new RelatedPost(p3, p1, 1));
+            }
         };
     }
 }

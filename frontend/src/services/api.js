@@ -115,3 +115,30 @@ export const uploadImage = async (file, folder = 'products') => {
   });
   return response.data;
 };
+
+// ================= BLOG APIS =================
+export const getAdminBlogPosts = (params = {}) => api.get('/admin/blog/posts', { params });
+export const getAdminBlogPost = (id) => api.get(`/admin/blog/posts/${id}`);
+export const createBlogPost = (data) => api.post('/admin/blog/posts', data);
+export const updateBlogPost = (id, data) => api.put(`/admin/blog/posts/${id}`, data);
+export const deleteBlogPost = (id) => api.delete(`/admin/blog/posts/${id}`);
+export const updateBlogPostStatus = (id, status) => api.patch(`/admin/blog/posts/${id}/status`, null, { params: { status } });
+
+export const getAdminBlogCategories = () => api.get('/admin/blog/categories');
+export const getAdminBlogCategoryTree = () => api.get('/admin/blog/categories/tree');
+export const createBlogCategory = (data) => api.post('/admin/blog/categories', data);
+export const updateBlogCategory = (id, data) => api.put(`/admin/blog/categories/${id}`, data);
+export const deleteBlogCategory = (id) => api.delete(`/admin/blog/categories/${id}`);
+
+export const getAdminBlogAuthors = () => api.get('/admin/blog/authors');
+export const createBlogAuthor = (data) => api.post('/admin/blog/authors', data);
+export const updateBlogAuthor = (id, data) => api.put(`/admin/blog/authors/${id}`, data);
+export const deleteBlogAuthor = (id) => api.delete(`/admin/blog/authors/${id}`);
+
+export const getAdminBlogTags = () => api.get('/admin/blog/tags');
+export const createBlogTag = (name, slug) => api.post('/admin/blog/tags', null, { params: { name, slug } });
+export const deleteBlogTag = (id) => api.delete(`/admin/blog/tags/${id}`);
+
+export const getAdminBlogStats = () => api.get('/admin/blog/stats');
+export const uploadBlogImage = (file) => uploadImage(file, 'blog');
+

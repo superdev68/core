@@ -51,6 +51,22 @@ export function useParams<T = Record<string, string>>(): T {
   Object.entries(router.query || {}).forEach(([k, v]) => {
     params[k] = Array.isArray(v) ? v[0] : (v as string);
   });
+
+  // Fallback lấy dynamic params từ asPath khi tải trang static export (dist/index.html)
+  if (router.pathname && router.pathname.includes('[') && router.asPath) {
+    const cleanPath = getPathname(router.asPath);
+    const patternParts = router.pathname.split('/');
+    const pathParts = cleanPath.split('/');
+    if (patternParts.length === pathParts.length) {
+      patternParts.forEach((part, idx) => {
+        const match = part.match(/^\[(.+)\]$/);
+        if (match && !params[match[1]] && pathParts[idx] && pathParts[idx] !== part) {
+          params[match[1]] = decodeURIComponent(pathParts[idx]);
+        }
+      });
+    }
+  }
+
   return params as unknown as T;
 }
 

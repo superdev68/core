@@ -6,6 +6,7 @@ if (!buffer.SlowBuffer) {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
+  trailingSlash: true,
   typescript: {
     ignoreBuildErrors: true,
   },

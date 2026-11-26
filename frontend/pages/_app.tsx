@@ -30,7 +30,14 @@ function App({ Component, pageProps }: AppProps) {
   const [user, setUser] = useState<any>(null);
   const [cart, setCart] = useState<any[]>([]);
 
-  // App gốc (main) là SPA đọc localStorage ngay khi khởi tạo -> đọc sau khi mount
+  // Khi mở trang từ dist/index.html (Nginx SPA fallback), đồng bộ lại Next.js router với URL thực tế trên trình duyệt
+  useEffect(() => {
+    if (!mounted || !router.isReady) return;
+    const browserPath = window.location.pathname;
+    if (router.pathname === '/' && browserPath !== '/' && browserPath !== '/index.html') {
+      router.replace(browserPath + window.location.search + window.location.hash);
+    }
+  }, [mounted, router.isReady]);
   useEffect(() => {
     setUser(getStoredUser());
     setCart(getStoredCart());

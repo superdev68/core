@@ -25,6 +25,7 @@ function AdminBlogCategories() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [categoryToDelete, setCategoryToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [notify, setNotify] = useState(null);
   const toastTimeoutRef = useRef(null);
 
@@ -51,7 +52,7 @@ function AdminBlogCategories() {
     setForm({
       name: cat.name || '',
       slug: cat.slug || '',
-      parentId: cat.parent?.id || '',
+      parentId: cat.parent?.id || cat.parentId || '',
       description: cat.description || '',
       sortOrder: cat.sortOrder || 0
     });
@@ -96,14 +97,20 @@ function AdminBlogCategories() {
 
   const handleDeleteConfirm = async () => {
     if (!categoryToDelete) return;
+    setIsDeleting(true);
     try {
       await deleteBlogCategory(categoryToDelete.id);
+      if (editingId === categoryToDelete.id) {
+        handleCancel();
+      }
       showNotify('Đã xóa danh mục thành công!');
       setCategoryToDelete(null);
       loadCategories();
     } catch (err) {
       const msg = err.response?.data?.message || 'Không thể xóa danh mục.';
       showNotify(msg, 'error');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -329,9 +336,10 @@ function AdminBlogCategories() {
       <ConfirmModal
         isOpen={!!categoryToDelete}
         title="Xác nhận xóa danh mục blog"
-        message={`Bạn có chắc chắn muốn xóa danh mục "${categoryToDelete?.name}"?`}
+        itemName={categoryToDelete?.name}
         confirmText="Xóa danh mục"
         cancelText="Hủy"
+        loading={isDeleting}
         onConfirm={handleDeleteConfirm}
         onClose={() => setCategoryToDelete(null)}
       />

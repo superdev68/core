@@ -72,11 +72,7 @@ function Navbar({ user, onLogout, cartCount }) {
                       Admin
                     </NavLink>
                   </li>
-                  <li>
-                    <NavLink to="/admin/blog" className={linkClass} onClick={() => setIsOpen(false)}>
-                      Quản lý Blog
-                    </NavLink>
-                  </li>
+            
                 </>
               )}
             </ul>

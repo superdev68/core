@@ -139,7 +139,7 @@ public class AdminBlogService {
         // Trạng thái xuất bản
         if (request.getStatus() == PostStatus.published && post.getStatus() != PostStatus.published) {
             post.setPublishedAt(request.getPublishedAt() != null ? request.getPublishedAt() : LocalDateTime.now());
-        } else if (request.getPublishedAt() != null) {
+        } else {
             post.setPublishedAt(request.getPublishedAt());
         }
         post.setStatus(request.getStatus() != null ? request.getStatus() : post.getStatus());
@@ -221,6 +221,9 @@ public class AdminBlogService {
             if (request.getParentId().equals(id)) {
                 throw new IllegalArgumentException("Danh mục cha không thể là chính nó.");
             }
+            if (isDescendantCategory(request.getParentId(), id)) {
+                throw new IllegalArgumentException("Không thể chọn danh mục con làm danh mục cha.");
+            }
             parent = categoryRepository.findById(request.getParentId())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục cha ID: " + request.getParentId()));
         }
@@ -245,7 +248,7 @@ public class AdminBlogService {
         }
 
         // Chuyển các con của danh mục này lên cha của nó
-        List<BlogCategory> children = categoryRepository.findByParentIdOrderBySortOrderAsc(id);
+        List<BlogCategory> children = categoryRepository.findByParent_IdOrderBySortOrderAsc(id);
         for (BlogCategory child : children) {
             child.setParent(category.getParent());
             categoryRepository.save(child);
@@ -285,6 +288,7 @@ public class AdminBlogService {
     public void deleteAuthor(Long id) {
         Author author = authorRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tác giả ID: " + id));
+        postRepository.clearAuthorFromPosts(id);
         authorRepository.delete(author);
     }
 
@@ -414,6 +418,20 @@ public class AdminBlogService {
         int count = words.length;
         int minutes = (int) Math.ceil((double) count / 200);
         return Math.max(1, minutes);
+    }
+
+    private boolean isDescendantCategory(Long candidateParentId, Long currentCategoryId) {
+        if (candidateParentId == null || currentCategoryId == null) return false;
+        Set<Long> visited = new HashSet<>();
+        Long cursorId = candidateParentId;
+        while (cursorId != null && visited.add(cursorId)) {
+            if (cursorId.equals(currentCategoryId)) {
+                return true;
+            }
+            BlogCategory cat = categoryRepository.findById(cursorId).orElse(null);
+            cursorId = (cat != null && cat.getParent() != null) ? cat.getParent().getId() : null;
+        }
+        return false;
     }
 }
 

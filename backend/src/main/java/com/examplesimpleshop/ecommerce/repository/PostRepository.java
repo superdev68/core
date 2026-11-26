@@ -42,6 +42,10 @@ public interface PostRepository extends JpaRepository<Post, Long>, JpaSpecificat
     @Query("UPDATE Post p SET p.shareCount = p.shareCount + 1 WHERE p.id = :id")
     void incrementShareCount(@Param("id") Long id);
 
+    @Modifying
+    @Query("UPDATE Post p SET p.author = null WHERE p.author.id = :authorId")
+    void clearAuthorFromPosts(@Param("authorId") Long authorId);
+
     // Customer query: Lấy bài viết đã xuất bản có lọc theo keyword, category, tag
     @Query("SELECT DISTINCT p FROM Post p " +
             "LEFT JOIN p.category c " +

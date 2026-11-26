@@ -14,6 +14,6 @@ public interface BlogCategoryRepository extends JpaRepository<BlogCategory, Long
     boolean existsBySlugAndIdNot(String slug, Long id);
     List<BlogCategory> findByParentIsNullOrderBySortOrderAsc();
     List<BlogCategory> findAllByOrderBySortOrderAsc();
-    List<BlogCategory> findByParentIdOrderBySortOrderAsc(Long parentId);
+    List<BlogCategory> findByParent_IdOrderBySortOrderAsc(Long parentId);
 }
 

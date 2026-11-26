@@ -41,6 +41,7 @@ function AdminBlogPosts() {
   const [stats, setStats] = useState(null);
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
   const [totalElements, setTotalElements] = useState(0);
 
   // Filters
@@ -55,6 +56,7 @@ function AdminBlogPosts() {
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState('editor'); // 'editor' | 'preview'
   const [postToDelete, setPostToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [openDropdownId, setOpenDropdownId] = useState(null);
 
   // States
@@ -78,32 +80,41 @@ function AdminBlogPosts() {
     toastTimeoutRef.current = setTimeout(() => setNotify(null), 3500);
   };
 
-  const loadData = (page = 0) => {
+  const loadData = (page = 0, size = pageSize) => {
     setLoading(true);
     const params = {
       page,
-      size: 10,
+      size,
       keyword: keyword || undefined,
       status: statusFilter || undefined,
       categoryId: categoryFilter || undefined
     };
 
-    Promise.all([
+    Promise.allSettled([
       getAdminBlogPosts(params),
       getAdminBlogCategories(),
       getAdminBlogAuthors(),
       getAdminBlogStats()
     ])
       .then(([postsRes, catsRes, authorsRes, statsRes]) => {
-        setPosts(postsRes.data.content || []);
-        setTotalPages(postsRes.data.totalPages || 1);
-        setCurrentPage(postsRes.data.number || 0);
-        setTotalElements(postsRes.data.totalElements || 0);
-        setCategories(catsRes.data || []);
-        setAuthors(authorsRes.data || []);
-        setStats(statsRes.data || null);
+        if (postsRes.status === 'fulfilled') {
+          setPosts(postsRes.value.data.content || []);
+          setTotalPages(postsRes.value.data.totalPages || 1);
+          setCurrentPage(postsRes.value.data.number || 0);
+          setTotalElements(postsRes.value.data.totalElements || 0);
+        } else {
+          showNotify('Không thể tải dữ liệu bài viết blog.', 'error');
+        }
+        if (catsRes.status === 'fulfilled') {
+          setCategories(catsRes.value.data || []);
+        }
+        if (authorsRes.status === 'fulfilled') {
+          setAuthors(authorsRes.value.data || []);
+        }
+        if (statsRes.status === 'fulfilled') {
+          setStats(statsRes.value.data || null);
+        }
       })
-      .catch(() => showNotify('Không thể tải dữ liệu bài viết blog.', 'error'))
       .finally(() => setLoading(false));
   };
 
@@ -244,13 +255,16 @@ function AdminBlogPosts() {
 
   const handleDeleteConfirm = async () => {
     if (!postToDelete) return;
+    setIsDeleting(true);
     try {
       await deleteBlogPost(postToDelete.id);
       showNotify('Đã xóa bài viết thành công!');
       setPostToDelete(null);
       loadData(currentPage);
-    } catch {
-      showNotify('Không thể xóa bài viết.', 'error');
+    } catch (err) {
+      showNotify(err.response?.data?.message || 'Không thể xóa bài viết.', 'error');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -590,15 +604,20 @@ function AdminBlogPosts() {
           )}
         </div>
 
-        {totalPages > 1 && (
-          <div className="bg-white border-t border-gray-100 py-3 px-4 flex justify-between items-center rounded-b-2xl">
-            <div className="text-xs text-gray-500">
-              Hiển thị {posts.length} trên tổng số {totalElements} bài viết
-            </div>
+        {totalElements > 0 && (
+          <div className="bg-white border-t border-gray-100 p-4 rounded-b-2xl">
             <Pagination
               currentPage={currentPage + 1}
+              totalItems={totalElements}
               totalPages={totalPages}
-              onPageChange={(p) => loadData(p - 1)}
+              pageSize={pageSize}
+              onPageChange={(p) => loadData(p - 1, pageSize)}
+              onPageSizeChange={(newSize) => {
+                setPageSize(newSize);
+                loadData(0, newSize);
+              }}
+              pageSizeOptions={[5, 10, 20, 50]}
+              itemLabel="bài viết"
             />
           </div>
         )}
@@ -932,9 +951,10 @@ function AdminBlogPosts() {
       <ConfirmModal
         isOpen={!!postToDelete}
         title="Xác nhận xóa bài viết"
-        message={`Bạn có chắc chắn muốn xóa bài viết "${postToDelete?.title}"? Hành động này không thể hoàn tác.`}
+        itemName={postToDelete?.title}
         confirmText="Xóa vĩnh viễn"
         cancelText="Hủy bỏ"
+        loading={isDeleting}
         onConfirm={handleDeleteConfirm}
         onClose={() => setPostToDelete(null)}
       />

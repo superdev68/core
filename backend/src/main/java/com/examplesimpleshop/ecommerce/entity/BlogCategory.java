@@ -1,6 +1,7 @@
 package com.examplesimpleshop.ecommerce.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,11 +23,12 @@ public class BlogCategory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "parent_id")
-    @JsonIgnore
+    @JsonIgnoreProperties({"parent", "children", "hibernateLazyInitializer", "handler"})
     private BlogCategory parent;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
     private List<BlogCategory> children = new ArrayList<>();
 
@@ -42,6 +44,11 @@ public class BlogCategory {
     @Column(name = "sort_order", nullable = false)
     private Integer sortOrder = 0;
 
+    @Transient
+    public Long getParentId() {
+        return parent != null ? parent.getId() : null;
+    }
+
     public BlogCategory(String name, String slug, String description, Integer sortOrder) {
         this.name = name;
         this.slug = slug;
@@ -49,4 +56,5 @@ public class BlogCategory {
         this.sortOrder = sortOrder != null ? sortOrder : 0;
     }
 }
+
 

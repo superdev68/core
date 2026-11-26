@@ -25,6 +25,7 @@ function AdminBlogAuthors() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [authorToDelete, setAuthorToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [notify, setNotify] = useState(null);
   const toastTimeoutRef = useRef(null);
 
@@ -103,13 +104,19 @@ function AdminBlogAuthors() {
 
   const handleDeleteConfirm = async () => {
     if (!authorToDelete) return;
+    setIsDeleting(true);
     try {
       await deleteBlogAuthor(authorToDelete.id);
+      if (editingId === authorToDelete.id) {
+        handleCancel();
+      }
       showNotify('Đã xóa tác giả thành công!');
       setAuthorToDelete(null);
       loadAuthors();
-    } catch {
-      showNotify('Không thể xóa tác giả.', 'error');
+    } catch (err) {
+      showNotify(err.response?.data?.message || 'Không thể xóa tác giả.', 'error');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -313,9 +320,10 @@ function AdminBlogAuthors() {
       <ConfirmModal
         isOpen={!!authorToDelete}
         title="Xác nhận xóa tác giả"
-        message={`Bạn có chắc chắn muốn xóa tác giả "${authorToDelete?.name}"?`}
+        itemName={authorToDelete?.name}
         confirmText="Xóa tác giả"
         cancelText="Hủy"
+        loading={isDeleting}
         onConfirm={handleDeleteConfirm}
         onClose={() => setAuthorToDelete(null)}
       />

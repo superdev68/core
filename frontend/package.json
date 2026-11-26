@@ -1,24 +1,36 @@
 {
-  "name": "simpleshop-frontend",
+  "name": "simpleshop-admin",
   "private": true,
   "version": "1.0.0",
-  "type": "module",
   "scripts": {
-    "start": "vite --host localhost --port 3000",
-    "dev": "vite --host localhost --port 3000",
-    "build": "vite build",
-    "preview": "vite preview --host localhost --port 3000"
+    "dev": "NODE_OPTIONS='-r ./patch-buffer.js' next dev -p 3000",
+    "build": "NODE_OPTIONS='-r ./patch-buffer.js' next build",
+    "start": "NODE_OPTIONS='-r ./patch-buffer.js' next start -p 3000",
+    "lint": "next lint"
   },
   "dependencies": {
     "@ckeditor/ckeditor5-react": "^12.0.0",
-    "@vitejs/plugin-react": "6.1.1",
-    "axios": "1.20.0",
-    "bootstrap": "5.3.8",
+    "axios": "^0.27.2",
+    "bootstrap": "^5.3.8",
     "ckeditor5": "^49.1.0",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "react-router-dom": "6.30.6",
-    "vite": "8.3.1"
+    "js-cookie": "^3.0.1",
+    "next": "12.1.6",
+    "react": "18.1.0",
+    "react-dom": "18.1.0",
+    "react-icons": "^4.12.0",
+    "react-toastify": "^9.0.7"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@types/js-cookie": "^3.0.2",
+    "@types/node": "17.0.31",
+    "@types/react": "18.0.8",
+    "@types/react-dom": "18.0.3",
+    "autoprefixer": "^10.4.7",
+    "eslint": "8.14.0",
+    "eslint-config-next": "12.1.6",
+    "postcss": "^8.4.14",
+    "postcss-import": "^14.1.0",
+    "tailwindcss": "^3.1.4",
+    "typescript": "4.6.4"
+  }
 }

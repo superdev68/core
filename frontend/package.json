@@ -10,9 +10,11 @@
     "preview": "vite preview --host localhost --port 3000"
   },
   "dependencies": {
+    "@ckeditor/ckeditor5-react": "^12.0.0",
     "@vitejs/plugin-react": "6.1.1",
     "axios": "1.20.0",
     "bootstrap": "5.3.8",
+    "ckeditor5": "^49.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-router-dom": "6.30.6",

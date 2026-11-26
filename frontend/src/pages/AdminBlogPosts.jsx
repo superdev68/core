@@ -17,6 +17,7 @@ import Loading from '../components/Loading';
 import ToastNotify from '../components/ToastNotify';
 import ConfirmModal from '../components/ConfirmModal';
 import Pagination from '../components/Pagination';
+import RichTextEditor from '../components/RichTextEditor';
 
 const emptyForm = {
   title: '',
@@ -162,21 +163,6 @@ function AdminBlogPosts() {
     }
   };
 
-  const handleInsertEditorImage = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    try {
-      const data = await uploadBlogImage(file);
-      const fullUrl = resolveImageUrl(data.url);
-      const imgTag = `\n<img src="${fullUrl}" alt="Hình ảnh bài viết" style="width:100%; border-radius:10px; margin:16px 0;" />\n`;
-      setForm((prev) => ({ ...prev, content: prev.content + imgTag }));
-      showNotify('Đã chèn ảnh vào nội dung!');
-    } catch {
-      showNotify('Chèn ảnh thất bại.', 'error');
-    }
-  };
-
   const handleAddTag = () => {
     if (!tagInput.trim()) return;
     const cleanTag = tagInput.trim();
@@ -203,7 +189,8 @@ function AdminBlogPosts() {
       showNotify('Vui lòng chọn danh mục bài viết.', 'error');
       return;
     }
-    if (!form.content.trim()) {
+    const rawText = form.content ? form.content.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, '').trim() : '';
+    if (!form.content || (!rawText && !form.content.includes('<img') && !form.content.includes('<iframe'))) {
       showNotify('Vui lòng nhập nội dung bài viết.', 'error');
       return;
     }
@@ -255,14 +242,6 @@ function AdminBlogPosts() {
     } catch {
       showNotify('Không thể xóa bài viết.', 'error');
     }
-  };
-
-  // Helper chèn cú pháp nhanh vào content
-  const insertContentMarkup = (prefix, suffix = '') => {
-    setForm((prev) => ({
-      ...prev,
-      content: prev.content + `\n${prefix}${suffix}\n`
-    }));
   };
 
   const statusBadge = (st) => {
@@ -792,90 +771,48 @@ function AdminBlogPosts() {
 
                     {/* Nội dung bài viết */}
                     <div className="col-12">
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <label className="form-label fw-semibold mb-0">
-                          Nội dung bài viết (HTML / Trình bày) <span className="text-danger">*</span>
-                        </label>
+                      <div className="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                        <div>
+                          <label className="form-label fw-semibold mb-0">
+                            Nội dung bài viết (Trình soạn thảo trực quan) <span className="text-danger">*</span>
+                          </label>
+                          <div className="small text-muted">
+                            Soạn thảo trực quan theo chuẩn CKEditor 5: định dạng chữ, chèn ảnh, bảng biểu, liên kết, danh sách hoặc nhấn nút <code>&lt;&gt; Source</code> để xem/sửa mã HTML.
+                          </div>
+                        </div>
                         <div className="btn-group btn-group-sm">
                           <button
                             type="button"
                             className={`btn ${activeTab === 'editor' ? 'btn-primary' : 'btn-outline-primary'}`}
                             onClick={() => setActiveTab('editor')}
                           >
-                            ✏️ Soạn thảo
+                            ✏️ Soạn thảo (CKEditor 5)
                           </button>
                           <button
                             type="button"
                             className={`btn ${activeTab === 'preview' ? 'btn-primary' : 'btn-outline-primary'}`}
                             onClick={() => setActiveTab('preview')}
                           >
-                            👁️ Xem trước
+                            👁️ Xem trước giao diện
                           </button>
                         </div>
                       </div>
 
                       {activeTab === 'editor' ? (
-                        <div>
-                          {/* Quick toolbar */}
-                          <div className="d-flex flex-wrap gap-1 p-2 bg-light border border-bottom-0 rounded-top">
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-secondary"
-                              onClick={() => insertContentMarkup('<h2>', 'Tiêu đề mục lớn</h2>')}
-                            >
-                              H2
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-secondary"
-                              onClick={() => insertContentMarkup('<h3>', 'Tiêu đề mục con</h3>')}
-                            >
-                              H3
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-secondary"
-                              onClick={() => insertContentMarkup('<p><strong>', 'Nội dung in đậm</strong></p>')}
-                            >
-                              B
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-secondary"
-                              onClick={() => insertContentMarkup('<blockquote><p>', 'Trích dẫn...</p></blockquote>')}
-                            >
-                              Trích dẫn
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-secondary"
-                              onClick={() => insertContentMarkup('<ul>\n  <li>Mục 1</li>\n  <li>Mục 2</li>\n</ul>')}
-                            >
-                              Danh sách
-                            </button>
-                            <label className="btn btn-sm btn-outline-primary mb-0 ms-auto">
-                              📷 Chèn ảnh vào bài
-                              <input
-                                type="file"
-                                hidden
-                                accept="image/*"
-                                onChange={handleInsertEditorImage}
-                              />
-                            </label>
-                          </div>
-                          <textarea
-                            className="form-control rounded-top-0 font-monospace"
-                            rows="12"
-                            placeholder="Nhập nội dung bài viết dưới dạng HTML chuẩn (h2, p, ul, img, blockquote...)..."
-                            value={form.content}
-                            onChange={(e) => setForm({ ...form, content: e.target.value })}
-                            required
-                          ></textarea>
-                        </div>
+                        <RichTextEditor
+                          value={form.content}
+                          onChange={(content) => setForm((prev) => ({ ...prev, content }))}
+                          onImageUpload={async (file) => {
+                            const data = await uploadBlogImage(file);
+                            return { url: resolveImageUrl(data.url) };
+                          }}
+                          placeholder="Bắt đầu viết nội dung bài viết tại đây. Bạn có thể định dạng tiêu đề, bôi đậm, thêm hình ảnh, bảng biểu, danh sách trực tiếp..."
+                          minHeight="420px"
+                        />
                       ) : (
                         <div
-                          className="border rounded p-3 bg-white"
-                          style={{ minHeight: '300px', maxHeight: '500px', overflowY: 'auto' }}
+                          className="border rounded p-4 bg-white"
+                          style={{ minHeight: '420px', maxHeight: '550px', overflowY: 'auto' }}
                         >
                           {form.content ? (
                             <div

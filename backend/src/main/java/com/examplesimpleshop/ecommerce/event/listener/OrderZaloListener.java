@@ -1,5 +1,6 @@
 package com.examplesimpleshop.ecommerce.event.listener;
 
+import com.examplesimpleshop.ecommerce.event.ContactCreatedEvent;
 import com.examplesimpleshop.ecommerce.event.OrderCreatedEvent;
 import com.examplesimpleshop.ecommerce.event.OrderPaidEvent;
 import com.examplesimpleshop.ecommerce.ext.ZaloBotClient;
@@ -12,6 +13,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.math.RoundingMode;
 import java.text.NumberFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +26,9 @@ public class OrderZaloListener {
 
     private final ZaloBotClient zaloBotClient;
     private static final NumberFormat VND = NumberFormat.getInstance(new Locale("vi", "VN"));
+    private static final DateTimeFormatter TIME_FMT =
+            DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
+    private static final int MAX_MESSAGE_LEN = 500;
 
     @Async("zaloExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -103,7 +108,34 @@ public class OrderZaloListener {
         return a.isEmpty() ? "-" : a;
     }
 
+    @Async("zaloExecutor")
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onContactCreated(ContactCreatedEvent e) {
+        String text = """
+                📩 LIÊN HỆ MỚI
+                Họ tên: %s
+                SĐT: %s
+                Email: %s
+                Nội dung: %s
+                Thời gian: %s
+                """.formatted(
+                orDash(e.name()),
+                orDash(e.phone()),
+                orDash(e.email()),
+                truncate(orDash(e.message())),
+                e.createdAt() == null ? "-" : e.createdAt().format(TIME_FMT));
+        try {
+            zaloBotClient.sendToGroup(text);
+        } catch (Exception ex) {
+            log.error("Gửi Zalo thất bại cho contact {}", e.contactId(), ex);
+        }
+    }
+
     private String orDash(String s) {
-        return s == null || s.isBlank() ? "-" : s;
+        return s == null || s.isBlank() ? "-" : s.trim();
+    }
+
+    private String truncate(String s) {
+        return s.length() <= OrderZaloListener.MAX_MESSAGE_LEN ? s : s.substring(0, OrderZaloListener.MAX_MESSAGE_LEN) + "…";
     }
 }

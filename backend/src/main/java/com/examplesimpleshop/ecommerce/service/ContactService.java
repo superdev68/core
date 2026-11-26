@@ -2,7 +2,9 @@ package com.examplesimpleshop.ecommerce.service;
 
 import com.examplesimpleshop.ecommerce.dto.ContactRequest;
 import com.examplesimpleshop.ecommerce.entity.Contact;
+import com.examplesimpleshop.ecommerce.event.ContactCreatedEvent;
 import com.examplesimpleshop.ecommerce.repository.ContactRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,11 +12,12 @@ import java.util.List;
 
 @Service
 public class ContactService {
-
     private final ContactRepository contactRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ContactService(ContactRepository contactRepository) {
+    public ContactService(ContactRepository contactRepository, ApplicationEventPublisher eventPublisher) {
         this.contactRepository = contactRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -25,7 +28,12 @@ public class ContactService {
                 request.getPhone().trim(),
                 request.getMessage().trim()
         );
-        return contactRepository.save(contact);
+        Contact saved = contactRepository.save(contact);
+        // publish contact created event.
+        eventPublisher.publishEvent(new ContactCreatedEvent(
+                saved.getId(), saved.getName(), saved.getEmail(),
+                saved.getPhone(), saved.getMessage(), saved.getCreatedAt()));
+        return saved;
     }
 
     public List<Contact> getAllContacts() {

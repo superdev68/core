@@ -40,21 +40,22 @@ function AddProduct() {
   };
 
   return (
-    <main className="container py-5">
-      <Link to="/admin/products" className="text-decoration-none">← Back to products</Link>
-      <h1 className="section-title mt-3 mb-4">Add Product</h1>
+    <main className="container py-10">
+      <Link to="/admin/products" className="text-primary hover:underline inline-block">
+        ← Back to products
+      </Link>
+      <h1 className="section-title text-3xl mt-3 mb-6">Add Product</h1>
 
-      {/* Toast Notification góc trên phía bên phải (Giống Brand) */}
       <ToastNotify notify={notify} onClose={closeNotify} />
 
       {loading ? (
         <Loading />
       ) : (
-        <ProductForm 
-          categories={categories} 
-          brands={brands} 
-          onSubmit={handleSubmit} 
-          submitLabel="Create Product" 
+        <ProductForm
+          categories={categories}
+          brands={brands}
+          onSubmit={handleSubmit}
+          submitLabel="Create Product"
         />
       )}
     </main>

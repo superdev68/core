@@ -69,7 +69,6 @@ function AdminContacts() {
     getContacts()
       .then((response) => {
         const list = Array.isArray(response.data) ? response.data : [];
-        // Đảm bảo liên hệ mới nhất luôn hiển thị ở đầu danh sách
         list.sort((a, b) => {
           const dateA = new Date(a.createdAt || 0).getTime();
           const dateB = new Date(b.createdAt || 0).getTime();
@@ -143,7 +142,6 @@ function AdminContacts() {
     }
   };
 
-  // Thống kê số lượng theo từng trạng thái
   const counts = useMemo(() => {
     const res = {
       ALL: contacts.length,
@@ -205,18 +203,27 @@ function AdminContacts() {
   };
 
   return (
-    <main className="container py-5">
+    <main className="container py-10">
       {/* Tiêu đề & Nút thêm mới */}
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <div>
-          <h1 className="section-title mb-1">Contact Management</h1>
-          <p className="text-secondary mb-0">Quản lý danh sách và thông tin phản hồi từ khách hàng.</p>
+          <h1 className="section-title text-3xl mb-1">Contact Management</h1>
+          <p className="text-gray-500 mb-0">Quản lý danh sách và thông tin phản hồi từ khách hàng.</p>
         </div>
         <button
-          className="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold"
+          className="px-4 py-2 rounded-xl font-semibold bg-primary hover:bg-primary-hover text-white inline-flex items-center gap-2 transition-colors"
           onClick={() => setShowAddModal(true)}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
@@ -224,117 +231,140 @@ function AdminContacts() {
         </button>
       </div>
 
-      {/* Toast Notification */}
       <ToastNotify notify={notify} onClose={closeNotify} />
 
       {/* KPI / Quick Filter Badges */}
-      <div className="row g-3 mb-4">
-        <div className="col-6 col-md">
-          <div
-            className={`card border-0 shadow-sm rounded-3 p-3 contact-stat-card ${statusFilter === 'ALL' ? 'active-stat border-primary bg-primary-subtle' : 'bg-white'}`}
-            onClick={() => {
-              setStatusFilter('ALL');
-              setCurrentPage(1);
-            }}
-          >
-            <div className="d-flex align-items-center justify-content-between mb-1">
-              <span className="small text-secondary fw-semibold">Tất cả liên hệ</span>
-              <span className="badge rounded-pill bg-secondary">{counts.ALL}</span>
-            </div>
-            <div className="fs-4 fw-bold text-dark">{counts.ALL}</div>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+        <div
+          className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
+            statusFilter === 'ALL'
+              ? 'border-primary bg-blue-50'
+              : 'border-transparent bg-white hover:shadow-md'
+          }`}
+          onClick={() => {
+            setStatusFilter('ALL');
+            setCurrentPage(1);
+          }}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-gray-500 font-semibold">Tất cả liên hệ</span>
+            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-600 text-white">
+              {counts.ALL}
+            </span>
           </div>
+          <div className="text-2xl font-bold text-gray-900">{counts.ALL}</div>
         </div>
-        <div className="col-6 col-md">
-          <div
-            className={`card border-0 shadow-sm rounded-3 p-3 contact-stat-card ${statusFilter === 'NEW' ? 'active-stat border-danger bg-danger-subtle' : 'bg-white'}`}
-            onClick={() => {
-              setStatusFilter('NEW');
-              setCurrentPage(1);
-            }}
-          >
-            <div className="d-flex align-items-center justify-content-between mb-1">
-              <span className="small text-danger fw-semibold">Mới nhận</span>
-              <span className="status-dot bg-danger" />
-            </div>
-            <div className="fs-4 fw-bold text-danger">{counts.NEW}</div>
+
+        <div
+          className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
+            statusFilter === 'NEW'
+              ? 'border-red-500 bg-red-50'
+              : 'border-transparent bg-white hover:shadow-md'
+          }`}
+          onClick={() => {
+            setStatusFilter('NEW');
+            setCurrentPage(1);
+          }}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-red-600 font-semibold">Mới nhận</span>
+            <span className="status-dot bg-red-500" />
           </div>
+          <div className="text-2xl font-bold text-red-600">{counts.NEW}</div>
         </div>
-        <div className="col-6 col-md">
-          <div
-            className={`card border-0 shadow-sm rounded-3 p-3 contact-stat-card ${statusFilter === 'PROCESSING' ? 'active-stat border-warning bg-warning-subtle' : 'bg-white'}`}
-            onClick={() => {
-              setStatusFilter('PROCESSING');
-              setCurrentPage(1);
-            }}
-          >
-            <div className="d-flex align-items-center justify-content-between mb-1">
-              <span className="small text-warning-emphasis fw-semibold">Đang xử lý</span>
-              <span className="status-dot bg-warning" />
-            </div>
-            <div className="fs-4 fw-bold text-warning-emphasis">{counts.PROCESSING}</div>
+
+        <div
+          className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
+            statusFilter === 'PROCESSING'
+              ? 'border-amber-500 bg-amber-50'
+              : 'border-transparent bg-white hover:shadow-md'
+          }`}
+          onClick={() => {
+            setStatusFilter('PROCESSING');
+            setCurrentPage(1);
+          }}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-amber-700 font-semibold">Đang xử lý</span>
+            <span className="status-dot bg-amber-500" />
           </div>
+          <div className="text-2xl font-bold text-amber-700">{counts.PROCESSING}</div>
         </div>
-        <div className="col-6 col-md">
-          <div
-            className={`card border-0 shadow-sm rounded-3 p-3 contact-stat-card ${statusFilter === 'RESOLVED' ? 'active-stat border-success bg-success-subtle' : 'bg-white'}`}
-            onClick={() => {
-              setStatusFilter('RESOLVED');
-              setCurrentPage(1);
-            }}
-          >
-            <div className="d-flex align-items-center justify-content-between mb-1">
-              <span className="small text-success fw-semibold">Đã giải quyết</span>
-              <span className="status-dot bg-success" />
-            </div>
-            <div className="fs-4 fw-bold text-success">{counts.RESOLVED}</div>
+
+        <div
+          className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
+            statusFilter === 'RESOLVED'
+              ? 'border-emerald-500 bg-emerald-50'
+              : 'border-transparent bg-white hover:shadow-md'
+          }`}
+          onClick={() => {
+            setStatusFilter('RESOLVED');
+            setCurrentPage(1);
+          }}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-emerald-700 font-semibold">Đã giải quyết</span>
+            <span className="status-dot bg-emerald-500" />
           </div>
+          <div className="text-2xl font-bold text-emerald-700">{counts.RESOLVED}</div>
         </div>
-        <div className="col-6 col-md">
-          <div
-            className={`card border-0 shadow-sm rounded-3 p-3 contact-stat-card ${statusFilter === 'CANCELLED' ? 'active-stat border-secondary bg-secondary-subtle' : 'bg-white'}`}
-            onClick={() => {
-              setStatusFilter('CANCELLED');
-              setCurrentPage(1);
-            }}
-          >
-            <div className="d-flex align-items-center justify-content-between mb-1">
-              <span className="small text-secondary fw-semibold">Đã hủy</span>
-              <span className="status-dot bg-secondary" />
-            </div>
-            <div className="fs-4 fw-bold text-secondary">{counts.CANCELLED}</div>
+
+        <div
+          className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
+            statusFilter === 'CANCELLED'
+              ? 'border-gray-400 bg-gray-100'
+              : 'border-transparent bg-white hover:shadow-md'
+          }`}
+          onClick={() => {
+            setStatusFilter('CANCELLED');
+            setCurrentPage(1);
+          }}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-gray-600 font-semibold">Đã hủy</span>
+            <span className="status-dot bg-gray-400" />
           </div>
+          <div className="text-2xl font-bold text-gray-600">{counts.CANCELLED}</div>
         </div>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body p-3">
-          <div className="row g-3 align-items-center">
-            <div className="col-md-7 col-lg-8">
-              <div className="position-relative">
+      <div className="bg-white rounded-2xl border-0 shadow-sm mb-6">
+        <div className="p-4">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div className="md:col-span-7 lg:col-span-8">
+              <div className="relative">
                 <span
-                  className="position-absolute top-50 translate-middle-y text-muted ps-3"
+                  className="absolute top-1/2 -translate-y-1/2 text-gray-400 pl-3.5"
                   style={{ pointerEvents: 'none' }}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                   </svg>
                 </span>
                 <input
-                  className="form-control ps-5 pe-4"
+                  className="w-full pl-10 pr-9 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                   value={keyword}
                   onChange={(e) => {
                     setKeyword(e.target.value);
                     setCurrentPage(1);
                   }}
                   placeholder="Tìm theo họ tên, email, số điện thoại hoặc nội dung..."
-                  style={{ borderRadius: '10px' }}
                 />
                 {keyword && (
                   <button
                     type="button"
-                    className="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 text-muted border-0 p-1"
+                    className="absolute top-1/2 right-0 -translate-y-1/2 mr-2 text-gray-400 hover:text-gray-600 p-1"
                     onClick={() => {
                       setKeyword('');
                       setCurrentPage(1);
@@ -346,15 +376,14 @@ function AdminContacts() {
                 )}
               </div>
             </div>
-            <div className="col-md-5 col-lg-4 d-flex gap-2">
+            <div className="md:col-span-5 lg:col-span-4 flex gap-2">
               <select
-                className="form-select"
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                style={{ borderRadius: '10px' }}
               >
                 <option value="ALL">Tất cả trạng thái ({contacts.length})</option>
                 <option value="NEW">Mới nhận ({counts.NEW})</option>
@@ -366,14 +395,13 @@ function AdminContacts() {
               {(keyword || statusFilter !== 'ALL') && (
                 <button
                   type="button"
-                  className="btn btn-outline-secondary text-nowrap"
+                  className="px-3 py-2 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 whitespace-nowrap text-sm font-medium transition-colors"
                   onClick={() => {
                     setKeyword('');
                     setStatusFilter('ALL');
                     setCurrentPage(1);
                   }}
                   title="Đặt lại bộ lọc"
-                  style={{ borderRadius: '10px' }}
                 >
                   Đặt lại
                 </button>
@@ -386,120 +414,166 @@ function AdminContacts() {
       {loading ? (
         <Loading />
       ) : (
-        <div className="bg-white rounded-4 shadow-sm overflow-hidden border">
-          <div className="table-responsive">
-            <table className="table align-middle mb-0 table-hover">
-              <thead className="table-light">
+        <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left align-middle">
+              <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
-                  <th style={{ width: '50px' }} className="text-center text-secondary small fw-bold">#</th>
-                  <th style={{ minWidth: '180px' }} className="text-secondary small fw-bold">KHÁCH HÀNG</th>
-                  <th style={{ minWidth: '190px' }} className="text-secondary small fw-bold">EMAIL</th>
-                  <th style={{ minWidth: '130px', whiteSpace: 'nowrap' }} className="text-secondary small fw-bold">ĐIỆN THOẠI</th>
-                  <th style={{ minWidth: '240px' }} className="text-secondary small fw-bold">NỘI DUNG</th>
-                  <th style={{ width: '160px', minWidth: '150px', whiteSpace: 'nowrap' }} className="text-secondary small fw-bold">THỜI GIAN</th>
-                  <th style={{ width: '160px', minWidth: '150px' }} className="text-secondary small fw-bold">TRẠNG THÁI</th>
-                  <th style={{ width: '150px', minWidth: '140px' }} className="text-end text-secondary small fw-bold pe-3">THAO TÁC</th>
+                  <th style={{ width: '50px' }} className="px-3 py-3 text-center text-gray-500 text-xs font-bold">
+                    #
+                  </th>
+                  <th style={{ minWidth: '180px' }} className="px-3 py-3 text-gray-500 text-xs font-bold">
+                    KHÁCH HÀNG
+                  </th>
+                  <th style={{ minWidth: '190px' }} className="px-3 py-3 text-gray-500 text-xs font-bold">
+                    EMAIL
+                  </th>
+                  <th
+                    style={{ minWidth: '130px', whiteSpace: 'nowrap' }}
+                    className="px-3 py-3 text-gray-500 text-xs font-bold"
+                  >
+                    ĐIỆN THOẠI
+                  </th>
+                  <th style={{ minWidth: '240px' }} className="px-3 py-3 text-gray-500 text-xs font-bold">
+                    NỘI DUNG
+                  </th>
+                  <th
+                    style={{ width: '160px', minWidth: '150px', whiteSpace: 'nowrap' }}
+                    className="px-3 py-3 text-gray-500 text-xs font-bold"
+                  >
+                    THỜI GIAN
+                  </th>
+                  <th
+                    style={{ width: '160px', minWidth: '150px' }}
+                    className="px-3 py-3 text-gray-500 text-xs font-bold"
+                  >
+                    TRẠNG THÁI
+                  </th>
+                  <th
+                    style={{ width: '150px', minWidth: '140px' }}
+                    className="px-3 py-3 text-right text-gray-500 text-xs font-bold pr-4"
+                  >
+                    THAO TÁC
+                  </th>
                 </tr>
               </thead>
-              <tbody>
-                {paginatedContacts.map((contact, idx) => {
-                  const cfg = STATUS_CONFIG[contact.status] || STATUS_CONFIG.NEW;
-                  return (
-                    <tr key={contact.id}>
-                      <td className="text-center text-muted small fw-semibold">
-                        {startIndex + idx + 1}
-                      </td>
-                      <td>
-                        <div className="fw-bold text-dark">{contact.name}</div>
-                        <div className="small text-secondary">
-                          ID: #{contact.id}
-                        </div>
-                      </td>
-                      <td>
-                        <a href={`mailto:${contact.email}`} className="text-decoration-none text-primary fw-medium small">
-                          {contact.email}
-                        </a>
-                      </td>
-                      <td>
-                        <a href={`tel:${contact.phone}`} className="text-decoration-none text-dark fw-medium small text-nowrap">
-                          {contact.phone}
-                        </a>
-                      </td>
-                      <td>
-                        <div
-                          className="text-truncate text-secondary small"
-                          style={{ maxWidth: '280px', cursor: 'pointer' }}
-                          title={`${contact.message} (Click để xem chi tiết)`}
-                          onClick={() => setSelectedContact(contact)}
+              <tbody className="divide-y divide-gray-100">
+                {paginatedContacts.map((contact, idx) => (
+                  <tr key={contact.id} className="hover:bg-gray-50/80 transition-colors">
+                    <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold">
+                      {startIndex + idx + 1}
+                    </td>
+                    <td className="px-3 py-3">
+                      <div className="font-bold text-gray-900">{contact.name}</div>
+                      <div className="text-xs text-gray-500">ID: #{contact.id}</div>
+                    </td>
+                    <td className="px-3 py-3">
+                      <a
+                        href={`mailto:${contact.email}`}
+                        className="no-underline text-primary hover:underline font-medium text-xs"
+                      >
+                        {contact.email}
+                      </a>
+                    </td>
+                    <td className="px-3 py-3">
+                      <a
+                        href={`tel:${contact.phone}`}
+                        className="no-underline text-gray-900 hover:underline font-medium text-xs whitespace-nowrap"
+                      >
+                        {contact.phone}
+                      </a>
+                    </td>
+                    <td className="px-3 py-3">
+                      <div
+                        className="truncate text-gray-500 text-xs cursor-pointer hover:text-gray-800"
+                        style={{ maxWidth: '280px' }}
+                        title={`${contact.message} (Click để xem chi tiết)`}
+                        onClick={() => setSelectedContact(contact)}
+                      >
+                        {contact.message}
+                      </div>
+                    </td>
+                    <td className="px-3 py-3">
+                      <span className="text-xs text-gray-500 whitespace-nowrap">
+                        {formatDate(contact.createdAt)}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3">
+                      <div className="inline-flex items-center">
+                        <select
+                          className={`status-select-pill status-${contact.status}`}
+                          value={contact.status}
+                          onChange={(e) => handleStatusChange(contact.id, e.target.value)}
+                          disabled={updatingId === contact.id}
+                          title="Chọn để đổi trạng thái"
                         >
-                          {contact.message}
-                        </div>
-                      </td>
-                      <td>
-                        <span className="small text-secondary text-nowrap">
-                          {formatDate(contact.createdAt)}
-                        </span>
-                      </td>
-                      <td>
-                        <div className="d-inline-flex align-items-center">
-                          <select
-                            className={`form-select form-select-sm status-select-pill status-${contact.status}`}
-                            value={contact.status}
-                            onChange={(e) => handleStatusChange(contact.id, e.target.value)}
-                            disabled={updatingId === contact.id}
-                            title="Chọn để đổi trạng thái"
+                          {Object.entries(STATUS_CONFIG).map(([key, itemConfig]) => (
+                            <option key={key} value={key}>
+                              {itemConfig.label}
+                            </option>
+                          ))}
+                        </select>
+                        {updatingId === contact.id && (
+                          <span
+                            className="inline-block w-3.5 h-3.5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin ml-2"
+                            title="Đang cập nhật..."
+                          />
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-3 py-3 text-right pr-4">
+                      <div className="inline-flex gap-2">
+                        <button
+                          className="px-2.5 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white inline-flex items-center gap-1 transition-colors"
+                          onClick={() => setSelectedContact(contact)}
+                          title="Xem chi tiết"
+                        >
+                          <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                           >
-                            {Object.entries(STATUS_CONFIG).map(([key, itemConfig]) => (
-                              <option key={key} value={key}>
-                                {itemConfig.label}
-                              </option>
-                            ))}
-                          </select>
-                          {updatingId === contact.id && (
-                            <span
-                              className="spinner-border spinner-border-sm text-secondary ms-2"
-                              style={{ width: '0.8rem', height: '0.8rem' }}
-                              title="Đang cập nhật..."
-                            />
-                          )}
-                        </div>
-                      </td>
-                      <td className="text-end pe-3">
-                        <div className="d-inline-flex gap-2">
-                          <button
-                            className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
-                            onClick={() => setSelectedContact(contact)}
-                            title="Xem chi tiết"
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                          <span>Xem</span>
+                        </button>
+                        <button
+                          className="px-2.5 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white inline-flex items-center gap-1 transition-colors"
+                          onClick={() => setContactToDelete(contact)}
+                          title="Xóa liên hệ"
+                        >
+                          <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                           >
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                              <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
-                            <span>Xem</span>
-                          </button>
-                          <button
-                            className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
-                            onClick={() => setContactToDelete(contact)}
-                            title="Xóa liên hệ"
-                          >
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="3 6 5 6 21 6"></polyline>
-                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                            </svg>
-                            <span>Xóa</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                          </svg>
+                          <span>Xóa</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan="8" className="text-center py-5">
-                      <div className="text-secondary py-3">
-                        <div className="fs-1 mb-2">📭</div>
-                        <div className="fw-semibold text-dark">Không tìm thấy liên hệ nào.</div>
-                        <div className="small text-muted mt-1">
+                    <td colSpan={8} className="text-center py-12">
+                      <div className="text-gray-500 py-3">
+                        <div className="text-4xl mb-2">📭</div>
+                        <div className="font-semibold text-gray-900">Không tìm thấy liên hệ nào.</div>
+                        <div className="text-xs text-gray-400 mt-1">
                           Thử tìm kiếm với từ khóa khác hoặc điều chỉnh bộ lọc trạng thái.
                         </div>
                       </div>
@@ -510,7 +584,7 @@ function AdminContacts() {
             </table>
           </div>
           {filtered.length > 0 && (
-            <div className="border-top p-3 bg-white">
+            <div className="border-t border-gray-100 p-4 bg-white">
               <Pagination
                 currentPage={validCurrentPage}
                 totalItems={filtered.length}
@@ -531,15 +605,18 @@ function AdminContacts() {
       {/* Modal View Detail */}
       {selectedContact && (
         <div
-          className="modal fade show d-block"
+          className="fixed inset-0 flex items-center justify-center p-4"
           tabIndex={-1}
           style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1055 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedContact(null);
+          }}
         >
-          <div className="modal-dialog modal-dialog-centered modal-lg">
-            <div className="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
-              <div className="modal-header bg-light border-bottom py-3 px-4">
-                <div className="d-flex align-items-center gap-3">
-                  <h5 className="modal-title fw-bold mb-0">
+          <div className="w-full max-w-3xl">
+            <div className="bg-white border-0 rounded-2xl shadow-xl overflow-hidden">
+              <div className="flex items-center justify-between bg-gray-50 border-b border-gray-200 py-3.5 px-6">
+                <div className="flex items-center gap-3">
+                  <h5 className="text-lg font-bold mb-0">
                     Chi tiết liên hệ #{selectedContact.id}
                   </h5>
                   <span className={`status-pill status-${selectedContact.status}`}>
@@ -551,35 +628,37 @@ function AdminContacts() {
                 </div>
                 <button
                   type="button"
-                  className="btn-close"
+                  className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
                   onClick={() => setSelectedContact(null)}
-                />
+                >
+                  ✕
+                </button>
               </div>
 
-              <div className="modal-body p-4">
-                <div className="row g-4 mb-4">
-                  <div className="col-md-6">
-                    <div className="p-3 bg-light rounded-3 h-100 border">
-                      <div className="text-secondary small fw-bold text-uppercase mb-3 d-flex align-items-center gap-2">
+              <div className="p-6 max-h-[80vh] overflow-y-auto">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                  <div>
+                    <div className="p-4 bg-gray-50 rounded-xl h-full border border-gray-200">
+                      <div className="text-gray-500 text-xs font-bold uppercase mb-3 flex items-center gap-2">
                         <span>👤</span> THÔNG TIN KHÁCH HÀNG
                       </div>
-                      <div className="fs-5 fw-bold text-dark mb-3">
+                      <div className="text-xl font-bold text-gray-900 mb-3">
                         {selectedContact.name}
                       </div>
-                      <div className="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
-                        <span className="text-muted small">Email:</span>
+                      <div className="flex items-center justify-between mb-2 pb-2 border-b border-gray-200">
+                        <span className="text-gray-400 text-xs">Email:</span>
                         <a
                           href={`mailto:${selectedContact.email}`}
-                          className="text-primary text-decoration-none fw-medium small"
+                          className="text-primary hover:underline font-medium text-xs"
                         >
                           {selectedContact.email}
                         </a>
                       </div>
-                      <div className="d-flex align-items-center justify-content-between">
-                        <span className="text-muted small">Điện thoại:</span>
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-400 text-xs">Điện thoại:</span>
                         <a
                           href={`tel:${selectedContact.phone}`}
-                          className="text-success text-decoration-none fw-bold small"
+                          className="text-emerald-600 hover:underline font-bold text-xs"
                         >
                           {selectedContact.phone}
                         </a>
@@ -587,42 +666,44 @@ function AdminContacts() {
                     </div>
                   </div>
 
-                  <div className="col-md-6">
-                    <div className="p-3 bg-light rounded-3 h-100 border">
-                      <div className="text-secondary small fw-bold text-uppercase mb-3 d-flex align-items-center gap-2">
+                  <div>
+                    <div className="p-4 bg-gray-50 rounded-xl h-full border border-gray-200">
+                      <div className="text-gray-500 text-xs font-bold uppercase mb-3 flex items-center gap-2">
                         <span>⏱️</span> THỜI GIAN & TRẠNG THÁI
                       </div>
-                      <div className="mb-3 pb-2 border-bottom">
-                        <span className="text-muted small d-block">Thời điểm gửi:</span>
-                        <span className="fw-semibold text-dark">
+                      <div className="mb-3 pb-2 border-b border-gray-200">
+                        <span className="text-gray-400 text-xs block">Thời điểm gửi:</span>
+                        <span className="font-semibold text-gray-900 text-sm">
                           {formatDate(selectedContact.createdAt)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-muted small d-block mb-2">Chuyển trạng thái:</span>
-                        <div className="d-flex flex-wrap gap-2">
+                        <span className="text-gray-400 text-xs block mb-2">Chuyển trạng thái:</span>
+                        <div className="flex flex-wrap gap-2">
                           {Object.entries(STATUS_CONFIG).map(([key, config]) => {
                             const isActive = selectedContact.status === key;
+                            const activeCls =
+                              key === 'NEW'
+                                ? 'bg-red-600 text-white shadow-sm'
+                                : key === 'PROCESSING'
+                                ? 'bg-amber-400 text-gray-900 shadow-sm'
+                                : key === 'RESOLVED'
+                                ? 'bg-emerald-600 text-white shadow-sm'
+                                : 'bg-gray-600 text-white shadow-sm';
                             return (
                               <button
                                 key={key}
                                 type="button"
-                                className={`btn btn-sm rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1.5 fw-semibold ${
+                                className={`text-xs rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 font-semibold transition-colors ${
                                   isActive
-                                    ? key === 'NEW'
-                                      ? 'btn-danger text-white shadow-sm'
-                                      : key === 'PROCESSING'
-                                      ? 'btn-warning text-dark shadow-sm'
-                                      : key === 'RESOLVED'
-                                      ? 'btn-success text-white shadow-sm'
-                                      : 'btn-secondary text-white shadow-sm'
-                                    : 'btn-outline-secondary'
+                                    ? activeCls
+                                    : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-100'
                                 }`}
                                 disabled={updatingId === selectedContact.id}
                                 onClick={() => handleStatusChange(selectedContact.id, key)}
                               >
                                 <span
-                                  className="rounded-circle"
+                                  className="rounded-full inline-block"
                                   style={{
                                     width: '7px',
                                     height: '7px',
@@ -645,11 +726,11 @@ function AdminContacts() {
                 </div>
 
                 <div>
-                  <div className="text-secondary small fw-bold text-uppercase mb-2 d-flex align-items-center gap-2">
+                  <div className="text-gray-500 text-xs font-bold uppercase mb-2 flex items-center gap-2">
                     <span>💬</span> NỘI DUNG LỜI NHẮN:
                   </div>
                   <div
-                    className="p-3 rounded-3 border bg-white shadow-sm"
+                    className="p-4 rounded-xl border border-gray-200 bg-white shadow-sm"
                     style={{
                       whiteSpace: 'pre-wrap',
                       lineHeight: '1.6',
@@ -663,36 +744,45 @@ function AdminContacts() {
                 </div>
               </div>
 
-              <div className="modal-footer bg-light border-top py-3 px-4 d-flex justify-content-between">
+              <div className="bg-gray-50 border-t border-gray-200 py-3.5 px-6 flex justify-between items-center">
                 <div>
                   <button
                     type="button"
-                    className="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1"
+                    className="px-3 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white inline-flex items-center gap-1 transition-colors"
                     onClick={() => setContactToDelete(selectedContact)}
                   >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <polyline points="3 6 5 6 21 6"></polyline>
                       <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                     </svg>
                     <span>Xóa liên hệ</span>
                   </button>
                 </div>
-                <div className="d-flex gap-2">
+                <div className="flex gap-2">
                   <a
                     href={`tel:${selectedContact.phone}`}
-                    className="btn btn-outline-success d-inline-flex align-items-center gap-1.5"
+                    className="px-3.5 py-2 text-sm font-medium rounded-xl border border-emerald-600 text-emerald-600 hover:bg-emerald-600 hover:text-white inline-flex items-center gap-1.5 transition-colors"
                   >
                     📞 Gọi điện
                   </a>
                   <a
                     href={`mailto:${selectedContact.email}?subject=Phản hồi liên hệ #${selectedContact.id}`}
-                    className="btn btn-primary d-inline-flex align-items-center gap-1.5"
+                    className="px-3.5 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white inline-flex items-center gap-1.5 transition-colors"
                   >
                     ✉️ Gửi Email
                   </a>
                   <button
                     type="button"
-                    className="btn btn-secondary"
+                    className="px-4 py-2 text-sm font-medium rounded-xl bg-gray-600 hover:bg-gray-700 text-white transition-colors"
                     onClick={() => setSelectedContact(null)}
                   >
                     Đóng
@@ -707,29 +797,34 @@ function AdminContacts() {
       {/* Modal Add Contact */}
       {showAddModal && (
         <div
-          className="modal fade show d-block"
+          className="fixed inset-0 flex items-center justify-center p-4"
           tabIndex={-1}
           style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1055 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) setShowAddModal(false);
+          }}
         >
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
-              <div className="modal-header bg-light border-bottom py-3 px-4">
-                <h5 className="modal-title fw-bold mb-0">Thêm liên hệ mới</h5>
+          <div className="w-full max-w-lg">
+            <div className="bg-white border-0 rounded-2xl shadow-xl overflow-hidden">
+              <div className="flex items-center justify-between bg-gray-50 border-b border-gray-200 py-3.5 px-6">
+                <h5 className="text-lg font-bold mb-0">Thêm liên hệ mới</h5>
                 <button
                   type="button"
-                  className="btn-close"
+                  className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
                   onClick={() => setShowAddModal(false)}
-                />
+                >
+                  ✕
+                </button>
               </div>
 
               <form onSubmit={handleCreateContact}>
-                <div className="modal-body p-4">
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Họ tên khách hàng <span className="text-danger">*</span>
+                <div className="p-6">
+                  <div className="mb-4">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Họ tên khách hàng <span className="text-red-600">*</span>
                     </label>
                     <input
-                      className="form-control"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                       value={addForm.name}
                       onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
                       placeholder="Ví dụ: Nguyễn Văn A"
@@ -737,13 +832,13 @@ function AdminContacts() {
                     />
                   </div>
 
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Email <span className="text-danger">*</span>
+                  <div className="mb-4">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Email <span className="text-red-600">*</span>
                     </label>
                     <input
                       type="email"
-                      className="form-control"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                       value={addForm.email}
                       onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
                       placeholder="example@gmail.com"
@@ -751,13 +846,13 @@ function AdminContacts() {
                     />
                   </div>
 
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Số điện thoại <span className="text-danger">*</span>
+                  <div className="mb-4">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Số điện thoại <span className="text-red-600">*</span>
                     </label>
                     <input
                       type="tel"
-                      className="form-control"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                       value={addForm.phone}
                       onChange={(e) => setAddForm({ ...addForm, phone: e.target.value })}
                       placeholder="0912345678"
@@ -765,13 +860,13 @@ function AdminContacts() {
                     />
                   </div>
 
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Nội dung liên hệ <span className="text-danger">*</span>
+                  <div className="mb-2">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Nội dung liên hệ <span className="text-red-600">*</span>
                     </label>
                     <textarea
-                      className="form-control"
-                      rows="4"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      rows={4}
                       value={addForm.message}
                       onChange={(e) => setAddForm({ ...addForm, message: e.target.value })}
                       placeholder="Nhập nội dung cần tư vấn hoặc ghi chú..."
@@ -780,10 +875,10 @@ function AdminContacts() {
                   </div>
                 </div>
 
-                <div className="modal-footer bg-light border-top py-3 px-4">
+                <div className="bg-gray-50 border-t border-gray-200 py-3.5 px-6 flex justify-end gap-2">
                   <button
                     type="button"
-                    className="btn btn-outline-secondary"
+                    className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
                     onClick={() => setShowAddModal(false)}
                     disabled={submitting}
                   >
@@ -791,11 +886,11 @@ function AdminContacts() {
                   </button>
                   <button
                     type="submit"
-                    className="btn btn-primary d-inline-flex align-items-center gap-1.5"
+                    className="px-4 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white inline-flex items-center gap-1.5 transition-colors disabled:opacity-60"
                     disabled={submitting}
                   >
                     {submitting && (
-                      <span className="spinner-border spinner-border-sm" />
+                      <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     )}
                     <span>{submitting ? 'Đang lưu...' : '+ Lưu liên hệ'}</span>
                   </button>
@@ -806,7 +901,6 @@ function AdminContacts() {
         </div>
       )}
 
-      {/* Modal xác nhận xóa liên hệ ở giữa trang */}
       <ConfirmModal
         isOpen={Boolean(contactToDelete)}
         title="Xác nhận xóa liên hệ"

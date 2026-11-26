@@ -114,46 +114,59 @@ function AdminBlogAuthors() {
   };
 
   return (
-    <main className="container-fluid py-4 px-lg-5">
+    <main className="w-full py-6 px-4 lg:px-10">
       <ToastNotify notify={notify} />
 
       {/* Header */}
-      <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+      <div className="flex flex-wrap justify-between items-center mb-6 gap-3">
         <div>
-          <h1 className="h3 fw-bold mb-1">Tác giả Blog</h1>
+          <h1 className="text-2xl font-bold mb-1">Tác giả Blog</h1>
           <nav aria-label="breadcrumb">
-            <ol className="breadcrumb mb-0 small">
-              <li className="breadcrumb-item"><Link to="/admin">Admin</Link></li>
-              <li className="breadcrumb-item"><Link to="/admin/blog">Bài viết blog</Link></li>
-              <li className="breadcrumb-item active">Tác giả</li>
+            <ol className="flex items-center gap-1.5 mb-0 text-xs text-gray-500 list-none p-0">
+              <li>
+                <Link to="/admin" className="text-primary hover:underline">
+                  Admin
+                </Link>
+              </li>
+              <li>/</li>
+              <li>
+                <Link to="/admin/blog" className="text-primary hover:underline">
+                  Bài viết blog
+                </Link>
+              </li>
+              <li>/</li>
+              <li className="text-gray-600">Tác giả</li>
             </ol>
           </nav>
         </div>
-        <div className="d-flex gap-2">
-          <Link to="/admin/blog" className="btn btn-outline-primary">
+        <div className="flex gap-2">
+          <Link
+            to="/admin/blog"
+            className="px-4 py-2 text-sm font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+          >
             📝 Quay lại Quản lý Bài viết
           </Link>
         </div>
       </div>
 
-      <div className="row g-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Form thêm / sửa tác giả */}
-        <div className="col-lg-4">
-          <div className="card shadow-sm border-0 sticky-top" style={{ top: '80px' }}>
-            <div className="card-header bg-white py-3">
-              <h5 className="card-title mb-0 fw-bold">
+        <div className="lg:col-span-4">
+          <div className="bg-white rounded-2xl shadow-sm border-0 sticky" style={{ top: '80px' }}>
+            <div className="px-6 py-4 border-b border-gray-100">
+              <h5 className="text-lg font-bold mb-0">
                 {editingId ? '✏️ Sửa tác giả' : '➕ Thêm tác giả mới'}
               </h5>
             </div>
-            <div className="card-body">
+            <div className="p-6">
               <form onSubmit={handleSubmit}>
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">
-                    Họ và tên tác giả <span className="text-danger">*</span>
+                <div className="mb-4">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Họ và tên tác giả <span className="text-red-600">*</span>
                   </label>
                   <input
                     type="text"
-                    className="form-control"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                     placeholder="VD: Nguyễn Văn A..."
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -161,17 +174,19 @@ function AdminBlogAuthors() {
                   />
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Ảnh đại diện (Avatar)</label>
-                  <div className="input-group mb-2">
+                <div className="mb-4">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Ảnh đại diện (Avatar)
+                  </label>
+                  <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white mb-2 focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
                     <input
                       type="text"
-                      className="form-control"
+                      className="w-full px-3 py-2 bg-white text-gray-900 focus:outline-none text-sm"
                       placeholder="Dán link ảnh hoặc tải lên..."
                       value={form.avatarUrl}
                       onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
                     />
-                    <label className="btn btn-outline-secondary mb-0">
+                    <label className="px-3 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm font-medium border-l border-gray-300 cursor-pointer whitespace-nowrap mb-0">
                       {uploading ? 'Đang tải...' : '📁 Tải lên'}
                       <input
                         type="file"
@@ -183,24 +198,32 @@ function AdminBlogAuthors() {
                     </label>
                   </div>
                   {form.avatarUrl && (
-                    <div className="d-flex align-items-center gap-2 p-2 bg-light rounded">
+                    <div className="flex items-center gap-2.5 p-2 bg-gray-50 rounded-xl">
                       <img
                         src={resolveImageUrl(form.avatarUrl)}
                         alt="Avatar preview"
-                        className="rounded-circle"
+                        className="rounded-full"
                         style={{ width: '48px', height: '48px', objectFit: 'cover' }}
                       />
-                      <span className="small text-muted">Xem trước ảnh đại diện</span>
+                      <span className="text-xs text-gray-500">Xem trước ảnh đại diện</span>
                     </div>
                   )}
                 </div>
 
-                <div className="d-flex gap-2">
-                  <button type="submit" className="btn btn-primary flex-grow-1" disabled={saving}>
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-xl font-medium bg-primary hover:bg-primary-hover text-white flex-grow transition-colors disabled:opacity-60"
+                    disabled={saving}
+                  >
                     {saving ? 'Đang lưu...' : editingId ? 'Cập nhật' : 'Thêm mới'}
                   </button>
                   {editingId && (
-                    <button type="button" className="btn btn-outline-secondary" onClick={handleCancel}>
+                    <button
+                      type="button"
+                      className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                      onClick={handleCancel}
+                    >
                       Hủy
                     </button>
                   )}
@@ -211,63 +234,65 @@ function AdminBlogAuthors() {
         </div>
 
         {/* Danh sách tác giả */}
-        <div className="col-lg-8">
-          <div className="card shadow-sm border-0">
-            <div className="card-body p-0">
+        <div className="lg:col-span-8">
+          <div className="bg-white rounded-2xl shadow-sm border-0 overflow-hidden">
+            <div className="p-0">
               {loading ? (
-                <div className="py-5 text-center">
+                <div className="py-12 text-center">
                   <Loading message="Đang tải danh sách tác giả..." />
                 </div>
               ) : authors.length === 0 ? (
-                <div className="py-5 text-center text-muted">
-                  <h5>Chưa có tác giả nào</h5>
-                  <p className="small">Vui lòng tạo tác giả đầu tiên bằng form bên trái.</p>
+                <div className="py-12 text-center text-gray-400">
+                  <h5 className="text-lg font-semibold text-gray-700">Chưa có tác giả nào</h5>
+                  <p className="text-xs">Vui lòng tạo tác giả đầu tiên bằng form bên trái.</p>
                 </div>
               ) : (
-                <div className="table-responsive">
-                  <table className="table table-hover align-middle mb-0">
-                    <thead className="table-light">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left align-middle">
+                    <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
                       <tr>
-                        <th style={{ width: '70px' }}>Ảnh</th>
-                        <th>Tên tác giả</th>
-                        <th>Ngày tạo</th>
-                        <th className="text-end" style={{ width: '120px' }}>Thao tác</th>
+                        <th style={{ width: '70px' }} className="px-4 py-3 font-semibold">Ảnh</th>
+                        <th className="px-4 py-3 font-semibold">Tên tác giả</th>
+                        <th className="px-4 py-3 font-semibold">Ngày tạo</th>
+                        <th className="px-4 py-3 font-semibold text-right" style={{ width: '120px' }}>
+                          Thao tác
+                        </th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-gray-100">
                       {authors.map((a) => (
-                        <tr key={a.id}>
-                          <td>
+                        <tr key={a.id} className="hover:bg-gray-50/80 transition-colors">
+                          <td className="px-4 py-3">
                             {a.avatarUrl ? (
                               <img
                                 src={resolveImageUrl(a.avatarUrl)}
                                 alt={a.name}
-                                className="rounded-circle"
+                                className="rounded-full"
                                 style={{ width: '42px', height: '42px', objectFit: 'cover' }}
                               />
                             ) : (
                               <div
-                                className="rounded-circle bg-secondary-subtle d-flex align-items-center justify-content-center text-secondary fw-bold"
+                                className="rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-bold"
                                 style={{ width: '42px', height: '42px' }}
                               >
                                 {a.name?.charAt(0)?.toUpperCase() || '?'}
                               </div>
                             )}
                           </td>
-                          <td className="fw-semibold text-dark">{a.name}</td>
-                          <td className="small text-muted">
+                          <td className="px-4 py-3 font-semibold text-gray-900">{a.name}</td>
+                          <td className="px-4 py-3 text-xs text-gray-500">
                             {a.createdAt ? new Date(a.createdAt).toLocaleDateString('vi-VN') : '—'}
                           </td>
-                          <td className="text-end">
+                          <td className="px-4 py-3 text-right">
                             <button
-                              className="btn btn-outline-primary btn-sm me-1"
+                              className="px-2.5 py-1.5 text-xs rounded-xl border border-primary text-primary hover:bg-primary hover:text-white mr-1 transition-colors"
                               onClick={() => handleEdit(a)}
                               title="Sửa"
                             >
                               ✏️
                             </button>
                             <button
-                              className="btn btn-outline-danger btn-sm"
+                              className="px-2.5 py-1.5 text-xs rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
                               onClick={() => setAuthorToDelete(a)}
                               title="Xóa"
                             >

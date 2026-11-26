@@ -5,39 +5,11 @@ import {
   getBrands,
   resolveImageUrl,
   toggleBrandActive,
-  updateBrand,
-  uploadBrandImage
+  updateBrand
 } from '../services/api';
 import Loading from '../components/Loading';
 import ToastNotify from '../components/ToastNotify';
 import ConfirmModal from '../components/ConfirmModal';
-
-// const PRESET_LOGOS = [
-//   { name: 'Apple', imageUrl: '/images/brand-logo-img/apple.webp' },
-//   { name: 'Dell', imageUrl: '/images/brand-logo-img/del.webp' },
-//   { name: 'HP', imageUrl: '/images/brand-logo-img/hp.webp' },
-//   { name: 'Asus', imageUrl: '/images/brand-logo-img/asus.webp' },
-//   { name: 'MSI', imageUrl: '/images/brand-logo-img/msi.webp' },
-//   { name: 'LG', imageUrl: '/images/brand-logo-img/lg.webp' },
-//   { name: 'Samsung', imageUrl: '/images/brand-logo-img/samsung.webp' },
-//   { name: 'Sony', imageUrl: '/images/brand-logo-img/sony.webp' },
-//   { name: 'BenQ', imageUrl: '/images/brand-logo-img/benq.webp' },
-//   { name: 'Toshiba', imageUrl: '/images/brand-logo-img/toshiba.webp' },
-//   { name: 'Xiaomi', imageUrl: '/images/brand-logo-img/xiaomi.webp' },
-//   { name: 'Adidas', imageUrl: '/images/brand-logo-img/adidas.webp' },
-//   { name: 'Bvlgari', imageUrl: '/images/brand-logo-img/bvlgari.webp' },
-//   { name: 'Dior', imageUrl: '/images/brand-logo-img/dior.webp' },
-//   { name: 'Dolce & Gabbana', imageUrl: '/images/brand-logo-img/dolce-gabbana.webp' },
-//   { name: 'Gucci', imageUrl: '/images/brand-logo-img/gucci.webp' },
-//   { name: "L'Oréal", imageUrl: '/images/brand-logo-img/loreal.webp' },
-//   { name: 'Louis Vuitton', imageUrl: '/images/brand-logo-img/louis-vuitton.webp' },
-//   { name: 'MAC', imageUrl: '/images/brand-logo-img/mac.webp' },
-//   { name: 'Maybelline', imageUrl: '/images/brand-logo-img/maybelline.webp' },
-//   { name: 'Patek Philippe', imageUrl: '/images/brand-logo-img/patek-philippe.webp' },
-//   { name: 'Puma', imageUrl: '/images/brand-logo-img/puma.webp' },
-//   { name: 'Rolex', imageUrl: '/images/brand-logo-img/rolex.webp' },
-//   { name: 'Versace', imageUrl: '/images/brand-logo-img/versace.webp' }
-// ];
 
 const emptyForm = {
   name: '',
@@ -61,7 +33,7 @@ function AdminBrands() {
     typeof window !== 'undefined' ? window.innerWidth >= 992 : true
   );
   const [brands, setBrands] = useState([]);
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState<any>(emptyForm);
   const [selectedFile, setSelectedFile] = useState(null);
   const [filePreview, setFilePreview] = useState('');
   const [editingId, setEditingId] = useState(null);
@@ -111,7 +83,6 @@ function AdminBrands() {
       const formH = formRef.current.offsetHeight;
       const filterH = filterCardRef.current ? filterCardRef.current.offsetHeight + 16 : 86;
       const availableForTable = Math.max(formH - filterH, HEADER_HEIGHT + 70 * TARGET_VISIBLE_ROWS);
-      // Tính chiều cao mỗi dòng sao cho TARGET_VISIBLE_ROWS dòng cộng với header khớp khít chiều cao form bên trái
       const exactRowH = (availableForTable - HEADER_HEIGHT) / TARGET_VISIBLE_ROWS;
       setLeftHeight(formH);
       setRowHeight(exactRowH);
@@ -246,16 +217,6 @@ function AdminBrands() {
     }
   };
 
-  const handlePresetSelect = (preset) => {
-    setSelectedFile(null);
-    setFilePreview('');
-    setForm((prev) => ({
-      ...prev,
-      name: prev.name ? prev.name : preset.name,
-      imageUrl: preset.imageUrl
-    }));
-  };
-
   const handleFileUpload = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -293,54 +254,59 @@ function AdminBrands() {
   });
 
   return (
-    <main className="container py-5">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <main className="container py-10">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <div>
-          <h1 className="section-title mb-2">Quản lý thương hiệu</h1>
-          <p className="text-secondary mb-0">
+          <h1 className="section-title text-3xl mb-2">Quản lý thương hiệu</h1>
+          <p className="text-gray-500 mb-0">
             Thêm, chỉnh sửa, thay đổi logo, sắp xếp thứ tự và bật/tắt thương hiệu hiển thị trên trang khách hàng.
           </p>
         </div>
       </div>
 
-      {/* Toast Notification góc trên phía bên phải (Hỗ trợ cả Success & Error) */}
       <ToastNotify notify={notify} onClose={() => setNotify(null)} />
 
-      <div className="row g-4 align-items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Form Thêm / Sửa Thương Hiệu */}
-        <div className="col-lg-5">
-          <form ref={formRef} onSubmit={handleSubmit} noValidate className="card border-0 shadow-sm">
-            <div className="card-body p-4">
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <h5 className="mb-0 fw-bold">
+        <div className="lg:col-span-5">
+          <form ref={formRef} onSubmit={handleSubmit} noValidate className="bg-white rounded-2xl border-0 shadow-sm">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h5 className="text-lg font-bold mb-0">
                   {editingId ? `Chỉnh sửa thương hiệu #${editingId}` : 'Thêm thương hiệu mới'}
                 </h5>
                 {editingId && (
-                  <span className="badge bg-primary-subtle text-primary">Đang chỉnh sửa</span>
+                  <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-primary">
+                    Đang chỉnh sửa
+                  </span>
                 )}
               </div>
 
-              <div className="mb-3">
-                <label className="form-label fw-semibold">Tên thương hiệu *</label>
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Tên thương hiệu *</label>
                 <input
-                  className="form-control"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                   placeholder="VD: Apple, Dell, Asus..."
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
               </div>
 
-              <div className="mb-3">
-                <label className="form-label fw-semibold">
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
                   Logo thương hiệu (Chọn file ảnh hoặc nhập URL) *
                 </label>
-                <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-                  <label className={`btn btn-sm btn-outline-secondary mb-0 ${saving ? 'disabled' : ''}`}>
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <label
+                    className={`px-3 py-1.5 text-xs font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors mb-0 ${
+                      saving ? 'opacity-60 pointer-events-none' : ''
+                    }`}
+                  >
                     📁 Chọn file ảnh từ máy
                     <input
                       type="file"
                       accept="image/*"
-                      className="d-none"
+                      className="hidden"
                       onChange={handleFileUpload}
                       disabled={saving}
                     />
@@ -348,7 +314,7 @@ function AdminBrands() {
                   {(selectedFile || form.imageUrl) && (
                     <button
                       type="button"
-                      className="btn btn-sm btn-outline-danger"
+                      className="px-3 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-50 transition-colors"
                       onClick={() => {
                         setSelectedFile(null);
                         setFilePreview('');
@@ -360,18 +326,18 @@ function AdminBrands() {
                     </button>
                   )}
                   {selectedFile ? (
-                    <span className="badge bg-success-subtle text-success border border-success-subtle">
+                    <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                       Đã chọn file: {selectedFile.name}
                     </span>
                   ) : (
-                    <span className="text-secondary small">
+                    <span className="text-gray-500 text-xs">
                       (Ảnh sẽ gửi kèm form-data khi lưu)
                     </span>
                   )}
                 </div>
 
                 <input
-                  className="form-control form-control-sm"
+                  className="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                   placeholder="Hoặc dán đường dẫn: /images/brand-logo-img/apple.webp, https://..."
                   value={form.imageUrl}
                   onChange={(e) => {
@@ -383,12 +349,12 @@ function AdminBrands() {
               </div>
 
               {/* Xem trước Logo */}
-              <div className="mb-3">
-                <label className="form-label small text-secondary fw-semibold mb-1">
+              <div className="mb-4">
+                <label className="block text-xs text-gray-500 font-semibold mb-1.5">
                   Xem trước Logo:
                 </label>
                 <div
-                  className="d-flex align-items-center justify-content-center bg-white border rounded-3 p-2 shadow-sm"
+                  className="flex items-center justify-center bg-white border border-gray-200 rounded-xl p-2 shadow-sm"
                   style={{ height: '88px', minHeight: '88px' }}
                 >
                   {filePreview || form.imageUrl ? (
@@ -401,65 +367,83 @@ function AdminBrands() {
                       }}
                     />
                   ) : (
-                    <div className="text-secondary small d-flex flex-column align-items-center justify-content-center opacity-75">
-                      <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" className="mb-1 text-muted">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    <div className="text-gray-400 text-xs flex flex-col items-center justify-center opacity-75">
+                      <svg
+                        width="22"
+                        height="22"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        className="mb-1 text-gray-400"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        />
                       </svg>
-                      <span className="text-muted" style={{ fontSize: '13px' }}>Chưa chọn logo</span>
+                      <span className="text-gray-400" style={{ fontSize: '13px' }}>
+                        Chưa chọn logo
+                      </span>
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="row g-3 mb-3">
-                <div className="col-sm-6">
-                  <label className="form-label fw-semibold">Thứ tự hiển thị</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Thứ tự hiển thị</label>
                   <input
                     type="number"
-                    className="form-control"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                     value={form.displayOrder}
                     onChange={(e) => setForm({ ...form, displayOrder: e.target.value })}
                   />
                 </div>
-                <div className="col-sm-6 d-flex align-items-end">
-                  <div className="form-check form-switch mb-2">
+                <div className="flex items-end pb-2">
+                  <label className="inline-flex items-center gap-2.5 cursor-pointer">
                     <input
-                      className="form-check-input"
+                      className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
                       type="checkbox"
                       id="brandActiveSwitch"
                       checked={Boolean(form.active)}
                       onChange={(e) => setForm({ ...form, active: e.target.checked })}
                     />
-                    <label className="form-check-label fw-semibold" htmlFor="brandActiveSwitch">
+                    <span className="text-sm font-semibold text-gray-700">
                       {form.active ? 'Đang hiển thị' : 'Đang ẩn'}
-                    </label>
-                  </div>
+                    </span>
+                  </label>
                 </div>
               </div>
 
-              <div className="mb-3">
-                <label className="form-label fw-semibold">Mô tả</label>
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Mô tả</label>
                 <textarea
-                  className="form-control"
-                  rows="3"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                  rows={3}
                   placeholder="Mô tả ngắn về thương hiệu (tùy chọn)"
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                 />
               </div>
 
-              <div className="d-flex gap-2">
-                <button className="btn btn-primary" type="submit" disabled={saving || uploading}>
+              <div className="flex gap-2">
+                <button
+                  className="px-4 py-2 rounded-xl font-medium bg-primary hover:bg-primary-hover text-white transition-colors disabled:opacity-60"
+                  type="submit"
+                  disabled={saving || uploading}
+                >
                   {saving
                     ? 'Đang lưu...'
                     : editingId
-                      ? 'Cập nhật thương hiệu'
-                      : '+ Thêm thương hiệu'}
+                    ? 'Cập nhật thương hiệu'
+                    : '+ Thêm thương hiệu'}
                 </button>
                 {editingId && (
                   <button
                     type="button"
-                    className="btn btn-outline-secondary"
+                    className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
                     onClick={handleCancel}
                     disabled={saving || uploading}
                   >
@@ -472,28 +456,28 @@ function AdminBrands() {
         </div>
 
         {/* Danh sách Thương Hiệu */}
-        <div className="col-lg-7">
+        <div className="lg:col-span-7">
           <div
-            className="d-flex flex-column"
+            className="flex flex-col"
             style={{
               height: isDesktop && leftHeight > 0 ? `${leftHeight}px` : undefined,
-              maxHeight: isDesktop && leftHeight > 0 ? `${leftHeight}px` : undefined,
+              maxHeight: isDesktop && leftHeight > 0 ? `${leftHeight}px` : undefined
             }}
           >
-            <div ref={filterCardRef} className="card border-0 shadow-sm mb-3 flex-shrink-0">
-              <div className="card-body p-3">
-                <div className="row g-2 align-items-center">
-                  <div className="col-sm-7">
+            <div ref={filterCardRef} className="bg-white rounded-2xl border-0 shadow-sm mb-4 shrink-0">
+              <div className="p-4">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                  <div className="sm:col-span-7">
                     <input
-                      className="form-control"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       placeholder="Tìm kiếm theo tên hoặc mô tả thương hiệu..."
                       value={keyword}
                       onChange={(e) => setKeyword(e.target.value)}
                     />
                   </div>
-                  <div className="col-sm-5">
+                  <div className="sm:col-span-5">
                     <select
-                      className="form-select"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={statusFilter}
                       onChange={(e) => setStatusFilter(e.target.value)}
                     >
@@ -511,17 +495,17 @@ function AdminBrands() {
             </div>
 
             {loading ? (
-              <div className="card border-0 shadow-sm bg-white rounded-4 flex-grow-1 d-flex align-items-center justify-content-center p-5">
+              <div className="bg-white border-0 shadow-sm rounded-2xl flex-grow flex items-center justify-center p-12">
                 <Loading />
               </div>
             ) : filteredBrands.length === 0 ? (
-              <div className="card border-0 shadow-sm bg-white rounded-4 p-5 text-center text-muted flex-grow-1 d-flex align-items-center justify-content-center">
+              <div className="bg-white border-0 shadow-sm rounded-2xl p-12 text-center text-gray-400 flex-grow flex items-center justify-center">
                 Không tìm thấy thương hiệu nào.
               </div>
             ) : (
-              <div className="card border-0 shadow-sm bg-white rounded-4 flex-grow-1 d-flex flex-column overflow-hidden">
+              <div className="bg-white border-0 shadow-sm rounded-2xl flex-grow flex flex-col overflow-hidden">
                 <div
-                  className="table-responsive flex-grow-1 custom-brand-scrollbar"
+                  className="overflow-x-auto flex-grow custom-brand-scrollbar"
                   style={{
                     height: isDesktop ? `${tableMaxHeight}px` : undefined,
                     maxHeight: isDesktop ? `${tableMaxHeight}px` : undefined,
@@ -530,34 +514,48 @@ function AdminBrands() {
                     scrollPaddingTop: `${HEADER_HEIGHT}px`
                   }}
                 >
-                  <table className="table table-hover align-middle mb-0">
-                    <thead className="table-light sticky-table-header">
+                  <table className="w-full text-sm text-left align-middle">
+                    <thead className="bg-gray-50 sticky-table-header">
                       <tr style={{ height: `${HEADER_HEIGHT}px` }}>
-                        <th className="text-center text-nowrap" style={{ width: '75px' }}>Thứ tự</th>
-                        <th className="text-center text-nowrap" style={{ width: '105px' }}>Logo</th>
-                        <th className="text-center text-nowrap">Thương hiệu</th>
-                        <th className="text-center text-nowrap" style={{ width: '130px' }}>Trạng thái</th>
-                        <th className="text-center text-nowrap" style={{ width: '130px' }}>Thao tác</th>
+                        <th className="text-center whitespace-nowrap px-3 font-semibold" style={{ width: '75px' }}>
+                          Thứ tự
+                        </th>
+                        <th className="text-center whitespace-nowrap px-3 font-semibold" style={{ width: '105px' }}>
+                          Logo
+                        </th>
+                        <th className="text-center whitespace-nowrap px-3 font-semibold">Thương hiệu</th>
+                        <th className="text-center whitespace-nowrap px-3 font-semibold" style={{ width: '130px' }}>
+                          Trạng thái
+                        </th>
+                        <th className="text-center whitespace-nowrap px-3 font-semibold" style={{ width: '130px' }}>
+                          Thao tác
+                        </th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-gray-100">
                       {filteredBrands.map((brand, idx) => {
                         const isLastRow = idx === filteredBrands.length - 1;
                         return (
                           <tr
                             key={brand.id}
-                            className={!brand.active ? 'opacity-75' : ''}
+                            className={`hover:bg-gray-50/80 transition-colors ${
+                              !brand.active ? 'opacity-75' : ''
+                            }`}
                             style={{
                               height: `${rowHeight}px`,
                               scrollSnapAlign: 'start'
                             }}
                           >
-                            <td className={`text-center py-2 fw-semibold text-secondary text-nowrap ${isLastRow ? 'border-bottom-0' : ''}`}>
+                            <td
+                              className={`text-center py-2 px-3 font-semibold text-gray-500 whitespace-nowrap ${
+                                isLastRow ? 'border-b-0' : ''
+                              }`}
+                            >
                               #{brand.displayOrder ?? 0}
                             </td>
-                            <td className={`text-center py-2 ${isLastRow ? 'border-bottom-0' : ''}`}>
+                            <td className={`text-center py-2 px-3 ${isLastRow ? 'border-b-0' : ''}`}>
                               <div
-                                className="d-flex align-items-center justify-content-center bg-white border rounded-3 p-1 mx-auto"
+                                className="flex items-center justify-center bg-white border border-gray-200 rounded-xl p-1 mx-auto"
                                 style={{ width: '84px', height: '46px' }}
                               >
                                 <img
@@ -571,41 +569,56 @@ function AdminBrands() {
                                 />
                               </div>
                             </td>
-                            <td className={`text-center py-2 ${isLastRow ? 'border-bottom-0' : ''}`}>
-                              <div className="fw-semibold text-truncate mx-auto" style={{ maxWidth: '180px' }}>
+                            <td className={`text-center py-2 px-3 ${isLastRow ? 'border-b-0' : ''}`}>
+                              <div
+                                className="font-semibold text-gray-900 truncate mx-auto"
+                                style={{ maxWidth: '180px' }}
+                              >
                                 {brand.name}
                               </div>
                               {brand.description && (
-                                <div className="small text-secondary text-truncate mx-auto" style={{ maxWidth: '180px' }}>
+                                <div
+                                  className="text-xs text-gray-500 truncate mx-auto"
+                                  style={{ maxWidth: '180px' }}
+                                >
                                   {brand.description}
                                 </div>
                               )}
                             </td>
-                            <td className={`text-center py-2 text-nowrap ${isLastRow ? 'border-bottom-0' : ''}`}>
+                            <td
+                              className={`text-center py-2 px-3 whitespace-nowrap ${
+                                isLastRow ? 'border-b-0' : ''
+                              }`}
+                            >
                               <button
                                 type="button"
                                 onClick={() => handleToggleActive(brand)}
-                                className={`btn btn-sm rounded-pill px-3 text-nowrap ${brand.active
-                                  ? 'btn-success-subtle text-success border border-success-subtle'
-                                  : 'btn-secondary-subtle text-secondary border border-secondary-subtle'
-                                  }`}
+                                className={`text-xs font-medium rounded-full px-3 py-1 whitespace-nowrap transition-colors ${
+                                  brand.active
+                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                                    : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200'
+                                }`}
                                 title="Nhấn để bật/tắt hiển thị trên trang chủ"
                               >
                                 {brand.active ? '● Hiển thị' : '○ Đang ẩn'}
                               </button>
                             </td>
-                            <td className={`text-center py-2 text-nowrap ${isLastRow ? 'border-bottom-0' : ''}`}>
-                              <div className="d-flex justify-content-center gap-2 flex-nowrap">
+                            <td
+                              className={`text-center py-2 px-3 whitespace-nowrap ${
+                                isLastRow ? 'border-b-0' : ''
+                              }`}
+                            >
+                              <div className="flex justify-center gap-2 flex-nowrap">
                                 <button
                                   type="button"
-                                  className="btn btn-sm btn-outline-primary text-nowrap"
+                                  className="px-3 py-1 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white whitespace-nowrap transition-colors"
                                   onClick={() => handleEdit(brand)}
                                 >
                                   Sửa
                                 </button>
                                 <button
                                   type="button"
-                                  className="btn btn-sm btn-outline-danger text-nowrap"
+                                  className="px-3 py-1 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white whitespace-nowrap transition-colors"
                                   onClick={() => setBrandToDelete(brand)}
                                 >
                                   Xóa
@@ -624,7 +637,6 @@ function AdminBrands() {
         </div>
       </div>
 
-      {/* Modal xác nhận xóa thương hiệu ở giữa trang */}
       <ConfirmModal
         isOpen={Boolean(brandToDelete)}
         title="Xác nhận xóa thương hiệu"

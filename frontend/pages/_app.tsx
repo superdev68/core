@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import type { AppProps } from 'next/app';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import 'bootstrap/dist/css/bootstrap.min.css';
 import 'ckeditor5/ckeditor5.css';
 import '../styles/App.css';
 import Navbar from '../components/Navbar';
@@ -36,7 +35,6 @@ function App({ Component, pageProps }: AppProps) {
     setUser(getStoredUser());
     setCart(getStoredCart());
     setMounted(true);
-    import('bootstrap/dist/js/bootstrap.bundle.min.js' as any);
   }, []);
 
   useEffect(() => {
@@ -65,10 +63,10 @@ function App({ Component, pageProps }: AppProps) {
         <title>SimpleShop - E-Commerce</title>
       </Head>
       {mounted && router.isReady ? (
-        <div className="app-shell d-flex flex-column min-vh-100">
+        <div className="app-shell flex flex-col min-h-screen">
           <Navbar user={user} cartCount={cartCount} onLogout={handleLogout} />
 
-          <div className="flex-grow-1">
+          <div className="flex-grow">
             {isAdminRoute ? (
               <ProtectedRoute user={user} adminOnly>
                 {page}

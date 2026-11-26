@@ -60,7 +60,11 @@ function AdminProducts() {
       let msg = err.response?.data?.message || 'Không thể xóa sản phẩm.';
       if (typeof msg === 'string') {
         const lower = msg.toLowerCase();
-        if (lower.includes('still used by another record') || lower.includes('constraint') || lower.includes('foreign key')) {
+        if (
+          lower.includes('still used by another record') ||
+          lower.includes('constraint') ||
+          lower.includes('foreign key')
+        ) {
           msg = `Không thể xóa sản phẩm "${productToDelete.name}" vì đã có đơn hàng hoặc dữ liệu liên kết.`;
         }
       }
@@ -73,10 +77,11 @@ function AdminProducts() {
   const filtered = useMemo(() => {
     const kw = keyword.toLowerCase().trim();
     if (!kw) return products;
-    return products.filter((product) => 
-      (product.name && product.name.toLowerCase().includes(kw)) ||
-      (product.brand?.name && product.brand.name.toLowerCase().includes(kw)) ||
-      (product.category?.name && product.category.name.toLowerCase().includes(kw))
+    return products.filter(
+      (product) =>
+        (product.name && product.name.toLowerCase().includes(kw)) ||
+        (product.brand?.name && product.brand.name.toLowerCase().includes(kw)) ||
+        (product.category?.name && product.category.name.toLowerCase().includes(kw))
     );
   }, [products, keyword]);
 
@@ -94,107 +99,143 @@ function AdminProducts() {
   }, [totalPages, currentPage]);
 
   return (
-    <main className="container py-5">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <main className="container py-10">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <div>
-          <h1 className="section-title mb-1">Product Management</h1>
-          <p className="text-secondary mb-0">Quản lý danh sách và thông tin chi tiết sản phẩm.</p>
+          <h1 className="section-title text-3xl mb-1">Product Management</h1>
+          <p className="text-gray-500 mb-0">Quản lý danh sách và thông tin chi tiết sản phẩm.</p>
         </div>
-        <div className="d-flex gap-2">
-          <Link to="/products" className="btn btn-outline-secondary">
+        <div className="flex gap-2">
+          <Link
+            to="/products"
+            className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+          >
             ← Danh sách Product
           </Link>
-          <Link to="/admin/products/add" className="btn btn-primary">+ Add Product</Link>
+          <Link
+            to="/admin/products/add"
+            className="px-4 py-2 rounded-xl font-medium bg-primary hover:bg-primary-hover text-white transition-colors"
+          >
+            + Add Product
+          </Link>
         </div>
       </div>
 
-      {/* Toast Notification góc trên phía bên phải (Giống Brand) */}
       <ToastNotify notify={notify} onClose={closeNotify} />
 
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body">
-          <label className="form-label">Search products</label>
-          <input 
-            className="form-control" 
-            value={keyword} 
+      <div className="bg-white rounded-2xl border-0 shadow-sm mb-6">
+        <div className="p-5">
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">Search products</label>
+          <input
+            className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+            value={keyword}
             onChange={(e) => {
               setKeyword(e.target.value);
               setCurrentPage(1);
-            }} 
-            placeholder="Tìm theo tên sản phẩm, thương hiệu hoặc danh mục..." 
+            }}
+            placeholder="Tìm theo tên sản phẩm, thương hiệu hoặc danh mục..."
           />
         </div>
       </div>
-      {loading ? <Loading /> : (
-        <div className="bg-white rounded-4 shadow-sm overflow-hidden">
-          <div className="table-responsive">
-            <table className="table align-middle mb-0 table-hover">
-              <thead className="table-light">
+
+      {loading ? (
+        <Loading />
+      ) : (
+        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left align-middle">
+              <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
                 <tr>
-                  <th style={{ width: '45px' }} className="text-center">#</th>
-                  <th>Image</th>
-                  <th>Product</th>
-                  <th>Brand</th>
-                  <th>Category</th>
-                  <th>Price / Discount</th>
-                  <th>Stock</th>
-                  <th className="text-end">Actions</th>
+                  <th style={{ width: '45px' }} className="px-3 py-3 text-center font-semibold">#</th>
+                  <th className="px-3 py-3 font-semibold">Image</th>
+                  <th className="px-3 py-3 font-semibold">Product</th>
+                  <th className="px-3 py-3 font-semibold">Brand</th>
+                  <th className="px-3 py-3 font-semibold">Category</th>
+                  <th className="px-3 py-3 font-semibold">Price / Discount</th>
+                  <th className="px-3 py-3 font-semibold">Stock</th>
+                  <th className="px-3 py-3 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-gray-100">
                 {paginatedProducts.map((product, idx) => (
-                  <tr key={product.id}>
-                    <td className="text-center text-muted small fw-semibold">
+                  <tr key={product.id} className="hover:bg-gray-50/80 transition-colors">
+                    <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold">
                       {startIndex + idx + 1}
                     </td>
-                    <td>
-                      <img 
-                        className="admin-thumb" 
-                        src={resolveImageUrl(product.imageUrl)} 
-                        alt={product.name} 
-                        onError={(e) => {
+                    <td className="px-3 py-3">
+                      <img
+                        className="admin-thumb"
+                        src={resolveImageUrl(product.imageUrl)}
+                        alt={product.name}
+                        onError={(e: any) => {
                           e.target.onerror = null;
                           e.target.src = 'https://placehold.co/60x60?text=No+Img';
                         }}
                       />
                     </td>
-                    <td>
-                      <div className="fw-semibold">{product.name}</div>
-                      <div className="small text-secondary">
-                        Slug: {product.slug || '—'} {product.isOffer && <span className="badge text-bg-danger ms-1">Hot Deal</span>}
+                    <td className="px-3 py-3">
+                      <div className="font-semibold text-gray-900">{product.name}</div>
+                      <div className="text-xs text-gray-500">
+                        Slug: {product.slug || '—'}{' '}
+                        {product.isOffer && (
+                          <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-red-600 text-white ml-1">
+                            Hot Deal
+                          </span>
+                        )}
                       </div>
                     </td>
-                    <td>
+                    <td className="px-3 py-3">
                       {product.brand?.name ? (
-                        <span className="badge text-bg-light border">{product.brand.name}</span>
+                        <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                          {product.brand.name}
+                        </span>
                       ) : (
-                        <span className="text-muted">—</span>
+                        <span className="text-gray-400">—</span>
                       )}
                     </td>
-                    <td>{product.category?.name || '—'}</td>
-                    <td>
-                      <div className="fw-semibold">₫{Number(product.price).toLocaleString('vi-VN')}</div>
+                    <td className="px-3 py-3 text-gray-700">{product.category?.name || '—'}</td>
+                    <td className="px-3 py-3">
+                      <div className="font-semibold text-gray-900">
+                        ₫{Number(product.price).toLocaleString('vi-VN')}
+                      </div>
                       {product.discount > 0 && (
-                        <div className="small text-danger">Giảm: ₫{Number(product.discount).toLocaleString('vi-VN')}</div>
+                        <div className="text-xs text-red-600">
+                          Giảm: ₫{Number(product.discount).toLocaleString('vi-VN')}
+                        </div>
                       )}
                     </td>
-                    <td>
-                      <span className={product.stock <= 0 ? 'text-danger fw-bold' : ''}>
+                    <td className="px-3 py-3">
+                      <span className={product.stock <= 0 ? 'text-red-600 font-bold' : 'text-gray-800'}>
                         {product.stock}
                       </span>
                     </td>
-                    <td className="text-end">
-                      <div className="d-inline-flex gap-2">
-                        <Link className="btn btn-sm btn-outline-secondary" to={`/products/${product.id}`}>View</Link>
-                        <Link className="btn btn-sm btn-outline-primary" to={`/admin/products/edit/${product.id}`}>Edit</Link>
-                        <button className="btn btn-sm btn-outline-danger" onClick={() => setProductToDelete(product)}>Delete</button>
+                    <td className="px-3 py-3 text-right">
+                      <div className="inline-flex gap-2">
+                        <Link
+                          className="px-3 py-1.5 text-xs font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                          to={`/products/${product.id}`}
+                        >
+                          View
+                        </Link>
+                        <Link
+                          className="px-3 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                          to={`/admin/products/edit/${product.id}`}
+                        >
+                          Edit
+                        </Link>
+                        <button
+                          className="px-3 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
+                          onClick={() => setProductToDelete(product)}
+                        >
+                          Delete
+                        </button>
                       </div>
                     </td>
                   </tr>
                 ))}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan="8" className="text-center py-4 text-secondary">
+                    <td colSpan={8} className="text-center py-8 text-gray-500">
                       Không tìm thấy sản phẩm nào.
                     </td>
                   </tr>
@@ -203,7 +244,7 @@ function AdminProducts() {
             </table>
           </div>
           {filtered.length > 0 && (
-            <div className="border-top p-3 bg-white">
+            <div className="border-t border-gray-100 p-4 bg-white">
               <Pagination
                 currentPage={validCurrentPage}
                 totalItems={filtered.length}
@@ -221,7 +262,6 @@ function AdminProducts() {
         </div>
       )}
 
-      {/* Modal xác nhận xóa ở giữa trang */}
       <ConfirmModal
         isOpen={Boolean(productToDelete)}
         title="Xác nhận xóa sản phẩm"

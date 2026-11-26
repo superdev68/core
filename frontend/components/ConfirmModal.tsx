@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 /**
  * Modal xác nhận dùng chung cho các thao tác xóa/hủy ở Admin
- * Hiển thị ở chính giữa trang (modal-dialog-centered)
+ * Hiển thị ở chính giữa trang
  */
 function ConfirmModal({
   isOpen,
@@ -15,7 +15,7 @@ function ConfirmModal({
   loading = false,
   onConfirm,
   onClose
-}) {
+}: any) {
   useEffect(() => {
     if (!isOpen) return;
 
@@ -31,9 +31,16 @@ function ConfirmModal({
 
   if (!isOpen) return null;
 
+  const confirmBtnClasses =
+    confirmVariant === 'danger'
+      ? 'bg-red-600 hover:bg-red-700 text-white'
+      : confirmVariant === 'primary'
+      ? 'bg-primary hover:bg-primary-hover text-white'
+      : 'bg-amber-500 hover:bg-amber-600 text-white';
+
   return (
     <div
-      className="modal fade show d-block"
+      className="fixed inset-0 flex items-center justify-center p-4"
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
@@ -49,20 +56,20 @@ function ConfirmModal({
       }}
     >
       <div
-        className="modal-dialog modal-dialog-centered"
+        className="w-full"
         style={{
           maxWidth: '430px',
           animation: 'confirmModalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
         }}
       >
-        <div className="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
-          <div className="modal-body p-4 text-center">
+        <div className="bg-white border-0 rounded-2xl shadow-xl overflow-hidden">
+          <div className="p-6 text-center">
             {/* Icon cảnh báo */}
             <div
-              className={`d-inline-flex align-items-center justify-content-center rounded-circle mb-3 ${
+              className={`inline-flex items-center justify-center rounded-full mb-3 ${
                 confirmVariant === 'danger'
-                  ? 'bg-danger-subtle text-danger'
-                  : 'bg-warning-subtle text-warning'
+                  ? 'bg-red-100 text-red-600'
+                  : 'bg-amber-100 text-amber-600'
               }`}
               style={{ width: '64px', height: '64px' }}
             >
@@ -100,15 +107,15 @@ function ConfirmModal({
             </div>
 
             {/* Tiêu đề */}
-            <h5 className="modal-title fw-bold text-dark mb-2">{title}</h5>
+            <h5 className="text-lg font-bold text-gray-900 mb-2">{title}</h5>
 
             {/* Nội dung thông báo */}
-            <div className="text-secondary small mb-4" style={{ lineHeight: '1.6' }}>
+            <div className="text-gray-500 text-sm mb-6" style={{ lineHeight: '1.6' }}>
               {itemName ? (
                 <>
                   Bạn có muốn xoá{' '}
-                  <strong className="text-dark">"{itemName}"</strong> không?
-                  <div className="text-muted mt-1 small">Thao tác này không thể hoàn tác.</div>
+                  <strong className="text-gray-900">&quot;{itemName}&quot;</strong> không?
+                  <div className="text-gray-400 mt-1 text-xs">Thao tác này không thể hoàn tác.</div>
                 </>
               ) : (
                 message
@@ -116,10 +123,10 @@ function ConfirmModal({
             </div>
 
             {/* Nút hành động */}
-            <div className="d-flex justify-content-center gap-2 pt-1">
+            <div className="flex justify-center gap-2 pt-1">
               <button
                 type="button"
-                className="btn btn-light border px-4 py-2 rounded-3 fw-medium flex-fill"
+                className="px-4 py-2 rounded-xl font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200 flex-1 transition-colors disabled:opacity-60"
                 onClick={onClose}
                 disabled={loading}
               >
@@ -127,13 +134,13 @@ function ConfirmModal({
               </button>
               <button
                 type="button"
-                className={`btn btn-${confirmVariant} px-4 py-2 rounded-3 fw-medium d-inline-flex align-items-center justify-content-center gap-2 flex-fill`}
+                className={`px-4 py-2 rounded-xl font-medium inline-flex items-center justify-center gap-2 flex-1 transition-colors disabled:opacity-60 ${confirmBtnClasses}`}
                 onClick={onConfirm}
                 disabled={loading}
               >
                 {loading && (
                   <span
-                    className="spinner-border spinner-border-sm"
+                    className="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"
                     role="status"
                     aria-hidden="true"
                   />

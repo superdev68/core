@@ -25,7 +25,7 @@ function AdminCategories() {
 
   const loadCategories = (keyword = searchTerm, parentId = parentFilter, silent = false) => {
     if (!silent) setLoading(true);
-    const params = {};
+    const params: any = {};
     if (keyword) params.keyword = keyword;
     if (parentId) params.parentId = parentId;
 
@@ -57,7 +57,6 @@ function AdminCategories() {
       return;
     }
 
-    // Kiểm tra trùng tên danh mục
     const isDuplicate = categories.some(
       (c) => c.name && c.name.trim().toLowerCase() === trimmedName.toLowerCase() && c.id !== editingId
     );
@@ -66,7 +65,6 @@ function AdminCategories() {
       return;
     }
 
-    // Kiểm tra danh mục cha không được trùng chính nó
     if (editingId && form.parentId === editingId) {
       showNotify('Danh mục không thể làm cha của chính nó.', 'error');
       return;
@@ -152,7 +150,6 @@ function AdminCategories() {
     }
   };
 
-  // Danh sách các categories tiềm năng có thể làm cha khi thêm/sửa
   const availableParents = useMemo(() => {
     return categories.filter((c) => !editingId || c.id !== editingId);
   }, [categories, editingId]);
@@ -194,34 +191,38 @@ function AdminCategories() {
   }, [totalPages, currentPage]);
 
   return (
-    <main className="container py-5">
-      <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <main className="container py-10">
+      <div className="flex flex-wrap justify-between items-center mb-6 gap-3">
         <div>
-          <h1 className="section-title mb-1">Category Management</h1>
-          <p className="text-secondary mb-0">Quản lý danh mục, cấu trúc phân cấp, thêm, sửa và xóa danh mục sản phẩm.</p>
+          <h1 className="section-title text-3xl mb-1">Category Management</h1>
+          <p className="text-gray-500 mb-0">
+            Quản lý danh mục, cấu trúc phân cấp, thêm, sửa và xóa danh mục sản phẩm.
+          </p>
         </div>
-        <Link to="/categories" className="btn btn-outline-secondary">
+        <Link
+          to="/categories"
+          className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+        >
           ← Danh sách Category
         </Link>
       </div>
 
-      {/* Toast Notification góc trên phía bên phải (Giống Brand) */}
       <ToastNotify notify={notify} onClose={closeNotify} />
 
-      <div className="row g-4 align-items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Form thêm / sửa */}
-        <div className="col-lg-5">
-          <form onSubmit={handleSubmit} className="card border-0 shadow-sm sticky-top" style={{ top: '2rem' }}>
-            <div className="card-body p-4">
-              <h5 className="mb-3">{editingId ? 'Edit Category' : 'Add Category'}</h5>
+        <div className="lg:col-span-5">
+          <form onSubmit={handleSubmit} className="bg-white rounded-2xl border-0 shadow-sm sticky top-8">
+            <div className="p-6">
+              <h5 className="text-lg font-bold mb-4">{editingId ? 'Edit Category' : 'Add Category'}</h5>
 
-              <div className="mb-3">
-                <label className="form-label fw-semibold">
-                  Name <span className="text-danger">*</span>
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  Name <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="text"
-                  className="form-control"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                   placeholder="e.g. Laptops, Accessories..."
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -229,8 +230,8 @@ function AdminCategories() {
                 />
               </div>
 
-              <div className="mb-3">
-                <label className="form-label fw-semibold">Parent Category</label>
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Parent Category</label>
                 <CustomSelect
                   value={form.parentId}
                   onChange={(val) => setForm({ ...form, parentId: val })}
@@ -239,35 +240,45 @@ function AdminCategories() {
                   maxHeight="250px"
                   searchable={true}
                 />
-                <div className="form-text">Chọn danh mục cha nếu muốn tạo danh mục con.</div>
+                <div className="text-xs text-gray-500 mt-1">Chọn danh mục cha nếu muốn tạo danh mục con.</div>
               </div>
 
-              <div className="mb-3">
-                <label className="form-label fw-semibold">Description</label>
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Description</label>
                 <textarea
-                  className="form-control"
-                  rows="3"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                  rows={3}
                   placeholder="Brief description about this category..."
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                 ></textarea>
               </div>
 
-              <div className="d-flex gap-2">
-                <button type="submit" className="btn btn-primary" disabled={saving}>
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl font-medium bg-primary hover:bg-primary-hover text-white inline-flex items-center transition-colors disabled:opacity-60"
+                  disabled={saving}
+                >
                   {saving ? (
                     <>
-                      <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                      <span
+                        className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
                       Đang lưu...
                     </>
+                  ) : editingId ? (
+                    'Update Category'
                   ) : (
-                    editingId ? 'Update Category' : 'Add Category'
+                    'Add Category'
                   )}
                 </button>
                 {editingId && (
                   <button
                     type="button"
-                    className="btn btn-outline-secondary"
+                    className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
                     disabled={saving}
                     onClick={() => {
                       setEditingId(null);
@@ -283,21 +294,20 @@ function AdminCategories() {
         </div>
 
         {/* Danh sách categories */}
-        <div className="col-lg-7">
-          {/* Filter & Search Bar */}
-          <div className="card border-0 shadow-sm mb-3">
-            <div className="card-body p-3">
-              <form onSubmit={handleSearchSubmit} className="row g-2 align-items-center">
-                <div className="col-sm-6">
+        <div className="lg:col-span-7">
+          <div className="bg-white rounded-2xl border-0 shadow-sm mb-4">
+            <div className="p-4">
+              <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                <div className="sm:col-span-6">
                   <input
                     type="text"
-                    className="form-control form-control-sm"
+                    className="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                     placeholder="Search by name or description..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
-                <div className="col-sm-4">
+                <div className="sm:col-span-4">
                   <CustomSelect
                     size="sm"
                     value={parentFilter}
@@ -308,8 +318,11 @@ function AdminCategories() {
                     searchable={true}
                   />
                 </div>
-                <div className="col-sm-2 d-flex gap-1">
-                  <button type="submit" className="btn btn-sm btn-primary w-100">
+                <div className="sm:col-span-2 flex gap-1">
+                  <button
+                    type="submit"
+                    className="w-full px-3 py-1.5 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors"
+                  >
                     Filter
                   </button>
                 </div>
@@ -320,64 +333,68 @@ function AdminCategories() {
           {loading ? (
             <Loading />
           ) : categories.length === 0 ? (
-            <div className="card border-0 shadow-sm p-4 text-center text-muted">
+            <div className="bg-white rounded-2xl border-0 shadow-sm p-6 text-center text-gray-400">
               Không tìm thấy danh mục nào.
             </div>
           ) : (
-            <div className="bg-white rounded-4 shadow-sm overflow-hidden">
-              <div className="table-responsive">
-                <table className="table align-middle mb-0 table-hover">
-                  <thead className="table-light">
+            <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left align-middle">
+                  <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
                     <tr>
-                      <th style={{ width: '45px' }} className="text-center">#</th>
-                      <th>Name</th>
-                      <th>Parent</th>
-                      <th>Products</th>
-                      <th>Description</th>
-                      <th className="text-end">Actions</th>
+                      <th style={{ width: '45px' }} className="px-3 py-3 text-center font-semibold">#</th>
+                      <th className="px-3 py-3 font-semibold">Name</th>
+                      <th className="px-3 py-3 font-semibold">Parent</th>
+                      <th className="px-3 py-3 font-semibold">Products</th>
+                      <th className="px-3 py-3 font-semibold">Description</th>
+                      <th className="px-3 py-3 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-gray-100">
                     {paginatedCategories.map((category, idx) => (
-                      <tr key={category.id}>
-                        <td className="text-center text-muted small fw-semibold">
+                      <tr key={category.id} className="hover:bg-gray-50/80 transition-colors">
+                        <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold">
                           {startIndex + idx + 1}
                         </td>
-                        <td>
-                          <div className="fw-semibold text-dark">{category.name}</div>
-                          <small className="text-muted font-monospace" style={{ fontSize: '0.75rem' }}>
+                        <td className="px-3 py-3">
+                          <div className="font-semibold text-gray-900">{category.name}</div>
+                          <small className="text-gray-400 font-mono" style={{ fontSize: '0.75rem' }}>
                             {category.id ? category.id.substring(0, 8) : ''}...
                           </small>
                         </td>
-                        <td>
+                        <td className="px-3 py-3">
                           {category.parentName ? (
-                            <span className="badge bg-light text-dark border">
+                            <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
                               📁 {category.parentName}
                             </span>
                           ) : (
-                            <span className="text-muted small">Root</span>
+                            <span className="text-gray-400 text-xs">Root</span>
                           )}
                         </td>
-                        <td>
-                          <span className="badge bg-secondary-subtle text-secondary border">
+                        <td className="px-3 py-3">
+                          <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-600 border border-gray-200">
                             {category.productCount || 0} items
                           </span>
                         </td>
-                        <td style={{ maxWidth: '180px' }} className="text-truncate" title={category.description}>
-                          {category.description || <span className="text-muted small">—</span>}
+                        <td
+                          style={{ maxWidth: '180px' }}
+                          className="px-3 py-3 truncate text-gray-700"
+                          title={category.description}
+                        >
+                          {category.description || <span className="text-gray-400 text-xs">—</span>}
                         </td>
-                        <td className="text-end">
-                          <div className="d-inline-flex gap-2">
+                        <td className="px-3 py-3 text-right">
+                          <div className="inline-flex gap-2">
                             <button
                               type="button"
-                              className="btn btn-sm btn-outline-primary"
+                              className="px-3 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
                               onClick={() => editCategory(category)}
                             >
                               Edit
                             </button>
                             <button
                               type="button"
-                              className="btn btn-sm btn-outline-danger"
+                              className="px-3 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
                               onClick={() => setCategoryToDelete(category)}
                             >
                               Delete
@@ -390,7 +407,7 @@ function AdminCategories() {
                 </table>
               </div>
               {categories.length > 0 && (
-                <div className="border-top p-3 bg-white">
+                <div className="border-t border-gray-100 p-4 bg-white">
                   <Pagination
                     currentPage={validCurrentPage}
                     totalItems={categories.length}
@@ -410,7 +427,6 @@ function AdminCategories() {
         </div>
       </div>
 
-      {/* Modal xác nhận xóa danh mục ở giữa trang */}
       <ConfirmModal
         isOpen={Boolean(categoryToDelete)}
         title="Xác nhận xóa danh mục"

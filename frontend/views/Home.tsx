@@ -25,25 +25,34 @@ function Home() {
     <>
       <section className="hero-section">
         <div className="container">
-          <div className="row align-items-center g-4">
-            <div className="col-lg-7">
-              <span className="badge text-bg-light text-primary mb-3">Simple. Useful. Beginner-friendly.</span>
-              <h1 className="display-4 fw-bold">Everything you need, in one SimpleShop.</h1>
-              <p className="lead mt-3 mb-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
+            <div className="lg:col-span-7">
+              <span className="inline-block px-3 py-1 rounded-lg text-xs font-semibold bg-white text-primary mb-3">
+                Simple. Useful. Beginner-friendly.
+              </span>
+              <h1 className="text-4xl md:text-5xl font-bold leading-tight">
+                Everything you need, in one SimpleShop.
+              </h1>
+              <p className="text-lg md:text-xl text-white/90 mt-3 mb-6">
                 Explore products, add them to your cart, place a demo order and manage the store from a simple admin dashboard.
               </p>
-              <Link to="/products" className="btn btn-light btn-lg px-4">Shop Products</Link>
+              <Link
+                to="/products"
+                className="inline-block px-6 py-3 rounded-xl font-medium bg-white text-gray-900 hover:bg-gray-100 transition-colors text-lg"
+              >
+                Shop Products
+              </Link>
             </div>
-            <div className="col-lg-5">
-              <div className="hero-card card border-0 shadow-lg">
-                <div className="card-body p-4">
-                  <div className="d-flex justify-content-between mb-3">
+            <div className="lg:col-span-5">
+              <div className="hero-card border-0 shadow-lg">
+                <div className="p-6">
+                  <div className="flex justify-between mb-3">
                     <span>⚡ Fast browsing</span><span>✓</span>
                   </div>
-                  <div className="d-flex justify-content-between mb-3">
+                  <div className="flex justify-between mb-3">
                     <span>🛒 Easy cart</span><span>✓</span>
                   </div>
-                  <div className="d-flex justify-content-between">
+                  <div className="flex justify-between">
                     <span>📦 Simple order tracking</span><span>✓</span>
                   </div>
                 </div>
@@ -53,26 +62,41 @@ function Home() {
         </div>
       </section>
 
-      <main className="container py-5">
+      <main className="container py-10">
         <ErrorMessage message={error} />
-        {loading ? <Loading message="Loading products..." /> : (
+        {loading ? (
+          <Loading message="Loading products..." />
+        ) : (
           <>
-            <section className="mb-5">
-              <div className="d-flex justify-content-between align-items-center mb-3">
+            <section className="mb-10">
+              <div className="flex justify-between items-center mb-4">
                 <div>
-                  <h2 className="section-title mb-1">Shop by category</h2>
-                  <p className="text-secondary mb-0">Start with what you need.</p>
+                  <h2 className="section-title text-2xl mb-1">Shop by category</h2>
+                  <p className="text-gray-500 mb-0">Start with what you need.</p>
                 </div>
-                <Link to="/categories" className="btn btn-outline-primary btn-sm">View All</Link>
+                <Link
+                  to="/categories"
+                  className="px-3 py-1.5 text-sm font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                >
+                  View All
+                </Link>
               </div>
-              <div className="row g-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {categories.map((category) => (
-                  <div className="col-sm-6 col-lg-3" key={category.id}>
-                    <Link to={`/products?category=${category.id}`} className="text-decoration-none">
-                      <div className="category-tile h-100 p-4 bg-white rounded-4 shadow-sm">
-                        <div className="fs-2 mb-2">{category.name === 'Electronics' ? '💻' : category.name === 'Clothing' ? '👕' : category.name === 'Books' ? '📚' : '🎒'}</div>
-                        <h5 className="text-dark">{category.name}</h5>
-                        <p className="small text-secondary mb-0">{category.description}</p>
+                  <div key={category.id}>
+                    <Link to={`/products?category=${category.id}`} className="no-underline block h-full">
+                      <div className="category-tile h-full p-6 bg-white rounded-2xl shadow-sm">
+                        <div className="text-3xl mb-2">
+                          {category.name === 'Electronics'
+                            ? '💻'
+                            : category.name === 'Clothing'
+                            ? '👕'
+                            : category.name === 'Books'
+                            ? '📚'
+                            : '🎒'}
+                        </div>
+                        <h5 className="text-lg font-semibold text-gray-900 mb-1">{category.name}</h5>
+                        <p className="text-sm text-gray-500 mb-0">{category.description}</p>
                       </div>
                     </Link>
                   </div>
@@ -81,16 +105,21 @@ function Home() {
             </section>
 
             <section>
-              <div className="d-flex justify-content-between align-items-center mb-3">
+              <div className="flex justify-between items-center mb-4">
                 <div>
-                  <h2 className="section-title mb-1">Featured products</h2>
-                  <p className="text-secondary mb-0">A few popular demo products.</p>
+                  <h2 className="section-title text-2xl mb-1">Featured products</h2>
+                  <p className="text-gray-500 mb-0">A few popular demo products.</p>
                 </div>
-                <Link to="/products" className="btn btn-outline-primary btn-sm">See All Products</Link>
+                <Link
+                  to="/products"
+                  className="px-3 py-1.5 text-sm font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                >
+                  See All Products
+                </Link>
               </div>
-              <div className="row g-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {products.slice(0, 4).map((product) => (
-                  <div className="col-sm-6 col-lg-3" key={product.id}>
+                  <div key={product.id}>
                     <ProductCard product={product} />
                   </div>
                 ))}

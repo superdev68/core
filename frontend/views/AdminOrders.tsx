@@ -21,7 +21,6 @@ function AdminOrders() {
     getOrders()
       .then((response) => {
         const list = Array.isArray(response.data) ? response.data : [];
-        // Sắp xếp đơn hàng mới nhất lên đầu
         list.sort((a, b) => {
           const dateA = new Date(a.orderDate || 0).getTime();
           const dateB = new Date(b.orderDate || 0).getTime();
@@ -76,22 +75,22 @@ function AdminOrders() {
   }, [totalPages, currentPage]);
 
   return (
-    <main className="container py-5">
-      <div className="mb-4">
-        <h1 className="section-title mb-1">Order Management</h1>
-        <p className="text-secondary mb-0">Xem và quản lý trạng thái các đơn hàng.</p>
+    <main className="container py-10">
+      <div className="mb-6">
+        <h1 className="section-title text-3xl mb-1">Order Management</h1>
+        <p className="text-gray-500 mb-0">Xem và quản lý trạng thái các đơn hàng.</p>
       </div>
 
       <ErrorMessage message={error} />
 
       {/* Bộ lọc tìm kiếm & Trạng thái */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body">
-          <div className="row g-3">
-            <div className="col-12 col-md-8">
-              <label className="form-label small fw-medium text-secondary">Tìm kiếm đơn hàng</label>
+      <div className="bg-white rounded-2xl border-0 shadow-sm mb-6">
+        <div className="p-5">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div className="md:col-span-8">
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">Tìm kiếm đơn hàng</label>
               <input
-                className="form-control"
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                 value={keyword}
                 onChange={(e) => {
                   setKeyword(e.target.value);
@@ -100,10 +99,10 @@ function AdminOrders() {
                 placeholder="Tìm theo mã đơn (#ID), tên khách hàng hoặc email..."
               />
             </div>
-            <div className="col-12 col-md-4">
-              <label className="form-label small fw-medium text-secondary">Lọc theo trạng thái</label>
+            <div className="md:col-span-4">
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">Lọc theo trạng thái</label>
               <select
-                className="form-select"
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
@@ -125,36 +124,36 @@ function AdminOrders() {
       {loading ? (
         <Loading />
       ) : (
-        <div className="bg-white rounded-4 shadow-sm overflow-hidden">
-          <div className="table-responsive">
-            <table className="table align-middle mb-0 table-hover">
-              <thead className="table-light">
+        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left align-middle">
+              <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
                 <tr>
-                  <th style={{ width: '80px' }}>Order</th>
-                  <th>Customer</th>
-                  <th>Date</th>
-                  <th>Total</th>
-                  <th style={{ width: '170px' }}>Status</th>
-                  <th style={{ width: '90px' }} className="text-center">Details</th>
+                  <th style={{ width: '80px' }} className="px-4 py-3 font-semibold">Order</th>
+                  <th className="px-4 py-3 font-semibold">Customer</th>
+                  <th className="px-4 py-3 font-semibold">Date</th>
+                  <th className="px-4 py-3 font-semibold">Total</th>
+                  <th style={{ width: '170px' }} className="px-4 py-3 font-semibold">Status</th>
+                  <th style={{ width: '90px' }} className="px-4 py-3 font-semibold text-center">Details</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-gray-100">
                 {paginatedOrders.map((order) => (
-                  <tr key={order.id}>
-                    <td>
-                      <span className="fw-bold text-dark">#{order.id}</span>
+                  <tr key={order.id} className="hover:bg-gray-50/80 transition-colors">
+                    <td className="px-4 py-3">
+                      <span className="font-bold text-gray-900">#{order.id}</span>
                     </td>
-                    <td>
-                      <div className="fw-semibold">{order.customerName}</div>
-                      <div className="small text-secondary">{order.email}</div>
+                    <td className="px-4 py-3">
+                      <div className="font-semibold text-gray-900">{order.customerName}</div>
+                      <div className="text-xs text-gray-500">{order.email}</div>
                     </td>
-                    <td>{new Date(order.orderDate).toLocaleString()}</td>
-                    <td className="fw-semibold text-primary">
+                    <td className="px-4 py-3 text-gray-700">{new Date(order.orderDate).toLocaleString()}</td>
+                    <td className="px-4 py-3 font-semibold text-primary">
                       ₫{Number(order.totalAmount).toLocaleString('vi-VN')}
                     </td>
-                    <td>
+                    <td className="px-4 py-3">
                       <select
-                        className="form-select form-select-sm"
+                        className="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary disabled:bg-gray-100 disabled:text-gray-400"
                         value={order.status}
                         onChange={(e) => handleStatusChange(order, e.target.value)}
                         disabled={order.status === 'CANCELLED'}
@@ -166,8 +165,11 @@ function AdminOrders() {
                         ))}
                       </select>
                     </td>
-                    <td className="text-center">
-                      <Link className="btn btn-sm btn-outline-primary" to={`/admin/orders/${order.id}`}>
+                    <td className="px-4 py-3 text-center">
+                      <Link
+                        className="inline-block px-3 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                        to={`/admin/orders/${order.id}`}
+                      >
                         View
                       </Link>
                     </td>
@@ -175,7 +177,7 @@ function AdminOrders() {
                 ))}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan="6" className="text-center py-4 text-secondary">
+                    <td colSpan={6} className="text-center py-8 text-gray-500">
                       Không tìm thấy đơn hàng nào.
                     </td>
                   </tr>
@@ -185,7 +187,7 @@ function AdminOrders() {
           </div>
 
           {filtered.length > 0 && (
-            <div className="border-top p-3 bg-white">
+            <div className="border-t border-gray-100 p-4 bg-white">
               <Pagination
                 currentPage={validCurrentPage}
                 totalItems={filtered.length}

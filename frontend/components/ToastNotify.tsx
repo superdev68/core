@@ -32,7 +32,7 @@ export function useToast(defaultDuration = 3500) {
   return { notify, showNotify, closeNotify, setNotify };
 }
 
-function ToastNotify({ notify, onClose }) {
+function ToastNotify({ notify, onClose }: { notify: any; onClose?: () => void }) {
   if (!notify) return null;
 
   const isError = notify.type === 'error';
@@ -41,11 +41,11 @@ function ToastNotify({ notify, onClose }) {
   return (
     <div
       key={notify.id}
-      className="position-fixed top-0 end-0 p-3 p-md-4"
+      className="fixed top-0 right-0 p-4 md:p-6"
       style={{ zIndex: 9999 }}
     >
       <div
-        className="toast show align-items-center bg-white border-0 shadow-lg rounded-4 overflow-hidden"
+        className="bg-white border-0 shadow-lg rounded-2xl overflow-hidden"
         role="alert"
         style={{
           minWidth: '310px',
@@ -54,9 +54,9 @@ function ToastNotify({ notify, onClose }) {
           boxShadow: '0 12px 32px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06)'
         }}
       >
-        <div className="d-flex align-items-center p-3">
+        <div className="flex items-center p-4">
           <div
-            className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0 me-3"
+            className="flex items-center justify-center rounded-full shrink-0 mr-3"
             style={{
               width: '38px',
               height: '38px',
@@ -74,18 +74,24 @@ function ToastNotify({ notify, onClose }) {
               </svg>
             )}
           </div>
-          <div className="flex-grow-1">
-            <div className="fw-bold text-dark" style={{ fontSize: '14px' }}>
+          <div className="flex-grow">
+            <div className="font-bold text-gray-900" style={{ fontSize: '14px' }}>
               {isError ? 'Thông báo lỗi' : 'Thành công'}
             </div>
-            <div className="text-secondary small">{notify.message}</div>
+            <div className="text-gray-500 text-sm">{notify.message}</div>
           </div>
-          <button
-            type="button"
-            className="btn-close ms-2 me-1"
-            onClick={onClose}
-            aria-label="Close"
-          ></button>
+          {onClose && (
+            <button
+              type="button"
+              className="ml-2 mr-1 text-gray-400 hover:text-gray-600 p-1 rounded-lg transition-colors"
+              onClick={onClose}
+              aria-label="Close"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          )}
         </div>
         {/* Thanh tiến trình tự tắt */}
         <div

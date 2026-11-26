@@ -13,7 +13,10 @@ function AdminOrderDetails() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    getOrder(id).then((response) => setOrder(response.data)).catch(() => setError('Order could not be found.')).finally(() => setLoading(false));
+    getOrder(id)
+      .then((response) => setOrder(response.data))
+      .catch(() => setError('Order could not be found.'))
+      .finally(() => setLoading(false));
   }, [id]);
 
   const changeStatus = async (status) => {
@@ -25,20 +28,85 @@ function AdminOrderDetails() {
     }
   };
 
-  if (loading) return <main className="container py-5"><Loading /></main>;
-  if (error && !order) return <main className="container py-5"><ErrorMessage message={error} /></main>;
+  if (loading) return <main className="container py-10"><Loading /></main>;
+  if (error && !order) return <main className="container py-10"><ErrorMessage message={error} /></main>;
 
   return (
-    <main className="container py-5">
-      <Link to="/admin/orders" className="text-decoration-none">← Back to orders</Link>
-      <div className="card border-0 shadow-sm mt-3"><div className="card-body p-4">
-        <div className="d-flex flex-wrap justify-content-between align-items-start gap-3"><div><h1 className="h3 mb-1">Order #{order.id}</h1><p className="text-secondary">{new Date(order.orderDate).toLocaleString()}</p></div><div style={{ minWidth: '220px' }}><label className="form-label">Order Status</label><select className="form-select" value={order.status} onChange={(e) => changeStatus(e.target.value)} disabled={order.status === 'CANCELLED'}>{statuses.map((status) => <option key={status} value={status}>{status}</option>)}</select></div></div>
-        <ErrorMessage message={error} />
-        <div className="row g-4 mt-2">
-          <div className="col-lg-7"><h5>Items</h5><div className="table-responsive"><table className="table"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead><tbody>{order.items.map((item) => <tr key={item.id}><td>{item.product.name}</td><td>{item.quantity}</td><td>₫{Number(item.price).toLocaleString('vi-VN')}</td><td>₫{(Number(item.price) * item.quantity).toLocaleString('vi-VN')}</td></tr>)}</tbody></table></div><div className="text-end fw-bold fs-5">Total: ₫{Number(order.totalAmount).toLocaleString('vi-VN')}</div></div>
-          <div className="col-lg-5"><div className="bg-light rounded-4 p-4"><h5>Customer</h5><p className="mb-1"><strong>{order.customerName}</strong></p><p className="small mb-1">{order.email}</p><p className="small mb-1">{order.phone}</p><p className="small mb-0">{order.address}, {order.city}, {order.state} - {order.pincode}</p></div></div>
+    <main className="container py-10">
+      <Link to="/admin/orders" className="text-primary hover:underline inline-block">
+        ← Back to orders
+      </Link>
+      <div className="bg-white rounded-2xl border-0 shadow-sm mt-3">
+        <div className="p-6">
+          <div className="flex flex-wrap justify-between items-start gap-4 mb-4">
+            <div>
+              <h1 className="text-2xl font-bold mb-1">Order #{order.id}</h1>
+              <p className="text-gray-500">{new Date(order.orderDate).toLocaleString()}</p>
+            </div>
+            <div style={{ minWidth: '220px' }}>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Order Status</label>
+              <select
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary disabled:bg-gray-100 disabled:text-gray-400"
+                value={order.status}
+                onChange={(e) => changeStatus(e.target.value)}
+                disabled={order.status === 'CANCELLED'}
+              >
+                {statuses.map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <ErrorMessage message={error} />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4">
+            <div className="lg:col-span-7">
+              <h5 className="text-lg font-semibold mb-3">Items</h5>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="border-b border-gray-200 text-gray-700">
+                    <tr>
+                      <th className="py-2.5 px-3 font-semibold">Product</th>
+                      <th className="py-2.5 px-3 font-semibold">Qty</th>
+                      <th className="py-2.5 px-3 font-semibold">Price</th>
+                      <th className="py-2.5 px-3 font-semibold">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {order.items.map((item) => (
+                      <tr key={item.id}>
+                        <td className="py-2.5 px-3">{item.product.name}</td>
+                        <td className="py-2.5 px-3">{item.quantity}</td>
+                        <td className="py-2.5 px-3">₫{Number(item.price).toLocaleString('vi-VN')}</td>
+                        <td className="py-2.5 px-3">
+                          ₫{(Number(item.price) * item.quantity).toLocaleString('vi-VN')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="text-right font-bold text-xl mt-4">
+                Total: ₫{Number(order.totalAmount).toLocaleString('vi-VN')}
+              </div>
+            </div>
+            <div className="lg:col-span-5">
+              <div className="bg-gray-50 rounded-2xl p-6">
+                <h5 className="text-lg font-semibold mb-3">Customer</h5>
+                <p className="mb-1">
+                  <strong>{order.customerName}</strong>
+                </p>
+                <p className="text-sm text-gray-600 mb-1">{order.email}</p>
+                <p className="text-sm text-gray-600 mb-1">{order.phone}</p>
+                <p className="text-sm text-gray-600 mb-0">
+                  {order.address}, {order.city}, {order.state} - {order.pincode}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-      </div></div>
+      </div>
     </main>
   );
 }

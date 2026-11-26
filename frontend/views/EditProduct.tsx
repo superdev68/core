@@ -43,22 +43,23 @@ function EditProduct() {
   };
 
   return (
-    <main className="container py-5">
-      <Link to="/admin/products" className="text-decoration-none">← Back to products</Link>
-      <h1 className="section-title mt-3 mb-4">Edit Product</h1>
+    <main className="container py-10">
+      <Link to="/admin/products" className="text-primary hover:underline inline-block">
+        ← Back to products
+      </Link>
+      <h1 className="section-title text-3xl mt-3 mb-6">Edit Product</h1>
 
-      {/* Toast Notification góc trên phía bên phải (Giống Brand) */}
       <ToastNotify notify={notify} onClose={closeNotify} />
 
       {loading ? (
         <Loading />
       ) : product ? (
-        <ProductForm 
-          categories={categories} 
-          brands={brands} 
-          initialProduct={product} 
-          onSubmit={handleSubmit} 
-          submitLabel="Update Product" 
+        <ProductForm
+          categories={categories}
+          brands={brands}
+          initialProduct={product}
+          onSubmit={handleSubmit}
+          submitLabel="Update Product"
         />
       ) : null}
     </main>

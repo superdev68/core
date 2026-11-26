@@ -20,7 +20,7 @@ const emptyForm = {
 
 function AdminBlogCategories() {
   const [categories, setCategories] = useState([]);
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState<any>(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -108,46 +108,59 @@ function AdminBlogCategories() {
   };
 
   return (
-    <main className="container-fluid py-4 px-lg-5">
+    <main className="w-full py-6 px-4 lg:px-10">
       <ToastNotify notify={notify} />
 
       {/* Header */}
-      <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+      <div className="flex flex-wrap justify-between items-center mb-6 gap-3">
         <div>
-          <h1 className="h3 fw-bold mb-1">Danh mục Blog</h1>
+          <h1 className="text-2xl font-bold mb-1">Danh mục Blog</h1>
           <nav aria-label="breadcrumb">
-            <ol className="breadcrumb mb-0 small">
-              <li className="breadcrumb-item"><Link to="/admin">Admin</Link></li>
-              <li className="breadcrumb-item"><Link to="/admin/blog">Bài viết blog</Link></li>
-              <li className="breadcrumb-item active">Danh mục</li>
+            <ol className="flex items-center gap-1.5 mb-0 text-xs text-gray-500 list-none p-0">
+              <li>
+                <Link to="/admin" className="text-primary hover:underline">
+                  Admin
+                </Link>
+              </li>
+              <li>/</li>
+              <li>
+                <Link to="/admin/blog" className="text-primary hover:underline">
+                  Bài viết blog
+                </Link>
+              </li>
+              <li>/</li>
+              <li className="text-gray-600">Danh mục</li>
             </ol>
           </nav>
         </div>
-        <div className="d-flex gap-2">
-          <Link to="/admin/blog" className="btn btn-outline-primary">
+        <div className="flex gap-2">
+          <Link
+            to="/admin/blog"
+            className="px-4 py-2 text-sm font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+          >
             📝 Quay lại Quản lý Bài viết
           </Link>
         </div>
       </div>
 
-      <div className="row g-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Form thêm / sửa (bên trái) */}
-        <div className="col-lg-4">
-          <div className="card shadow-sm border-0 sticky-top" style={{ top: '80px' }}>
-            <div className="card-header bg-white py-3">
-              <h5 className="card-title mb-0 fw-bold">
+        <div className="lg:col-span-4">
+          <div className="bg-white rounded-2xl shadow-sm border-0 sticky" style={{ top: '80px' }}>
+            <div className="px-6 py-4 border-b border-gray-100">
+              <h5 className="text-lg font-bold mb-0">
                 {editingId ? '✏️ Sửa danh mục' : '➕ Thêm danh mục mới'}
               </h5>
             </div>
-            <div className="card-body">
+            <div className="p-6">
               <form onSubmit={handleSubmit}>
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">
-                    Tên danh mục <span className="text-danger">*</span>
+                <div className="mb-4">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Tên danh mục <span className="text-red-600">*</span>
                   </label>
                   <input
                     type="text"
-                    className="form-control"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                     placeholder="VD: Tin tức công nghệ..."
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -155,21 +168,23 @@ function AdminBlogCategories() {
                   />
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Đường dẫn tĩnh (Slug)</label>
+                <div className="mb-4">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Đường dẫn tĩnh (Slug)
+                  </label>
                   <input
                     type="text"
-                    className="form-control"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                     placeholder="Tự động tạo nếu để trống"
                     value={form.slug}
                     onChange={(e) => setForm({ ...form, slug: e.target.value })}
                   />
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Danh mục cha</label>
+                <div className="mb-4">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Danh mục cha</label>
                   <select
-                    className="form-select"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                     value={form.parentId}
                     onChange={(e) => setForm({ ...form, parentId: e.target.value })}
                   >
@@ -184,33 +199,45 @@ function AdminBlogCategories() {
                   </select>
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Thứ tự hiển thị</label>
+                <div className="mb-4">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Thứ tự hiển thị
+                  </label>
                   <input
                     type="number"
-                    className="form-control"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                     value={form.sortOrder}
                     onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
                   />
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Mô tả danh mục</label>
+                <div className="mb-4">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Mô tả danh mục
+                  </label>
                   <textarea
-                    className="form-control"
-                    rows="3"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                    rows={3}
                     placeholder="Mô tả ngắn gọn về chủ đề bài viết trong danh mục này..."
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
                   ></textarea>
                 </div>
 
-                <div className="d-flex gap-2">
-                  <button type="submit" className="btn btn-primary flex-grow-1" disabled={saving}>
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-xl font-medium bg-primary hover:bg-primary-hover text-white flex-grow transition-colors disabled:opacity-60"
+                    disabled={saving}
+                  >
                     {saving ? 'Đang lưu...' : editingId ? 'Cập nhật' : 'Thêm mới'}
                   </button>
                   {editingId && (
-                    <button type="button" className="btn btn-outline-secondary" onClick={handleCancel}>
+                    <button
+                      type="button"
+                      className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                      onClick={handleCancel}
+                    >
                       Hủy
                     </button>
                   )}
@@ -221,56 +248,67 @@ function AdminBlogCategories() {
         </div>
 
         {/* Danh sách danh mục (bên phải) */}
-        <div className="col-lg-8">
-          <div className="card shadow-sm border-0">
-            <div className="card-body p-0">
+        <div className="lg:col-span-8">
+          <div className="bg-white rounded-2xl shadow-sm border-0 overflow-hidden">
+            <div className="p-0">
               {loading ? (
-                <div className="py-5 text-center">
+                <div className="py-12 text-center">
                   <Loading message="Đang tải danh mục blog..." />
                 </div>
               ) : categories.length === 0 ? (
-                <div className="py-5 text-center text-muted">
-                  <h5>Chưa có danh mục blog nào</h5>
-                  <p className="small">Vui lòng điền form bên trái để tạo danh mục đầu tiên.</p>
+                <div className="py-12 text-center text-gray-400">
+                  <h5 className="text-lg font-semibold text-gray-700">Chưa có danh mục blog nào</h5>
+                  <p className="text-xs">Vui lòng điền form bên trái để tạo danh mục đầu tiên.</p>
                 </div>
               ) : (
-                <div className="table-responsive">
-                  <table className="table table-hover align-middle mb-0">
-                    <thead className="table-light">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left align-middle">
+                    <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
                       <tr>
-                        <th style={{ width: '60px' }}>Thứ tự</th>
-                        <th>Tên danh mục</th>
-                        <th>Slug</th>
-                        <th>Mô tả</th>
-                        <th className="text-end" style={{ width: '120px' }}>Thao tác</th>
+                        <th style={{ width: '60px' }} className="px-4 py-3 font-semibold">Thứ tự</th>
+                        <th className="px-4 py-3 font-semibold">Tên danh mục</th>
+                        <th className="px-4 py-3 font-semibold">Slug</th>
+                        <th className="px-4 py-3 font-semibold">Mô tả</th>
+                        <th className="px-4 py-3 font-semibold text-right" style={{ width: '120px' }}>
+                          Thao tác
+                        </th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-gray-100">
                       {categories.map((cat) => (
-                        <tr key={cat.id}>
-                          <td className="fw-bold text-center text-muted">{cat.sortOrder}</td>
-                          <td>
-                            <div className="fw-semibold text-dark">{cat.name}</div>
+                        <tr key={cat.id} className="hover:bg-gray-50/80 transition-colors">
+                          <td className="px-4 py-3 font-bold text-center text-gray-400">
+                            {cat.sortOrder}
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="font-semibold text-gray-900">{cat.name}</div>
                             {cat.parent && (
-                              <div className="small text-muted">↳ Danh mục cha: {cat.parent.name}</div>
+                              <div className="text-xs text-gray-400">
+                                ↳ Danh mục cha: {cat.parent.name}
+                              </div>
                             )}
                           </td>
-                          <td>
-                            <span className="badge bg-light text-dark border">/{cat.slug}</span>
+                          <td className="px-4 py-3">
+                            <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                              /{cat.slug}
+                            </span>
                           </td>
-                          <td className="small text-muted text-truncate" style={{ maxWidth: '250px' }}>
+                          <td
+                            className="px-4 py-3 text-xs text-gray-500 truncate"
+                            style={{ maxWidth: '250px' }}
+                          >
                             {cat.description || '—'}
                           </td>
-                          <td className="text-end">
+                          <td className="px-4 py-3 text-right">
                             <button
-                              className="btn btn-outline-primary btn-sm me-1"
+                              className="px-2.5 py-1.5 text-xs rounded-xl border border-primary text-primary hover:bg-primary hover:text-white mr-1 transition-colors"
                               onClick={() => handleEdit(cat)}
                               title="Sửa"
                             >
                               ✏️
                             </button>
                             <button
-                              className="btn btn-outline-danger btn-sm"
+                              className="px-2.5 py-1.5 text-xs rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
                               onClick={() => setCategoryToDelete(cat)}
                               title="Xóa"
                             >

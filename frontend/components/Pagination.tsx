@@ -8,14 +8,15 @@ import React from 'react';
 function Pagination({
   currentPage = 1,
   totalItems = 0,
+  totalPages: propTotalPages,
   pageSize = 10,
   onPageChange,
   onPageSizeChange,
   pageSizeOptions = [5, 10, 20, 50, 100],
   itemLabel = 'mục',
   className = ''
-}) {
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+}: any) {
+  const totalPages = propTotalPages ?? Math.max(1, Math.ceil(totalItems / pageSize));
   const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
 
   // Tính vị trí hiển thị "Hiển thị X - Y trong tổng Z"
@@ -51,57 +52,68 @@ function Pagination({
     }
   };
 
+  const pageBtnBase =
+    'inline-flex items-center justify-center rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all focus:outline-none';
+  const pageBtnNormal =
+    'border-gray-300 bg-white text-gray-700 hover:bg-gray-100 hover:text-primary hover:border-gray-400';
+  const pageBtnActive =
+    'border-primary bg-primary text-white font-semibold shadow-sm';
+  const pageBtnDisabled =
+    'border-gray-200 bg-slate-50 text-gray-400 cursor-not-allowed';
+
   return (
     <div
-      className={`d-flex flex-wrap align-items-center justify-content-between gap-3 ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-3 ${className}`}
     >
       {/* Phía trái: Chọn PageSize & Thông tin bản ghi */}
-      <div className="d-flex flex-wrap align-items-center gap-2 gap-sm-3 text-secondary small">
-        <div className="d-flex align-items-center gap-1">
-          <label htmlFor="pageSizeSelect" className="text-nowrap mb-0 fw-medium">
-            Hiển thị:
-          </label>
-          <select
-            id="pageSizeSelect"
-            className="form-select form-select-sm"
-            style={{ width: 'auto', minWidth: '65px' }}
-            value={pageSize}
-            onChange={handlePageSizeChange}
-            aria-label="Chọn số mục hiển thị trên mỗi trang"
-          >
-            {pageSizeOptions.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
-          <span className="text-nowrap">{itemLabel}/trang</span>
-        </div>
+      {onPageSizeChange && (
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-gray-500 text-sm">
+          <div className="flex items-center gap-1.5">
+            <label htmlFor="pageSizeSelect" className="whitespace-nowrap mb-0 font-medium">
+              Hiển thị:
+            </label>
+            <select
+              id="pageSizeSelect"
+              className="border border-gray-300 rounded-xl px-2.5 py-1 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+              style={{ width: 'auto', minWidth: '65px' }}
+              value={pageSize}
+              onChange={handlePageSizeChange}
+              aria-label="Chọn số mục hiển thị trên mỗi trang"
+            >
+              {pageSizeOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+            <span className="whitespace-nowrap">{itemLabel}/trang</span>
+          </div>
 
-        <span className="text-muted d-none d-sm-inline">|</span>
+          <span className="text-gray-300 hidden sm:inline">|</span>
 
-        <div>
-          {totalItems === 0 ? (
-            <span>Không có {itemLabel} nào</span>
-          ) : (
-            <span>
-              Đang xem <strong className="text-dark">{startItem}</strong> -{' '}
-              <strong className="text-dark">{endItem}</strong> trong tổng{' '}
-              <strong className="text-dark">{totalItems}</strong> {itemLabel}
-            </span>
-          )}
+          <div>
+            {totalItems === 0 ? (
+              <span>Không có {itemLabel} nào</span>
+            ) : (
+              <span>
+                Đang xem <strong className="text-gray-900">{startItem}</strong> -{' '}
+                <strong className="text-gray-900">{endItem}</strong> trong tổng{' '}
+                <strong className="text-gray-900">{totalItems}</strong> {itemLabel}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Phía phải: Điều khiển phân trang (Nút bấm chuyển trang) */}
       {totalPages > 1 && (
-        <nav aria-label="Điều hướng trang" className="ms-auto ms-sm-0">
-          <ul className="pagination pagination-sm mb-0">
+        <nav aria-label="Điều hướng trang" className="ml-auto sm:ml-0">
+          <ul className="flex items-center gap-1 mb-0 list-none p-0">
             {/* Nút Về trang đầu */}
-            <li className={`page-item ${safeCurrentPage === 1 ? 'disabled' : ''}`}>
+            <li>
               <button
                 type="button"
-                className="page-link"
+                className={`${pageBtnBase} ${safeCurrentPage === 1 ? pageBtnDisabled : pageBtnNormal}`}
                 onClick={() => handlePageClick(1)}
                 disabled={safeCurrentPage === 1}
                 title="Trang đầu"
@@ -112,10 +124,10 @@ function Pagination({
             </li>
 
             {/* Nút Trang trước */}
-            <li className={`page-item ${safeCurrentPage === 1 ? 'disabled' : ''}`}>
+            <li>
               <button
                 type="button"
-                className="page-link"
+                className={`${pageBtnBase} ${safeCurrentPage === 1 ? pageBtnDisabled : pageBtnNormal}`}
                 onClick={() => handlePageClick(safeCurrentPage - 1)}
                 disabled={safeCurrentPage === 1}
                 title="Trang trước"
@@ -127,18 +139,17 @@ function Pagination({
 
             {/* Các số trang */}
             {pageNumbers.map((item, idx) => (
-              <li
-                key={idx}
-                className={`page-item ${item === safeCurrentPage ? 'active' : ''} ${
-                  item === '...' ? 'disabled' : ''
-                }`}
-              >
+              <li key={idx}>
                 {item === '...' ? (
-                  <span className="page-link border-0">...</span>
+                  <span className="inline-flex items-center justify-center px-2 py-1 text-xs text-gray-400">
+                    ...
+                  </span>
                 ) : (
                   <button
                     type="button"
-                    className="page-link"
+                    className={`${pageBtnBase} ${
+                      item === safeCurrentPage ? pageBtnActive : pageBtnNormal
+                    }`}
                     onClick={() => handlePageClick(item)}
                     aria-current={item === safeCurrentPage ? 'page' : undefined}
                   >
@@ -149,10 +160,12 @@ function Pagination({
             ))}
 
             {/* Nút Trang sau */}
-            <li className={`page-item ${safeCurrentPage === totalPages ? 'disabled' : ''}`}>
+            <li>
               <button
                 type="button"
-                className="page-link"
+                className={`${pageBtnBase} ${
+                  safeCurrentPage === totalPages ? pageBtnDisabled : pageBtnNormal
+                }`}
                 onClick={() => handlePageClick(safeCurrentPage + 1)}
                 disabled={safeCurrentPage === totalPages}
                 title="Trang sau"
@@ -163,10 +176,12 @@ function Pagination({
             </li>
 
             {/* Nút Đến trang cuối */}
-            <li className={`page-item ${safeCurrentPage === totalPages ? 'disabled' : ''}`}>
+            <li>
               <button
                 type="button"
-                className="page-link"
+                className={`${pageBtnBase} ${
+                  safeCurrentPage === totalPages ? pageBtnDisabled : pageBtnNormal
+                }`}
                 onClick={() => handlePageClick(totalPages)}
                 disabled={safeCurrentPage === totalPages}
                 title="Trang cuối"

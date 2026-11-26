@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { resolveImageUrl, uploadImage } from '../services/api';
 import ToastNotify, { useToast } from './ToastNotify';
 import ConfirmModal from './ConfirmModal';
@@ -93,18 +93,36 @@ const SPEC_TEMPLATES = {
   }
 };
 
-function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, submitLabel }) {
+const inputCls =
+  'w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors';
+const inputSmCls =
+  'w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors';
+const labelCls = 'block text-sm font-semibold text-gray-700 mb-1.5';
+
+function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, submitLabel }: any) {
   const [form, setForm] = useState(emptyForm);
   const [specs, setSpecs] = useState([]);
   const [jsonMode, setJsonMode] = useState(false);
   const [jsonText, setJsonText] = useState('');
   const [jsonError, setJsonError] = useState('');
+  const [showTemplateMenu, setShowTemplateMenu] = useState(false);
+  const templateMenuRef = useRef<HTMLDivElement>(null);
 
   const [uploading, setUploading] = useState(false);
   const [uploadGallery, setUploadGallery] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [confirmConfig, setConfirmConfig] = useState(null);
   const { notify, showNotify, closeNotify } = useToast();
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (templateMenuRef.current && !templateMenuRef.current.contains(e.target as Node)) {
+        setShowTemplateMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (initialProduct) {
@@ -188,7 +206,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
   };
 
   const handleGalleryFilesChange = async (event) => {
-    const files = Array.from(event.target.files || []);
+    const files: any[] = Array.from(event.target.files || []);
     if (!files.length) return;
 
     if (files.length > 10) {
@@ -304,6 +322,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
   };
 
   const handleApplyTemplate = (templateKey) => {
+    setShowTemplateMenu(false);
     const template = SPEC_TEMPLATES[templateKey];
     if (!template) return;
     if (specs.length > 0) {
@@ -339,7 +358,6 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
   // Đồng bộ giữa giao diện trực quan và chế độ JSON
   const handleToggleJsonMode = () => {
     if (!jsonMode) {
-      // Chuyển sang JSON mode: tạo json string từ specs hiện tại
       const obj = {};
       specs.forEach((s) => {
         const k = s.key?.trim();
@@ -354,7 +372,6 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
       setJsonError('');
       setJsonMode(true);
     } else {
-      // Chuyển từ JSON mode về UI: parse json text
       try {
         const parsed = JSON.parse(jsonText || '{}');
         if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
@@ -451,441 +468,444 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
 
   return (
     <>
-      {/* Toast Notification góc trên phía bên phải (Giống Brand) */}
       <ToastNotify notify={notify} onClose={closeNotify} />
 
-      <form onSubmit={handleSubmit} className="card card-body shadow-sm">
-      <div className="row g-3">
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">Product Name *</label>
-          <input className="form-control" name="name" value={form.name} onChange={handleChange} required />
-        </div>
+      <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 shadow-sm">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div className="md:col-span-6">
+            <label className={labelCls}>Product Name *</label>
+            <input className={inputCls} name="name" value={form.name} onChange={handleChange} required />
+          </div>
 
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">Slug (SEO Friendly URL)</label>
-          <input className="form-control" name="slug" value={form.slug} onChange={handleChange} placeholder="Tự sinh từ tên nếu để trống" />
-        </div>
+          <div className="md:col-span-6">
+            <label className={labelCls}>Slug (SEO Friendly URL)</label>
+            <input className={inputCls} name="slug" value={form.slug} onChange={handleChange} placeholder="Tự sinh từ tên nếu để trống" />
+          </div>
 
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Price (₫) *</label>
-          <input className="form-control" type="number" min="0" step="0.01" name="price" value={form.price} onChange={handleChange} required />
-        </div>
+          <div className="md:col-span-3">
+            <label className={labelCls}>Price (₫) *</label>
+            <input className={inputCls} type="number" min="0" step="0.01" name="price" value={form.price} onChange={handleChange} required />
+          </div>
 
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Discount (₫)</label>
-          <input className="form-control" type="number" min="0" step="0.01" name="discount" value={form.discount} onChange={handleChange} placeholder="0.00" />
-        </div>
+          <div className="md:col-span-3">
+            <label className={labelCls}>Discount (₫)</label>
+            <input className={inputCls} type="number" min="0" step="0.01" name="discount" value={form.discount} onChange={handleChange} placeholder="0.00" />
+          </div>
 
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Stock *</label>
-          <input className="form-control" type="number" min="0" name="stock" value={form.stock} onChange={handleChange} required />
-        </div>
+          <div className="md:col-span-3">
+            <label className={labelCls}>Stock *</label>
+            <input className={inputCls} type="number" min="0" name="stock" value={form.stock} onChange={handleChange} required />
+          </div>
 
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Star Rating</label>
-          <select className="form-select" name="starRating" value={form.starRating} onChange={handleChange}>
-            <option value="5">5 ⭐⭐⭐⭐⭐</option>
-            <option value="4">4 ⭐⭐⭐⭐</option>
-            <option value="3">3 ⭐⭐⭐</option>
-            <option value="2">2 ⭐⭐</option>
-            <option value="1">1 ⭐</option>
-          </select>
-        </div>
+          <div className="md:col-span-3">
+            <label className={labelCls}>Star Rating</label>
+            <select className={inputCls} name="starRating" value={form.starRating} onChange={handleChange}>
+              <option value="5">5 ⭐⭐⭐⭐⭐</option>
+              <option value="4">4 ⭐⭐⭐⭐</option>
+              <option value="3">3 ⭐⭐⭐</option>
+              <option value="2">2 ⭐⭐</option>
+              <option value="1">1 ⭐</option>
+            </select>
+          </div>
 
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">Category *</label>
-          <select className="form-select" name="categoryId" value={form.categoryId} onChange={handleChange} required>
-            <option value="">-- Select category --</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>{category.name}</option>
-            ))}
-          </select>
-        </div>
+          <div className="md:col-span-6">
+            <label className={labelCls}>Category *</label>
+            <select className={inputCls} name="categoryId" value={form.categoryId} onChange={handleChange} required>
+              <option value="">-- Select category --</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>{category.name}</option>
+              ))}
+            </select>
+          </div>
 
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">Brand</label>
-          <select className="form-select" name="brandId" value={form.brandId} onChange={handleChange}>
-            <option value="">-- Select brand (Optional) --</option>
-            {brands.map((brand) => (
-              <option key={brand.id} value={brand.id}>{brand.name}</option>
-            ))}
-          </select>
-        </div>
+          <div className="md:col-span-6">
+            <label className={labelCls}>Brand</label>
+            <select className={inputCls} name="brandId" value={form.brandId} onChange={handleChange}>
+              <option value="">-- Select brand (Optional) --</option>
+              {brands.map((brand) => (
+                <option key={brand.id} value={brand.id}>{brand.name}</option>
+              ))}
+            </select>
+          </div>
 
-        <div className="col-12">
-          <div className="form-check form-switch">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              role="switch"
-              id="isOfferCheck"
-              name="isOffer"
-              checked={form.isOffer}
-              onChange={handleChange}
-            />
-            <label className="form-check-label fw-semibold" htmlFor="isOfferCheck">
-              Special Offer / Hot Deal
+          <div className="md:col-span-12">
+            <label className="inline-flex items-center gap-2.5 cursor-pointer">
+              <input
+                className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
+                type="checkbox"
+                id="isOfferCheck"
+                name="isOffer"
+                checked={form.isOffer}
+                onChange={handleChange}
+              />
+              <span className="text-sm font-semibold text-gray-700">Special Offer / Hot Deal</span>
             </label>
           </div>
-        </div>
 
-        {/* PHẦN UPLOAD VÀ XEM TRƯỚC ẢNH ĐẠI DIỆN CHÍNH */}
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">Primary Product Image</label>
-          <div className="input-group mb-2">
-            <input 
-              type="file" 
-              className="form-control" 
-              accept="image/*" 
-              onChange={handleFileChange} 
-              disabled={uploading}
-            />
-          </div>
-          {uploading && (
-            <div className="text-primary small mb-2">
-              <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-              Đang tải ảnh lên máy chủ...
-            </div>
-          )}
-
-          <input 
-            className="form-control form-control-sm" 
-            name="imageUrl" 
-            value={form.imageUrl} 
-            onChange={handleChange} 
-            placeholder="Hoặc nhập đường dẫn ảnh (URL)..." 
-          />
-
-          {form.imageUrl && (
-            <div className="mt-2 position-relative d-inline-block">
-              <img 
-                src={resolveImageUrl(form.imageUrl)} 
-                alt="Product preview" 
-                className="img-thumbnail"
-                style={{ width: '130px', height: '130px', objectFit: 'cover' }}
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = 'https://placehold.co/130x130?text=No+Image';
-                }}
+          {/* PHẦN UPLOAD VÀ XEM TRƯỚC ẢNH ĐẠI DIỆN CHÍNH */}
+          <div className="md:col-span-6">
+            <label className={labelCls}>Primary Product Image</label>
+            <div className="mb-2">
+              <input
+                type="file"
+                className="block w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 border border-gray-300 rounded-xl p-1"
+                accept="image/*"
+                onChange={handleFileChange}
+                disabled={uploading}
               />
-              <button
-                type="button"
-                className="btn btn-sm btn-danger position-absolute top-0 end-0 m-1"
-                style={{ padding: '0.15rem 0.4rem', fontSize: '0.75rem', lineHeight: 1 }}
-                onClick={handleRemoveImage}
-                title="Xóa ảnh"
-              >
-                ✕
-              </button>
             </div>
-          )}
-        </div>
+            {uploading && (
+              <div className="text-primary text-sm mb-2 flex items-center gap-1.5">
+                <span className="inline-block w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" role="status" aria-hidden="true"></span>
+                Đang tải ảnh lên máy chủ...
+              </div>
+            )}
 
-        {/* PHẦN GALLERY / ẢNH PHỤ */}
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">Gallery Images (Ảnh chi tiết)</label>
-          <div className="input-group mb-2">
-            <input 
-              type="file" 
-              className="form-control" 
-              accept="image/*" 
-              multiple 
-              onChange={handleGalleryFilesChange} 
-              disabled={uploadGallery}
+            <input
+              className={inputSmCls}
+              name="imageUrl"
+              value={form.imageUrl}
+              onChange={handleChange}
+              placeholder="Hoặc nhập đường dẫn ảnh (URL)..."
             />
-          </div>
-          {uploadGallery && (
-            <div className="text-primary small mb-2">
-              <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-              Đang tải danh sách ảnh lên...
-            </div>
-          )}
 
-          {uploadError && (
-            <div className="text-danger small mb-2">{uploadError}</div>
-          )}
-
-          <div className="d-flex flex-wrap gap-2 mt-2">
-            {form.images?.map((img, idx) => (
-              <div key={idx} className="position-relative d-inline-block">
-                <img 
-                  src={resolveImageUrl(img.url)} 
-                  alt={`Gallery ${idx + 1}`} 
-                  className="img-thumbnail"
-                  style={{ width: '65px', height: '65px', objectFit: 'cover' }}
-                  onError={(e) => {
+            {form.imageUrl && (
+              <div className="mt-2 relative inline-block">
+                <img
+                  src={resolveImageUrl(form.imageUrl)}
+                  alt="Product preview"
+                  className="p-1 bg-white border border-gray-200 rounded-xl"
+                  style={{ width: '130px', height: '130px', objectFit: 'cover' }}
+                  onError={(e: any) => {
                     e.target.onerror = null;
-                    e.target.src = 'https://placehold.co/65x65?text=Img';
+                    e.target.src = 'https://placehold.co/130x130?text=No+Image';
                   }}
                 />
                 <button
                   type="button"
-                  className="btn btn-sm btn-danger position-absolute top-0 end-0"
-                  style={{ padding: '0.05rem 0.3rem', fontSize: '0.65rem', lineHeight: 1 }}
-                  onClick={() => handleRemoveGalleryImage(idx)}
+                  className="bg-red-600 hover:bg-red-700 text-white rounded-lg absolute top-0 right-0 m-1"
+                  style={{ padding: '0.15rem 0.4rem', fontSize: '0.75rem', lineHeight: 1 }}
+                  onClick={handleRemoveImage}
                   title="Xóa ảnh"
                 >
                   ✕
                 </button>
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ======================================================== */}
-        {/* PHẦN THÔNG SỐ KỸ THUẬT (SPECIFICATIONS / DETAILS)         */}
-        {/* ======================================================== */}
-        <div className="col-12">
-          <div className="border rounded-3 p-3 bg-light-subtle">
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-              <div>
-                <h5 className="mb-0 fw-bold text-primary d-flex align-items-center gap-2">
-                  <span>⚙️</span> Thông số kỹ thuật (Specifications)
-                </h5>
-                <small className="text-muted">
-                  Các thông số này sẽ hiển thị trực tiếp ở mục "Chi tiết sản phẩm" phía khách hàng.
-                </small>
-              </div>
-
-              <div className="d-flex flex-wrap gap-2">
-                <div className="btn-group">
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-secondary dropdown-toggle"
-                    data-bs-toggle="dropdown"
-                    aria-expanded="false"
-                  >
-                    ⚡ Mẫu thông số có sẵn
-                  </button>
-                  <ul className="dropdown-menu dropdown-menu-end shadow-sm">
-                    {Object.entries(SPEC_TEMPLATES).map(([key, tpl]) => (
-                      <li key={key}>
-                        <button
-                          type="button"
-                          className="dropdown-item"
-                          onClick={() => handleApplyTemplate(key)}
-                        >
-                          {tpl.label}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-primary"
-                  onClick={handleToggleJsonMode}
-                >
-                  {jsonMode ? '📝 Quay lại giao diện bảng' : '💻 Chế độ JSON'}
-                </button>
-
-                {!jsonMode && (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-success"
-                    onClick={() => handleAddSpec()}
-                  >
-                    + Thêm thông số
-                  </button>
-                )}
-
-                {specs.length > 0 && !jsonMode && (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-danger"
-                    onClick={handleClearAllSpecs}
-                    title="Xóa toàn bộ thông số"
-                  >
-                    Xóa tất cả
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {jsonMode ? (
-              <div>
-                <label className="form-label small fw-semibold text-secondary">
-                  Dán hoặc chỉnh sửa mã JSON thông số kỹ thuật (dạng key - value):
-                </label>
-                <textarea
-                  className={`form-control font-monospace ${jsonError ? 'is-invalid' : ''}`}
-                  rows={8}
-                  value={jsonText}
-                  onChange={(e) => {
-                    setJsonText(e.target.value);
-                    setJsonError('');
-                  }}
-                  placeholder='{\n  "cpu": "Apple M3 Pro",\n  "ram": "18 GB",\n  "ssd": "512 GB"\n}'
-                />
-                {jsonError && <div className="invalid-feedback d-block">{jsonError}</div>}
-                <div className="form-text text-muted">
-                  Mẹo: Các khóa chuẩn tương thích bộ dịch tự động gồm: <code>cpu</code>, <code>ram</code>, <code>ssd</code>, <code>screen</code>, <code>resolution</code>, <code>refresh_rate</code>, <code>graphic</code>, <code>battery</code>, <code>operating_system</code>, <code>ports</code>, <code>connectionType</code>, <code>warranty</code>, <code>color</code>, <code>mechanical_keys</code>, <code>backlit_keys</code>, <code>designed_for_gaming</code>.
-                </div>
-              </div>
-            ) : (
-              <div>
-                {specs.length === 0 ? (
-                  <div className="text-center py-4 border border-dashed rounded-3 bg-white text-secondary">
-                    <p className="mb-2">Chưa có thông số kỹ thuật nào được thiết lập.</p>
-                    <div className="d-flex justify-content-center gap-2">
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-primary"
-                        onClick={() => handleAddSpec()}
-                      >
-                        + Thêm dòng thông số
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-primary"
-                        onClick={() => handleApplyTemplate('macbook')}
-                      >
-                        Áp dụng mẫu MacBook
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="table-responsive bg-white rounded border">
-                    <table className="table table-sm align-middle mb-0">
-                      <thead className="table-light">
-                        <tr>
-                          <th style={{ width: '32%' }}>Tên thông số (Key)</th>
-                          <th style={{ width: '20%' }}>Loại dữ liệu</th>
-                          <th style={{ width: '40%' }}>Giá trị (Value)</th>
-                          <th style={{ width: '8%', textAlign: 'center' }}>Xóa</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {specs.map((item, index) => {
-                          const isCustomKey = !COMMON_SPEC_SUGGESTIONS.some((s) => s.key === item.key);
-                          const matchedSuggestion = COMMON_SPEC_SUGGESTIONS.find((s) => s.key === item.key);
-
-                          return (
-                            <tr key={index}>
-                              <td>
-                                <div className="d-flex flex-column gap-1">
-                                  <select
-                                    className="form-select form-select-sm"
-                                    value={isCustomKey && item.key ? '__custom__' : item.key}
-                                    onChange={(e) => {
-                                      const val = e.target.value;
-                                      if (val === '__custom__') {
-                                        handleSpecChange(index, 'key', '');
-                                      } else {
-                                        handleSpecChange(index, 'key', val);
-                                      }
-                                    }}
-                                  >
-                                    <option value="">-- Chọn thông số mẫu --</option>
-                                    {COMMON_SPEC_SUGGESTIONS.map((s) => (
-                                      <option key={s.key} value={s.key}>
-                                        {s.label} ({s.key})
-                                      </option>
-                                    ))}
-                                    <option value="__custom__">✎ Tùy chỉnh (Tự nhập mã khác)...</option>
-                                  </select>
-
-                                  {(isCustomKey || !item.key) && (
-                                    <input
-                                      className="form-control form-control-sm"
-                                      placeholder="Nhập mã key (vd: weight, material)..."
-                                      value={item.key}
-                                      onChange={(e) => handleSpecChange(index, 'key', e.target.value)}
-                                    />
-                                  )}
-                                </div>
-                              </td>
-
-                              <td>
-                                <select
-                                  className="form-select form-select-sm"
-                                  value={item.type}
-                                  onChange={(e) => handleSpecChange(index, 'type', e.target.value)}
-                                >
-                                  <option value="text">Văn bản (Text)</option>
-                                  <option value="boolean">Có / Không (Boolean)</option>
-                                </select>
-                              </td>
-
-                              <td>
-                                {item.type === 'boolean' ? (
-                                  <select
-                                    className="form-select form-select-sm"
-                                    value={item.value === 'true' || item.value === true ? 'true' : 'false'}
-                                    onChange={(e) => handleSpecChange(index, 'value', e.target.value)}
-                                  >
-                                    <option value="true">Có (True)</option>
-                                    <option value="false">Không (False)</option>
-                                  </select>
-                                ) : (
-                                  <input
-                                    className="form-control form-control-sm"
-                                    value={item.value}
-                                    onChange={(e) => handleSpecChange(index, 'value', e.target.value)}
-                                    placeholder={matchedSuggestion?.placeholder || 'Nhập giá trị thông số...'}
-                                  />
-                                )}
-                              </td>
-
-                              <td className="text-center">
-                                <button
-                                  type="button"
-                                  className="btn btn-sm btn-outline-danger border-0 px-2"
-                                  onClick={() => handleRemoveSpec(index)}
-                                  title="Xóa thông số này"
-                                >
-                                  ✕
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-
-                <div className="d-flex justify-content-between align-items-center mt-2">
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-primary"
-                    onClick={() => handleAddSpec()}
-                  >
-                    + Thêm thông số mới
-                  </button>
-
-                  <div className="small text-muted">
-                    Đã cấu hình <strong>{specs.filter((s) => s.key?.trim()).length}</strong> thông số.
-                  </div>
-                </div>
-              </div>
             )}
           </div>
-        </div>
 
-        <div className="col-12">
-          <label className="form-label fw-semibold">Description</label>
-          <textarea className="form-control" rows="4" name="description" value={form.description} onChange={handleChange}></textarea>
-        </div>
-      </div>
-      <div className="mt-4 d-flex gap-2">
-        <button className="btn btn-primary" type="submit" disabled={uploading || uploadGallery}>
-          {submitLabel}
-        </button>
-      </div>
-    </form>
+          {/* PHẦN GALLERY / ẢNH PHỤ */}
+          <div className="md:col-span-6">
+            <label className={labelCls}>Gallery Images (Ảnh chi tiết)</label>
+            <div className="mb-2">
+              <input
+                type="file"
+                className="block w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 border border-gray-300 rounded-xl p-1"
+                accept="image/*"
+                multiple
+                onChange={handleGalleryFilesChange}
+                disabled={uploadGallery}
+              />
+            </div>
+            {uploadGallery && (
+              <div className="text-primary text-sm mb-2 flex items-center gap-1.5">
+                <span className="inline-block w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" role="status" aria-hidden="true"></span>
+                Đang tải danh sách ảnh lên...
+              </div>
+            )}
 
-    {/* Modal xác nhận ở giữa trang */}
-    <ConfirmModal
-      isOpen={Boolean(confirmConfig)}
-      title={confirmConfig?.title || 'Xác nhận xóa'}
-      message={confirmConfig?.message}
-      confirmText={confirmConfig?.confirmText || 'Xóa'}
-      confirmVariant={confirmConfig?.confirmVariant || 'danger'}
-      onClose={() => setConfirmConfig(null)}
-      onConfirm={confirmConfig?.onConfirm}
-    />
+            {uploadError && (
+              <div className="text-red-600 text-sm mb-2">{uploadError}</div>
+            )}
+
+            <div className="flex flex-wrap gap-2 mt-2">
+              {form.images?.map((img, idx) => (
+                <div key={idx} className="relative inline-block">
+                  <img
+                    src={resolveImageUrl(img.url)}
+                    alt={`Gallery ${idx + 1}`}
+                    className="p-0.5 bg-white border border-gray-200 rounded-lg"
+                    style={{ width: '65px', height: '65px', objectFit: 'cover' }}
+                    onError={(e: any) => {
+                      e.target.onerror = null;
+                      e.target.src = 'https://placehold.co/65x65?text=Img';
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="bg-red-600 hover:bg-red-700 text-white rounded absolute top-0 right-0"
+                    style={{ padding: '0.05rem 0.3rem', fontSize: '0.65rem', lineHeight: 1 }}
+                    onClick={() => handleRemoveGalleryImage(idx)}
+                    title="Xóa ảnh"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ======================================================== */}
+          {/* PHẦN THÔNG SỐ KỸ THUẬT (SPECIFICATIONS / DETAILS)         */}
+          {/* ======================================================== */}
+          <div className="md:col-span-12">
+            <div className="border border-gray-200 rounded-xl p-4 bg-slate-50/70">
+              <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
+                <div>
+                  <h5 className="mb-0 font-bold text-primary flex items-center gap-2 text-lg">
+                    <span>⚙️</span> Thông số kỹ thuật (Specifications)
+                  </h5>
+                  <small className="text-gray-500 text-xs">
+                    Các thông số này sẽ hiển thị trực tiếp ở mục &quot;Chi tiết sản phẩm&quot; phía khách hàng.
+                  </small>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <div className="relative" ref={templateMenuRef}>
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 text-sm font-medium rounded-xl border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 inline-flex items-center gap-1"
+                      onClick={() => setShowTemplateMenu((prev) => !prev)}
+                    >
+                      ⚡ Mẫu thông số có sẵn
+                      <svg className="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                    {showTemplateMenu && (
+                      <ul className="absolute right-0 mt-1 w-56 bg-white rounded-xl shadow-lg border border-gray-200 py-1 z-30 list-none m-0">
+                        {Object.entries(SPEC_TEMPLATES).map(([key, tpl]) => (
+                          <li key={key}>
+                            <button
+                              type="button"
+                              className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                              onClick={() => handleApplyTemplate(key)}
+                            >
+                              {tpl.label}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="px-3 py-1.5 text-sm font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                    onClick={handleToggleJsonMode}
+                  >
+                    {jsonMode ? '📝 Quay lại giao diện bảng' : '💻 Chế độ JSON'}
+                  </button>
+
+                  {!jsonMode && (
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
+                      onClick={() => handleAddSpec()}
+                    >
+                      + Thêm thông số
+                    </button>
+                  )}
+
+                  {specs.length > 0 && !jsonMode && (
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 text-sm font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-50 transition-colors"
+                      onClick={handleClearAllSpecs}
+                      title="Xóa toàn bộ thông số"
+                    >
+                      Xóa tất cả
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {jsonMode ? (
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                    Dán hoặc chỉnh sửa mã JSON thông số kỹ thuật (dạng key - value):
+                  </label>
+                  <textarea
+                    className={`${inputCls} font-mono text-sm ${jsonError ? 'border-red-500' : ''}`}
+                    rows={8}
+                    value={jsonText}
+                    onChange={(e) => {
+                      setJsonText(e.target.value);
+                      setJsonError('');
+                    }}
+                    placeholder={'{\n  "cpu": "Apple M3 Pro",\n  "ram": "18 GB",\n  "ssd": "512 GB"\n}'}
+                  />
+                  {jsonError && <div className="text-red-600 text-xs mt-1">{jsonError}</div>}
+                  <div className="text-xs text-gray-500 mt-1.5">
+                    Mẹo: Các khóa chuẩn tương thích bộ dịch tự động gồm: <code className="bg-gray-100 px-1 rounded">cpu</code>, <code className="bg-gray-100 px-1 rounded">ram</code>, <code className="bg-gray-100 px-1 rounded">ssd</code>, <code className="bg-gray-100 px-1 rounded">screen</code>, <code className="bg-gray-100 px-1 rounded">resolution</code>, <code className="bg-gray-100 px-1 rounded">refresh_rate</code>, <code className="bg-gray-100 px-1 rounded">graphic</code>, <code className="bg-gray-100 px-1 rounded">battery</code>, <code className="bg-gray-100 px-1 rounded">operating_system</code>, <code className="bg-gray-100 px-1 rounded">ports</code>, <code className="bg-gray-100 px-1 rounded">connectionType</code>, <code className="bg-gray-100 px-1 rounded">warranty</code>, <code className="bg-gray-100 px-1 rounded">color</code>, <code className="bg-gray-100 px-1 rounded">mechanical_keys</code>, <code className="bg-gray-100 px-1 rounded">backlit_keys</code>, <code className="bg-gray-100 px-1 rounded">designed_for_gaming</code>.
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  {specs.length === 0 ? (
+                    <div className="text-center py-6 border border-dashed border-gray-300 rounded-xl bg-white text-gray-500">
+                      <p className="mb-3 text-sm">Chưa có thông số kỹ thuật nào được thiết lập.</p>
+                      <div className="flex justify-center gap-2">
+                        <button
+                          type="button"
+                          className="px-3 py-1.5 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors"
+                          onClick={() => handleAddSpec()}
+                        >
+                          + Thêm dòng thông số
+                        </button>
+                        <button
+                          type="button"
+                          className="px-3 py-1.5 text-sm font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                          onClick={() => handleApplyTemplate('macbook')}
+                        >
+                          Áp dụng mẫu MacBook
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto bg-white rounded-xl border border-gray-200">
+                      <table className="w-full text-sm text-left align-middle">
+                        <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
+                          <tr>
+                            <th className="px-3 py-2.5 font-semibold" style={{ width: '32%' }}>Tên thông số (Key)</th>
+                            <th className="px-3 py-2.5 font-semibold" style={{ width: '20%' }}>Loại dữ liệu</th>
+                            <th className="px-3 py-2.5 font-semibold" style={{ width: '40%' }}>Giá trị (Value)</th>
+                            <th className="px-3 py-2.5 font-semibold text-center" style={{ width: '8%' }}>Xóa</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {specs.map((item, index) => {
+                            const isCustomKey = !COMMON_SPEC_SUGGESTIONS.some((s) => s.key === item.key);
+                            const matchedSuggestion = COMMON_SPEC_SUGGESTIONS.find((s) => s.key === item.key);
+
+                            return (
+                              <tr key={index}>
+                                <td className="p-2">
+                                  <div className="flex flex-col gap-1">
+                                    <select
+                                      className={inputSmCls}
+                                      value={isCustomKey && item.key ? '__custom__' : item.key}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        if (val === '__custom__') {
+                                          handleSpecChange(index, 'key', '');
+                                        } else {
+                                          handleSpecChange(index, 'key', val);
+                                        }
+                                      }}
+                                    >
+                                      <option value="">-- Chọn thông số mẫu --</option>
+                                      {COMMON_SPEC_SUGGESTIONS.map((s) => (
+                                        <option key={s.key} value={s.key}>
+                                          {s.label} ({s.key})
+                                        </option>
+                                      ))}
+                                      <option value="__custom__">✎ Tùy chỉnh (Tự nhập mã khác)...</option>
+                                    </select>
+
+                                    {(isCustomKey || !item.key) && (
+                                      <input
+                                        className={inputSmCls}
+                                        placeholder="Nhập mã key (vd: weight, material)..."
+                                        value={item.key}
+                                        onChange={(e) => handleSpecChange(index, 'key', e.target.value)}
+                                      />
+                                    )}
+                                  </div>
+                                </td>
+
+                                <td className="p-2">
+                                  <select
+                                    className={inputSmCls}
+                                    value={item.type}
+                                    onChange={(e) => handleSpecChange(index, 'type', e.target.value)}
+                                  >
+                                    <option value="text">Văn bản (Text)</option>
+                                    <option value="boolean">Có / Không (Boolean)</option>
+                                  </select>
+                                </td>
+
+                                <td className="p-2">
+                                  {item.type === 'boolean' ? (
+                                    <select
+                                      className={inputSmCls}
+                                      value={item.value === 'true' || item.value === true ? 'true' : 'false'}
+                                      onChange={(e) => handleSpecChange(index, 'value', e.target.value)}
+                                    >
+                                      <option value="true">Có (True)</option>
+                                      <option value="false">Không (False)</option>
+                                    </select>
+                                  ) : (
+                                    <input
+                                      className={inputSmCls}
+                                      value={item.value}
+                                      onChange={(e) => handleSpecChange(index, 'value', e.target.value)}
+                                      placeholder={matchedSuggestion?.placeholder || 'Nhập giá trị thông số...'}
+                                    />
+                                  )}
+                                </td>
+
+                                <td className="p-2 text-center">
+                                  <button
+                                    type="button"
+                                    className="px-2 py-1 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                    onClick={() => handleRemoveSpec(index)}
+                                    title="Xóa thông số này"
+                                  >
+                                    ✕
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  <div className="flex justify-between items-center mt-3">
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 text-sm font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                      onClick={() => handleAddSpec()}
+                    >
+                      + Thêm thông số mới
+                    </button>
+
+                    <div className="text-xs text-gray-500">
+                      Đã cấu hình <strong>{specs.filter((s) => s.key?.trim()).length}</strong> thông số.
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="md:col-span-12">
+            <label className={labelCls}>Description</label>
+            <textarea className={inputCls} rows={4} name="description" value={form.description} onChange={handleChange}></textarea>
+          </div>
+        </div>
+        <div className="mt-6 flex gap-2">
+          <button
+            className="px-5 py-2.5 rounded-xl font-medium bg-primary hover:bg-primary-hover text-white transition-colors disabled:opacity-60"
+            type="submit"
+            disabled={uploading || uploadGallery}
+          >
+            {submitLabel}
+          </button>
+        </div>
+      </form>
+
+      <ConfirmModal
+        isOpen={Boolean(confirmConfig)}
+        title={confirmConfig?.title || 'Xác nhận xóa'}
+        message={confirmConfig?.message}
+        confirmText={confirmConfig?.confirmText || 'Xóa'}
+        confirmVariant={confirmConfig?.confirmVariant || 'danger'}
+        onClose={() => setConfirmConfig(null)}
+        onConfirm={confirmConfig?.onConfirm}
+      />
     </>
   );
 }

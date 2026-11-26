@@ -56,22 +56,22 @@ function AdminUsers() {
   }, [totalPages, currentPage]);
 
   return (
-    <main className="container py-5">
-      <div className="mb-4">
-        <h1 className="section-title mb-1">Registered Users</h1>
-        <p className="text-secondary mb-0">Quản lý và xem danh sách người dùng trong hệ thống.</p>
+    <main className="container py-10">
+      <div className="mb-6">
+        <h1 className="section-title text-3xl mb-1">Registered Users</h1>
+        <p className="text-gray-500 mb-0">Quản lý và xem danh sách người dùng trong hệ thống.</p>
       </div>
 
       <ErrorMessage message={error} />
 
       {/* Bộ lọc tìm kiếm & Role */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body">
-          <div className="row g-3">
-            <div className="col-12 col-md-8">
-              <label className="form-label small fw-medium text-secondary">Tìm kiếm người dùng</label>
+      <div className="bg-white rounded-2xl border-0 shadow-sm mb-6">
+        <div className="p-5">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div className="md:col-span-8">
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">Tìm kiếm người dùng</label>
               <input
-                className="form-control"
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                 value={keyword}
                 onChange={(e) => {
                   setKeyword(e.target.value);
@@ -80,10 +80,10 @@ function AdminUsers() {
                 placeholder="Tìm theo ID, họ tên, email hoặc vai trò..."
               />
             </div>
-            <div className="col-12 col-md-4">
-              <label className="form-label small fw-medium text-secondary">Lọc theo vai trò</label>
+            <div className="md:col-span-4">
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">Lọc theo vai trò</label>
               <select
-                className="form-select"
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                 value={roleFilter}
                 onChange={(e) => {
                   setRoleFilter(e.target.value);
@@ -102,25 +102,31 @@ function AdminUsers() {
       {loading ? (
         <Loading />
       ) : (
-        <div className="bg-white rounded-4 shadow-sm overflow-hidden">
-          <div className="table-responsive">
-            <table className="table align-middle mb-0 table-hover">
-              <thead className="table-light">
+        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left align-middle">
+              <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
                 <tr>
-                  <th style={{ width: '60px' }} className="text-center">ID</th>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Role</th>
+                  <th style={{ width: '60px' }} className="px-4 py-3 text-center font-semibold">ID</th>
+                  <th className="px-4 py-3 font-semibold">Name</th>
+                  <th className="px-4 py-3 font-semibold">Email</th>
+                  <th className="px-4 py-3 font-semibold">Role</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-gray-100">
                 {paginatedUsers.map((user) => (
-                  <tr key={user.id}>
-                    <td className="text-center fw-medium text-secondary">#{user.id}</td>
-                    <td className="fw-semibold">{user.name}</td>
-                    <td>{user.email}</td>
-                    <td>
-                      <span className={`badge ${user.role === 'ADMIN' ? 'text-bg-dark' : 'text-bg-primary'}`}>
+                  <tr key={user.id} className="hover:bg-gray-50/80 transition-colors">
+                    <td className="px-4 py-3 text-center font-medium text-gray-500">#{user.id}</td>
+                    <td className="px-4 py-3 font-semibold text-gray-900">{user.name}</td>
+                    <td className="px-4 py-3 text-gray-700">{user.email}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-block px-2.5 py-0.5 rounded-md text-xs font-semibold ${
+                          user.role === 'ADMIN'
+                            ? 'bg-gray-900 text-white'
+                            : 'bg-primary text-white'
+                        }`}
+                      >
                         {user.role}
                       </span>
                     </td>
@@ -128,7 +134,7 @@ function AdminUsers() {
                 ))}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan="4" className="text-center py-4 text-secondary">
+                    <td colSpan={4} className="text-center py-8 text-gray-500">
                       Không tìm thấy người dùng nào.
                     </td>
                   </tr>
@@ -138,7 +144,7 @@ function AdminUsers() {
           </div>
 
           {filtered.length > 0 && (
-            <div className="border-top p-3 bg-white">
+            <div className="border-t border-gray-100 p-4 bg-white">
               <Pagination
                 currentPage={validCurrentPage}
                 totalItems={filtered.length}

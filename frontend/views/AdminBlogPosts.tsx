@@ -49,12 +49,13 @@ function AdminBlogPosts() {
   const [categoryFilter, setCategoryFilter] = useState('');
 
   // Form & Modal
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState<any>(emptyForm);
   const [tagInput, setTagInput] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState('editor'); // 'editor' | 'preview'
   const [postToDelete, setPostToDelete] = useState(null);
+  const [openDropdownId, setOpenDropdownId] = useState(null);
 
   // States
   const [loading, setLoading] = useState(true);
@@ -62,6 +63,14 @@ function AdminBlogPosts() {
   const [uploading, setUploading] = useState(false);
   const [notify, setNotify] = useState(null);
   const toastTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = () => {
+      setOpenDropdownId(null);
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
 
   const showNotify = (message, type = 'success') => {
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
@@ -223,6 +232,7 @@ function AdminBlogPosts() {
   };
 
   const handleQuickStatusChange = async (post, newStatus) => {
+    setOpenDropdownId(null);
     try {
       await updateBlogPostStatus(post.id, newStatus);
       showNotify(`Đã chuyển trạng thái sang "${newStatus}".`);
@@ -247,37 +257,63 @@ function AdminBlogPosts() {
   const statusBadge = (st) => {
     switch (st) {
       case 'published':
-        return <span className="badge bg-success">Đã xuất bản</span>;
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-600 text-white">
+            Đã xuất bản
+          </span>
+        );
       case 'archived':
-        return <span className="badge bg-secondary">Lưu trữ</span>;
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-gray-500 text-white">
+            Lưu trữ
+          </span>
+        );
       default:
-        return <span className="badge bg-warning text-dark">Bản nháp</span>;
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-400 text-gray-900">
+            Bản nháp
+          </span>
+        );
     }
   };
 
   return (
-    <main className="container-fluid py-4 px-lg-5">
+    <main className="w-full py-6 px-4 lg:px-10">
       <ToastNotify notify={notify} />
 
       {/* Header & Subnav */}
-      <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+      <div className="flex flex-wrap justify-between items-center mb-6 gap-3">
         <div>
-          <h1 className="h3 fw-bold mb-1">Quản lý Blog & Tin tức</h1>
+          <h1 className="text-2xl font-bold mb-1">Quản lý Blog & Tin tức</h1>
           <nav aria-label="breadcrumb">
-            <ol className="breadcrumb mb-0 small">
-              <li className="breadcrumb-item"><Link to="/admin">Admin</Link></li>
-              <li className="breadcrumb-item active">Bài viết blog</li>
+            <ol className="flex items-center gap-1.5 mb-0 text-xs text-gray-500 list-none p-0">
+              <li>
+                <Link to="/admin" className="text-primary hover:underline">
+                  Admin
+                </Link>
+              </li>
+              <li>/</li>
+              <li className="text-gray-600">Bài viết blog</li>
             </ol>
           </nav>
         </div>
-        <div className="d-flex gap-2">
-          <Link to="/admin/blog/categories" className="btn btn-outline-secondary">
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/admin/blog/categories"
+            className="px-3.5 py-2 text-sm font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+          >
             📁 Quản lý Danh mục
           </Link>
-          <Link to="/admin/blog/authors" className="btn btn-outline-secondary">
+          <Link
+            to="/admin/blog/authors"
+            className="px-3.5 py-2 text-sm font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+          >
             ✍️ Quản lý Tác giả
           </Link>
-          <button className="btn btn-primary" onClick={handleOpenAdd}>
+          <button
+            className="px-4 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors"
+            onClick={handleOpenAdd}
+          >
             ➕ Viết bài mới
           </button>
         </div>
@@ -285,65 +321,53 @@ function AdminBlogPosts() {
 
       {/* Stats Cards */}
       {stats && (
-        <div className="row g-3 mb-4">
-          <div className="col-6 col-md-4 col-xl-2">
-            <div className="card shadow-sm border-0 text-center p-3">
-              <div className="text-secondary small">Tổng bài viết</div>
-              <div className="fs-4 fw-bold text-dark">{stats.totalPosts}</div>
-            </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-6">
+          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
+            <div className="text-gray-500 text-xs">Tổng bài viết</div>
+            <div className="text-2xl font-bold text-gray-900 mt-1">{stats.totalPosts}</div>
           </div>
-          <div className="col-6 col-md-4 col-xl-2">
-            <div className="card shadow-sm border-0 text-center p-3">
-              <div className="text-success small">Đã xuất bản</div>
-              <div className="fs-4 fw-bold text-success">{stats.publishedPosts}</div>
-            </div>
+          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
+            <div className="text-emerald-600 text-xs">Đã xuất bản</div>
+            <div className="text-2xl font-bold text-emerald-600 mt-1">{stats.publishedPosts}</div>
           </div>
-          <div className="col-6 col-md-4 col-xl-2">
-            <div className="card shadow-sm border-0 text-center p-3">
-              <div className="text-warning small">Bản nháp</div>
-              <div className="fs-4 fw-bold text-warning">{stats.draftPosts}</div>
-            </div>
+          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
+            <div className="text-amber-500 text-xs">Bản nháp</div>
+            <div className="text-2xl font-bold text-amber-500 mt-1">{stats.draftPosts}</div>
           </div>
-          <div className="col-6 col-md-4 col-xl-2">
-            <div className="card shadow-sm border-0 text-center p-3">
-              <div className="text-info small">Lượt xem</div>
-              <div className="fs-4 fw-bold text-info">{stats.totalViews}</div>
-            </div>
+          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
+            <div className="text-sky-500 text-xs">Lượt xem</div>
+            <div className="text-2xl font-bold text-sky-500 mt-1">{stats.totalViews}</div>
           </div>
-          <div className="col-6 col-md-4 col-xl-2">
-            <div className="card shadow-sm border-0 text-center p-3">
-              <div className="text-primary small">Lượt chia sẻ</div>
-              <div className="fs-4 fw-bold text-primary">{stats.totalShares}</div>
-            </div>
+          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
+            <div className="text-primary text-xs">Lượt chia sẻ</div>
+            <div className="text-2xl font-bold text-primary mt-1">{stats.totalShares}</div>
           </div>
-          <div className="col-6 col-md-4 col-xl-2">
-            <div className="card shadow-sm border-0 text-center p-3">
-              <div className="text-secondary small">Danh mục blog</div>
-              <div className="fs-4 fw-bold text-dark">{stats.totalCategories}</div>
-            </div>
+          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
+            <div className="text-gray-500 text-xs">Danh mục blog</div>
+            <div className="text-2xl font-bold text-gray-900 mt-1">{stats.totalCategories}</div>
           </div>
         </div>
       )}
 
       {/* Filters */}
-      <div className="card shadow-sm border-0 mb-4">
-        <div className="card-body p-3">
-          <form className="row g-3 align-items-center" onSubmit={handleSearchSubmit}>
-            <div className="col-md-4">
-              <div className="input-group">
-                <span className="input-group-text bg-white">🔍</span>
+      <div className="bg-white rounded-2xl shadow-sm border-0 mb-6">
+        <div className="p-4">
+          <form className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center" onSubmit={handleSearchSubmit}>
+            <div className="md:col-span-4">
+              <div className="flex items-center border border-gray-300 rounded-xl bg-white overflow-hidden focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
+                <span className="px-3 py-2 bg-white text-gray-400">🔍</span>
                 <input
                   type="text"
-                  className="form-control"
+                  className="w-full pr-3 py-2 bg-white text-gray-900 focus:outline-none text-sm"
                   placeholder="Tìm theo tiêu đề, slug..."
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                 />
               </div>
             </div>
-            <div className="col-md-3">
+            <div className="md:col-span-3">
               <select
-                className="form-select"
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
               >
@@ -355,9 +379,9 @@ function AdminBlogPosts() {
                 ))}
               </select>
             </div>
-            <div className="col-md-3">
+            <div className="md:col-span-3">
               <select
-                className="form-select"
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
@@ -367,14 +391,17 @@ function AdminBlogPosts() {
                 <option value="archived">Lưu trữ (Archived)</option>
               </select>
             </div>
-            <div className="col-md-2 d-flex gap-2">
-              <button type="submit" className="btn btn-primary w-100">
+            <div className="md:col-span-2 flex gap-2">
+              <button
+                type="submit"
+                className="w-full px-4 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors"
+              >
                 Lọc
               </button>
               {(keyword || categoryFilter || statusFilter) && (
                 <button
                   type="button"
-                  className="btn btn-light"
+                  className="px-3 py-2 text-sm font-medium rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors"
                   onClick={() => {
                     setKeyword('');
                     setCategoryFilter('');
@@ -390,142 +417,165 @@ function AdminBlogPosts() {
       </div>
 
       {/* Table */}
-      <div className="card shadow-sm border-0">
-        <div className="card-body p-0">
+      <div className="bg-white rounded-2xl shadow-sm border-0">
+        <div className="p-0">
           {loading ? (
-            <div className="py-5 text-center">
+            <div className="py-12 text-center">
               <Loading message="Đang tải danh sách bài viết..." />
             </div>
           ) : posts.length === 0 ? (
-            <div className="py-5 text-center text-muted">
-              <div className="fs-1 mb-2">📝</div>
-              <h5>Chưa có bài viết nào phù hợp</h5>
-              <p className="small mb-3">Hãy tạo bài viết mới để bắt đầu xây dựng nội dung cho blog!</p>
-              <button className="btn btn-primary btn-sm" onClick={handleOpenAdd}>
+            <div className="py-12 text-center text-gray-400">
+              <div className="text-4xl mb-2">📝</div>
+              <h5 className="text-lg font-semibold text-gray-700">Chưa có bài viết nào phù hợp</h5>
+              <p className="text-xs mb-4">Hãy tạo bài viết mới để bắt đầu xây dựng nội dung cho blog!</p>
+              <button
+                className="px-3.5 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors"
+                onClick={handleOpenAdd}
+              >
                 Tạo bài viết đầu tiên
               </button>
             </div>
           ) : (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle mb-0">
-                <thead className="table-light">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left align-middle">
+                <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
                   <tr>
-                    <th style={{ width: '80px' }}>Ảnh</th>
-                    <th>Tiêu đề & Slug</th>
-                    <th>Danh mục</th>
-                    <th>Tác giả</th>
-                    <th className="text-center">Lượt xem / Share</th>
-                    <th>Trạng thái</th>
-                    <th>Ngày đăng</th>
-                    <th className="text-end" style={{ width: '150px' }}>Thao tác</th>
+                    <th style={{ width: '80px' }} className="px-4 py-3 font-semibold">Ảnh</th>
+                    <th className="px-4 py-3 font-semibold">Tiêu đề & Slug</th>
+                    <th className="px-4 py-3 font-semibold">Danh mục</th>
+                    <th className="px-4 py-3 font-semibold">Tác giả</th>
+                    <th className="px-4 py-3 font-semibold text-center">Lượt xem / Share</th>
+                    <th className="px-4 py-3 font-semibold">Trạng thái</th>
+                    <th className="px-4 py-3 font-semibold">Ngày đăng</th>
+                    <th className="px-4 py-3 font-semibold text-right" style={{ width: '150px' }}>Thao tác</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-gray-100">
                   {posts.map((post) => (
-                    <tr key={post.id}>
-                      <td>
+                    <tr key={post.id} className="hover:bg-gray-50/80 transition-colors">
+                      <td className="px-4 py-3">
                         <img
                           src={resolveImageUrl(post.thumbnailUrl) || 'https://via.placeholder.com/80x60?text=No+Image'}
                           alt={post.title}
-                          className="rounded object-fit-cover"
+                          className="rounded-lg object-cover"
                           style={{ width: '70px', height: '48px', objectFit: 'cover' }}
-                          onError={(e) => {
+                          onError={(e: any) => {
                             e.target.src = 'https://via.placeholder.com/80x60?text=No+Image';
                           }}
                         />
                       </td>
-                      <td>
-                        <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: '320px' }}>
+                      <td className="px-4 py-3">
+                        <div className="font-semibold text-gray-900 truncate" style={{ maxWidth: '320px' }}>
                           {post.title}
                         </div>
-                        <div className="text-muted small text-truncate" style={{ maxWidth: '320px' }}>
+                        <div className="text-gray-400 text-xs truncate" style={{ maxWidth: '320px' }}>
                           /{post.slug}
                         </div>
                         {post.tags && post.tags.length > 0 && (
-                          <div className="d-flex flex-wrap gap-1 mt-1">
+                          <div className="flex flex-wrap gap-1 mt-1">
                             {post.tags.map((t) => (
-                              <span key={t.id} className="badge bg-light text-dark border small" style={{ fontSize: '10px' }}>
+                              <span
+                                key={t.id}
+                                className="inline-block px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 border border-gray-200"
+                                style={{ fontSize: '10px' }}
+                              >
                                 #{t.name}
                               </span>
                             ))}
                           </div>
                         )}
                       </td>
-                      <td>
-                        <span className="badge bg-info-subtle text-info-emphasis">
+                      <td className="px-4 py-3">
+                        <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-sky-50 text-sky-800">
                           {post.category?.name || 'Chưa phân loại'}
                         </span>
                       </td>
-                      <td>
-                        <div className="d-flex align-items-center gap-2">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
                           {post.author?.avatarUrl ? (
                             <img
                               src={resolveImageUrl(post.author.avatarUrl)}
                               alt={post.author.name}
-                              className="rounded-circle"
+                              className="rounded-full"
                               style={{ width: '24px', height: '24px', objectFit: 'cover' }}
                             />
                           ) : (
-                            <span className="text-muted small">👤</span>
+                            <span className="text-gray-400 text-xs">👤</span>
                           )}
-                          <span className="small">{post.author?.name || 'Ẩn danh'}</span>
+                          <span className="text-xs text-gray-700">{post.author?.name || 'Ẩn danh'}</span>
                         </div>
                       </td>
-                      <td className="text-center">
-                        <span className="small text-muted me-2" title="Lượt xem">👁️ {post.viewCount || 0}</span>
-                        <span className="small text-muted" title="Lượt chia sẻ">🔗 {post.shareCount || 0}</span>
+                      <td className="px-4 py-3 text-center">
+                        <span className="text-xs text-gray-500 mr-2" title="Lượt xem">
+                          👁️ {post.viewCount || 0}
+                        </span>
+                        <span className="text-xs text-gray-500" title="Lượt chia sẻ">
+                          🔗 {post.shareCount || 0}
+                        </span>
                       </td>
-                      <td>
-                        <div className="dropdown">
+                      <td className="px-4 py-3">
+                        <div
+                          className="relative inline-block"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <button
-                            className="btn btn-sm btn-link p-0 text-decoration-none dropdown-toggle"
+                            className="p-0 bg-transparent border-0 inline-flex items-center gap-1 cursor-pointer"
                             type="button"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
+                            onClick={() =>
+                              setOpenDropdownId((prev) => (prev === post.id ? null : post.id))
+                            }
                           >
                             {statusBadge(post.status)}
+                            <svg className="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            </svg>
                           </button>
-                          <ul className="dropdown-menu shadow-sm">
-                            <li>
-                              <button
-                                className="dropdown-item small"
-                                onClick={() => handleQuickStatusChange(post, 'published')}
-                              >
-                                ✅ Xuất bản ngay
-                              </button>
-                            </li>
-                            <li>
-                              <button
-                                className="dropdown-item small"
-                                onClick={() => handleQuickStatusChange(post, 'draft')}
-                              >
-                                ⏳ Chuyển thành nháp
-                              </button>
-                            </li>
-                            <li>
-                              <button
-                                className="dropdown-item small"
-                                onClick={() => handleQuickStatusChange(post, 'archived')}
-                              >
-                                📦 Lưu trữ (Ẩn)
-                              </button>
-                            </li>
-                          </ul>
+                          {openDropdownId === post.id && (
+                            <ul className="absolute left-0 mt-1 w-44 bg-white rounded-xl shadow-lg border border-gray-200 py-1 z-30 list-none m-0">
+                              <li>
+                                <button
+                                  type="button"
+                                  className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-100"
+                                  onClick={() => handleQuickStatusChange(post, 'published')}
+                                >
+                                  ✅ Xuất bản ngay
+                                </button>
+                              </li>
+                              <li>
+                                <button
+                                  type="button"
+                                  className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-100"
+                                  onClick={() => handleQuickStatusChange(post, 'draft')}
+                                >
+                                  ⏳ Chuyển thành nháp
+                                </button>
+                              </li>
+                              <li>
+                                <button
+                                  type="button"
+                                  className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-100"
+                                  onClick={() => handleQuickStatusChange(post, 'archived')}
+                                >
+                                  📦 Lưu trữ (Ẩn)
+                                </button>
+                              </li>
+                            </ul>
+                          )}
                         </div>
                       </td>
-                      <td className="small text-muted">
+                      <td className="px-4 py-3 text-xs text-gray-500">
                         {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('vi-VN') : '—'}
                       </td>
-                      <td className="text-end">
+                      <td className="px-4 py-3 text-right">
                         <button
-                          className="btn btn-outline-primary btn-sm me-1"
+                          className="px-2.5 py-1.5 text-xs rounded-xl border border-primary text-primary hover:bg-primary hover:text-white mr-1 transition-colors"
                           onClick={() => handleOpenEdit(post)}
                           title="Chỉnh sửa"
                         >
                           ✏️
                         </button>
                         <button
-                          className="btn btn-outline-danger btn-sm"
+                          className="px-2.5 py-1.5 text-xs rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
                           onClick={() => setPostToDelete(post)}
                           title="Xóa bài viết"
                         >
@@ -541,8 +591,8 @@ function AdminBlogPosts() {
         </div>
 
         {totalPages > 1 && (
-          <div className="card-footer bg-white border-0 py-3 d-flex justify-content-between align-items-center">
-            <div className="small text-muted">
+          <div className="bg-white border-t border-gray-100 py-3 px-4 flex justify-between items-center rounded-b-2xl">
+            <div className="text-xs text-gray-500">
               Hiển thị {posts.length} trên tổng số {totalElements} bài viết
             </div>
             <Pagination
@@ -557,296 +607,328 @@ function AdminBlogPosts() {
       {/* Modal Thêm / Sửa bài viết */}
       {showModal && (
         <div
-          className="modal show d-block"
-          tabIndex="-1"
-          style={{ backgroundColor: 'rgba(0,0,0,0.5)', overflowY: 'auto' }}
+          className="fixed inset-0 flex items-center justify-center p-3 md:p-4"
+          tabIndex={-1}
+          style={{ backgroundColor: 'rgba(0,0,0,0.5)', overflowY: 'auto', zIndex: 1055 }}
         >
-          <div className="modal-dialog modal-xl modal-dialog-scrollable my-3 my-md-4">
+          <div className="w-full max-w-6xl my-3 md:my-4">
             <form
-              className="modal-content"
+              className="bg-white rounded-2xl shadow-xl flex flex-col overflow-hidden"
               onSubmit={handleSubmitForm}
               style={{ maxHeight: 'calc(100vh - 3rem)' }}
             >
-              <div className="modal-header flex-shrink-0">
-                <h5 className="modal-title fw-bold">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+                <h5 className="text-lg font-bold mb-0">
                   {editingId ? '✏️ Chỉnh sửa bài viết' : '➕ Tạo bài viết mới'}
                 </h5>
                 <button
                   type="button"
-                  className="btn-close"
+                  className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
                   onClick={() => setShowModal(false)}
                   disabled={saving}
-                ></button>
+                >
+                  ✕
+                </button>
               </div>
 
-              <div className="modal-body" style={{ overflowY: 'auto' }}>
-                <div className="row g-3">
-                    {/* Tiêu đề & Slug */}
-                    <div className="col-md-8">
-                      <label className="form-label fw-semibold">
-                        Tiêu đề bài viết <span className="text-danger">*</span>
-                      </label>
+              <div className="p-6 overflow-y-auto">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                  {/* Tiêu đề & Slug */}
+                  <div className="md:col-span-8">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Tiêu đề bài viết <span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      placeholder="VD: Đánh giá chi tiết MacBook Pro M3..."
+                      value={form.title}
+                      onChange={(e) => setForm({ ...form, title: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-4">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Đường dẫn tĩnh (Slug)
+                    </label>
+                    <input
+                      type="text"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      placeholder="Tự động tạo nếu để trống"
+                      value={form.slug}
+                      onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                    />
+                  </div>
+
+                  {/* Danh mục & Tác giả */}
+                  <div className="md:col-span-4">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Danh mục <span className="text-red-600">*</span>
+                    </label>
+                    <select
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      value={form.categoryId}
+                      onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+                      required
+                    >
+                      <option value="">-- Chọn danh mục --</option>
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-4">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Tác giả</label>
+                    <select
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      value={form.authorId}
+                      onChange={(e) => setForm({ ...form, authorId: e.target.value })}
+                    >
+                      <option value="">-- Chọn tác giả --</option>
+                      {authors.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Thời gian đọc</label>
+                    <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
+                      <input
+                        type="number"
+                        className="w-full px-3 py-2 bg-white text-gray-900 focus:outline-none"
+                        min="1"
+                        max="120"
+                        value={form.readMinutes}
+                        onChange={(e) => setForm({ ...form, readMinutes: e.target.value })}
+                      />
+                      <span className="px-3 py-2 bg-gray-50 text-gray-500 text-sm border-l border-gray-300">
+                        phút
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Trạng thái</label>
+                    <select
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      value={form.status}
+                      onChange={(e) => setForm({ ...form, status: e.target.value })}
+                    >
+                      <option value="draft">Bản nháp</option>
+                      <option value="published">Xuất bản</option>
+                      <option value="archived">Lưu trữ</option>
+                    </select>
+                  </div>
+
+                  {/* Thumbnail URL & Upload */}
+                  <div className="md:col-span-8">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Ảnh đại diện (Thumbnail)
+                    </label>
+                    <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
                       <input
                         type="text"
-                        className="form-control"
-                        placeholder="VD: Đánh giá chi tiết MacBook Pro M3..."
-                        value={form.title}
-                        onChange={(e) => setForm({ ...form, title: e.target.value })}
-                        required
+                        className="w-full px-3 py-2 bg-white text-gray-900 focus:outline-none"
+                        placeholder="Dán URL ảnh hoặc chọn file tải lên..."
+                        value={form.thumbnailUrl}
+                        onChange={(e) => setForm({ ...form, thumbnailUrl: e.target.value })}
                       />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label fw-semibold">Đường dẫn tĩnh (Slug)</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Tự động tạo nếu để trống"
-                        value={form.slug}
-                        onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                      />
-                    </div>
-
-                    {/* Danh mục & Tác giả */}
-                    <div className="col-md-4">
-                      <label className="form-label fw-semibold">
-                        Danh mục <span className="text-danger">*</span>
+                      <label className="px-3.5 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm font-medium border-l border-gray-300 cursor-pointer whitespace-nowrap mb-0">
+                        {uploading ? 'Đang tải...' : '📁 Tải lên'}
+                        <input
+                          type="file"
+                          hidden
+                          accept="image/*"
+                          onChange={handleUploadImage}
+                          disabled={uploading}
+                        />
                       </label>
-                      <select
-                        className="form-select"
-                        value={form.categoryId}
-                        onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-                        required
-                      >
-                        <option value="">-- Chọn danh mục --</option>
-                        {categories.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
                     </div>
+                  </div>
 
-                    <div className="col-md-4">
-                      <label className="form-label fw-semibold">Tác giả</label>
-                      <select
-                        className="form-select"
-                        value={form.authorId}
-                        onChange={(e) => setForm({ ...form, authorId: e.target.value })}
-                      >
-                        <option value="">-- Chọn tác giả --</option>
-                        {authors.map((a) => (
-                          <option key={a.id} value={a.id}>
-                            {a.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                  <div className="md:col-span-4">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Ngày xuất bản</label>
+                    <input
+                      type="datetime-local"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      value={form.publishedAt}
+                      onChange={(e) => setForm({ ...form, publishedAt: e.target.value })}
+                    />
+                  </div>
 
-                    <div className="col-md-2">
-                      <label className="form-label fw-semibold">Thời gian đọc</label>
-                      <div className="input-group">
-                        <input
-                          type="number"
-                          className="form-control"
-                          min="1"
-                          max="120"
-                          value={form.readMinutes}
-                          onChange={(e) => setForm({ ...form, readMinutes: e.target.value })}
+                  {/* Preview Thumbnail nếu có */}
+                  {form.thumbnailUrl && (
+                    <div className="md:col-span-12">
+                      <div className="flex items-center gap-3 p-2.5 bg-gray-50 rounded-xl">
+                        <img
+                          src={resolveImageUrl(form.thumbnailUrl)}
+                          alt="Preview thumbnail"
+                          className="rounded-lg"
+                          style={{ width: '120px', height: '70px', objectFit: 'cover' }}
                         />
-                        <span className="input-group-text">phút</span>
-                      </div>
-                    </div>
-
-                    <div className="col-md-2">
-                      <label className="form-label fw-semibold">Trạng thái</label>
-                      <select
-                        className="form-select"
-                        value={form.status}
-                        onChange={(e) => setForm({ ...form, status: e.target.value })}
-                      >
-                        <option value="draft">Bản nháp</option>
-                        <option value="published">Xuất bản</option>
-                        <option value="archived">Lưu trữ</option>
-                      </select>
-                    </div>
-
-                    {/* Thumbnail URL & Upload */}
-                    <div className="col-md-8">
-                      <label className="form-label fw-semibold">Ảnh đại diện (Thumbnail)</label>
-                      <div className="input-group">
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Dán URL ảnh hoặc chọn file tải lên..."
-                          value={form.thumbnailUrl}
-                          onChange={(e) => setForm({ ...form, thumbnailUrl: e.target.value })}
-                        />
-                        <label className="btn btn-outline-secondary mb-0">
-                          {uploading ? 'Đang tải...' : '📁 Tải lên'}
-                          <input
-                            type="file"
-                            hidden
-                            accept="image/*"
-                            onChange={handleUploadImage}
-                            disabled={uploading}
-                          />
-                        </label>
-                      </div>
-                    </div>
-
-                    <div className="col-md-4">
-                      <label className="form-label fw-semibold">Ngày xuất bản</label>
-                      <input
-                        type="datetime-local"
-                        className="form-control"
-                        value={form.publishedAt}
-                        onChange={(e) => setForm({ ...form, publishedAt: e.target.value })}
-                      />
-                    </div>
-
-                    {/* Preview Thumbnail nếu có */}
-                    {form.thumbnailUrl && (
-                      <div className="col-12">
-                        <div className="d-flex align-items-center gap-3 p-2 bg-light rounded">
-                          <img
-                            src={resolveImageUrl(form.thumbnailUrl)}
-                            alt="Preview thumbnail"
-                            className="rounded"
-                            style={{ width: '120px', height: '70px', objectFit: 'cover' }}
-                          />
-                          <div className="small text-muted">
-                            Ảnh đại diện hiển thị ở danh sách bài viết và đầu trang chi tiết.
-                          </div>
+                        <div className="text-xs text-gray-500">
+                          Ảnh đại diện hiển thị ở danh sách bài viết và đầu trang chi tiết.
                         </div>
                       </div>
-                    )}
-
-                    {/* Tóm tắt */}
-                    <div className="col-12">
-                      <label className="form-label fw-semibold">Tóm tắt ngắn (Excerpt)</label>
-                      <textarea
-                        className="form-control"
-                        rows="2"
-                        placeholder="Một vài câu mô tả ngắn gọn về bài viết để thu hút người đọc..."
-                        value={form.excerpt}
-                        onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
-                      ></textarea>
                     </div>
+                  )}
 
-                    {/* Tags */}
-                    <div className="col-12">
-                      <label className="form-label fw-semibold">Thẻ Tags</label>
-                      <div className="d-flex flex-wrap gap-2 mb-2">
-                        {form.tagNames.map((tag) => (
-                          <span key={tag} className="badge bg-primary-subtle text-primary-emphasis d-flex align-items-center gap-1">
-                            #{tag}
-                            <button
-                              type="button"
-                              className="btn-close btn-close-white"
-                              style={{ fontSize: '8px' }}
-                              onClick={() => handleRemoveTag(tag)}
-                            ></button>
-                          </span>
-                        ))}
+                  {/* Tóm tắt */}
+                  <div className="md:col-span-12">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Tóm tắt ngắn (Excerpt)
+                    </label>
+                    <textarea
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      rows={2}
+                      placeholder="Một vài câu mô tả ngắn gọn về bài viết để thu hút người đọc..."
+                      value={form.excerpt}
+                      onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+                    ></textarea>
+                  </div>
+
+                  {/* Tags */}
+                  <div className="md:col-span-12">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Thẻ Tags</label>
+                    <div className="flex flex-wrap gap-2 mb-2">
+                      {form.tagNames.map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-50 text-blue-800"
+                        >
+                          #{tag}
+                          <button
+                            type="button"
+                            className="text-blue-600 hover:text-blue-900 font-bold"
+                            onClick={() => handleRemoveTag(tag)}
+                          >
+                            ✕
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                    <div
+                      className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white"
+                      style={{ maxWidth: '350px' }}
+                    >
+                      <input
+                        type="text"
+                        className="w-full px-3 py-1.5 text-sm bg-white text-gray-900 focus:outline-none"
+                        placeholder="Nhập thẻ tag và bấm Thêm..."
+                        value={tagInput}
+                        onChange={(e) => setTagInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddTag();
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="px-3 py-1.5 text-sm font-medium bg-gray-50 hover:bg-gray-100 text-gray-700 border-l border-gray-300"
+                        onClick={handleAddTag}
+                      >
+                        Thêm
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Nội dung bài viết */}
+                  <div className="md:col-span-12">
+                    <div className="flex flex-wrap justify-between items-center mb-2 gap-2">
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-0">
+                          Nội dung bài viết (Trình soạn thảo trực quan) <span className="text-red-600">*</span>
+                        </label>
+                        <div className="text-xs text-gray-500">
+                          Soạn thảo trực quan theo chuẩn CKEditor 5: định dạng chữ, chèn ảnh, bảng biểu, liên kết, danh sách hoặc nhấn nút <code className="bg-gray-100 px-1 rounded">&lt;&gt; Source</code> để xem/sửa mã HTML.
+                        </div>
                       </div>
-                      <div className="input-group" style={{ maxWidth: '350px' }}>
-                        <input
-                          type="text"
-                          className="form-control form-control-sm"
-                          placeholder="Nhập thẻ tag và bấm Thêm..."
-                          value={tagInput}
-                          onChange={(e) => setTagInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              handleAddTag();
-                            }
-                          }}
-                        />
-                        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={handleAddTag}>
-                          Thêm
+                      <div className="inline-flex rounded-xl overflow-hidden border border-primary">
+                        <button
+                          type="button"
+                          className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                            activeTab === 'editor'
+                              ? 'bg-primary text-white'
+                              : 'bg-white text-primary hover:bg-blue-50'
+                          }`}
+                          onClick={() => setActiveTab('editor')}
+                        >
+                          ✏️ Soạn thảo (CKEditor 5)
+                        </button>
+                        <button
+                          type="button"
+                          className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                            activeTab === 'preview'
+                              ? 'bg-primary text-white'
+                              : 'bg-white text-primary hover:bg-blue-50'
+                          }`}
+                          onClick={() => setActiveTab('preview')}
+                        >
+                          👁️ Xem trước giao diện
                         </button>
                       </div>
                     </div>
 
-                    {/* Nội dung bài viết */}
-                    <div className="col-12">
-                      <div className="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
-                        <div>
-                          <label className="form-label fw-semibold mb-0">
-                            Nội dung bài viết (Trình soạn thảo trực quan) <span className="text-danger">*</span>
-                          </label>
-                          <div className="small text-muted">
-                            Soạn thảo trực quan theo chuẩn CKEditor 5: định dạng chữ, chèn ảnh, bảng biểu, liên kết, danh sách hoặc nhấn nút <code>&lt;&gt; Source</code> để xem/sửa mã HTML.
-                          </div>
-                        </div>
-                        <div className="btn-group btn-group-sm">
-                          <button
-                            type="button"
-                            className={`btn ${activeTab === 'editor' ? 'btn-primary' : 'btn-outline-primary'}`}
-                            onClick={() => setActiveTab('editor')}
-                          >
-                            ✏️ Soạn thảo (CKEditor 5)
-                          </button>
-                          <button
-                            type="button"
-                            className={`btn ${activeTab === 'preview' ? 'btn-primary' : 'btn-outline-primary'}`}
-                            onClick={() => setActiveTab('preview')}
-                          >
-                            👁️ Xem trước giao diện
-                          </button>
-                        </div>
+                    {activeTab === 'editor' ? (
+                      <RichTextEditor
+                        value={form.content}
+                        onChange={(content) => setForm((prev) => ({ ...prev, content }))}
+                        onImageUpload={async (file) => {
+                          const data = await uploadBlogImage(file);
+                          return { url: resolveImageUrl(data.url) };
+                        }}
+                        placeholder="Bắt đầu viết nội dung bài viết tại đây. Bạn có thể định dạng tiêu đề, bôi đậm, thêm hình ảnh, bảng biểu, danh sách trực tiếp..."
+                        minHeight="420px"
+                      />
+                    ) : (
+                      <div
+                        className="border border-gray-200 rounded-xl p-6 bg-white"
+                        style={{ minHeight: '420px', maxHeight: '550px', overflowY: 'auto' }}
+                      >
+                        {form.content ? (
+                          <div
+                            className="blog-content-preview"
+                            dangerouslySetInnerHTML={{ __html: form.content }}
+                          />
+                        ) : (
+                          <span className="text-gray-400 italic">Chưa có nội dung để xem trước...</span>
+                        )}
                       </div>
-
-                      {activeTab === 'editor' ? (
-                        <RichTextEditor
-                          value={form.content}
-                          onChange={(content) => setForm((prev) => ({ ...prev, content }))}
-                          onImageUpload={async (file) => {
-                            const data = await uploadBlogImage(file);
-                            return { url: resolveImageUrl(data.url) };
-                          }}
-                          placeholder="Bắt đầu viết nội dung bài viết tại đây. Bạn có thể định dạng tiêu đề, bôi đậm, thêm hình ảnh, bảng biểu, danh sách trực tiếp..."
-                          minHeight="420px"
-                        />
-                      ) : (
-                        <div
-                          className="border rounded p-4 bg-white"
-                          style={{ minHeight: '420px', maxHeight: '550px', overflowY: 'auto' }}
-                        >
-                          {form.content ? (
-                            <div
-                              className="blog-content-preview"
-                              dangerouslySetInnerHTML={{ __html: form.content }}
-                            />
-                          ) : (
-                            <span className="text-muted fst-italic">Chưa có nội dung để xem trước...</span>
-                          )}
-                        </div>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </div>
+              </div>
 
-                <div className="modal-footer flex-shrink-0 bg-white">
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => setShowModal(false)}
-                    disabled={saving}
-                  >
-                    Đóng
-                  </button>
-                  <button type="submit" className="btn btn-primary" disabled={saving}>
-                    {saving ? 'Đang lưu...' : editingId ? '💾 Cập nhật bài viết' : '🚀 Đăng bài viết'}
-                  </button>
-                </div>
-              </form>
-            </div>
+              <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-200 shrink-0 bg-white">
+                <button
+                  type="button"
+                  className="px-4 py-2 text-sm font-medium rounded-xl bg-gray-600 hover:bg-gray-700 text-white transition-colors"
+                  onClick={() => setShowModal(false)}
+                  disabled={saving}
+                >
+                  Đóng
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors disabled:opacity-60"
+                  disabled={saving}
+                >
+                  {saving ? 'Đang lưu...' : editingId ? '💾 Cập nhật bài viết' : '🚀 Đăng bài viết'}
+                </button>
+              </div>
+            </form>
           </div>
-        )}
+        </div>
+      )}
 
-      {/* Modal xác nhận xóa */}
       <ConfirmModal
         isOpen={!!postToDelete}
         title="Xác nhận xóa bài viết"

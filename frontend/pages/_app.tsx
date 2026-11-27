@@ -7,6 +7,7 @@ import '../styles/App.css';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ProtectedRoute from '../components/ProtectedRoute';
+import AdminLayout from '../components/AdminLayout';
 
 function getStoredUser() {
   try {
@@ -38,6 +39,7 @@ function App({ Component, pageProps }: AppProps) {
       router.replace(browserPath + window.location.search + window.location.hash);
     }
   }, [mounted, router.isReady]);
+
   useEffect(() => {
     setUser(getStoredUser());
     setCart(getStoredCart());
@@ -67,24 +69,22 @@ function App({ Component, pageProps }: AppProps) {
     <>
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>SimpleShop - E-Commerce</title>
+        <title>{isAdminRoute ? 'NextAdmin — SimpleShop Admin Dashboard' : 'SimpleShop - E-Commerce'}</title>
       </Head>
       {mounted && router.isReady ? (
-        <div className="app-shell flex flex-col min-h-screen">
-          <Navbar user={user} cartCount={cartCount} onLogout={handleLogout} />
-
-          <div className="flex-grow">
-            {isAdminRoute ? (
-              <ProtectedRoute user={user} adminOnly>
-                {page}
-              </ProtectedRoute>
-            ) : (
-              page
-            )}
+        isAdminRoute ? (
+          <ProtectedRoute user={user} adminOnly>
+            <AdminLayout user={user} onLogout={handleLogout}>
+              {page}
+            </AdminLayout>
+          </ProtectedRoute>
+        ) : (
+          <div className="app-shell flex flex-col min-h-screen">
+            <Navbar user={user} cartCount={cartCount} onLogout={handleLogout} />
+            <div className="flex-grow">{page}</div>
+            <Footer />
           </div>
-
-          <Footer />
-        </div>
+        )
       ) : null}
     </>
   );

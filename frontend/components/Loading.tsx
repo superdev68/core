@@ -1,12 +1,12 @@
 function Loading({ message = 'Loading...' }) {
   return (
-    <div className="text-center py-12">
+    <div className="flex flex-col items-center justify-center py-14">
       <div
-        className="inline-block w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"
+        className="inline-block w-9 h-9 border-[3.5px] border-primary border-t-transparent rounded-full animate-spin"
         role="status"
         aria-label="Loading"
       ></div>
-      <p className="mt-3 text-gray-500">{message}</p>
+      <p className="mt-3 text-sm font-medium text-gray-500 dark:text-gray-400">{message}</p>
     </div>
   );
 }

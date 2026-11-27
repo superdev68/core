@@ -381,3 +381,8 @@
   overflow-x: auto;
   margin: 1rem 0;
 }
+
+/* Custom styles tương thích theme customer */
+.border-gainsboro {
+  border-color: #dcdcdc;
+}

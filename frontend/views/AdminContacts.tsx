@@ -419,40 +419,28 @@ function AdminContacts() {
             <table className="w-full text-sm text-left align-middle">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
-                  <th style={{ width: '50px' }} className="px-3 py-3 text-center text-gray-500 text-xs font-bold">
+                  <th style={{ width: '45px' }} className="px-3 py-3 text-center text-gray-500 text-xs font-bold whitespace-nowrap">
                     #
                   </th>
-                  <th style={{ minWidth: '180px' }} className="px-3 py-3 text-gray-500 text-xs font-bold">
+                  <th className="px-3 py-3 text-gray-500 text-xs font-bold whitespace-nowrap">
                     KHÁCH HÀNG
                   </th>
-                  <th style={{ minWidth: '190px' }} className="px-3 py-3 text-gray-500 text-xs font-bold">
+                  <th className="px-3 py-3 text-gray-500 text-xs font-bold whitespace-nowrap">
                     EMAIL
                   </th>
-                  <th
-                    style={{ minWidth: '130px', whiteSpace: 'nowrap' }}
-                    className="px-3 py-3 text-gray-500 text-xs font-bold"
-                  >
+                  <th className="px-3 py-3 text-gray-500 text-xs font-bold whitespace-nowrap">
                     ĐIỆN THOẠI
                   </th>
-                  <th style={{ minWidth: '240px' }} className="px-3 py-3 text-gray-500 text-xs font-bold">
+                  <th className="px-3 py-3 text-gray-500 text-xs font-bold min-w-[180px]">
                     NỘI DUNG
                   </th>
-                  <th
-                    style={{ width: '160px', minWidth: '150px', whiteSpace: 'nowrap' }}
-                    className="px-3 py-3 text-gray-500 text-xs font-bold"
-                  >
+                  <th className="px-3 py-3 text-gray-500 text-xs font-bold whitespace-nowrap">
                     THỜI GIAN
                   </th>
-                  <th
-                    style={{ width: '160px', minWidth: '150px' }}
-                    className="px-3 py-3 text-gray-500 text-xs font-bold"
-                  >
+                  <th className="px-3 py-3 text-gray-500 text-xs font-bold whitespace-nowrap">
                     TRẠNG THÁI
                   </th>
-                  <th
-                    style={{ width: '150px', minWidth: '140px' }}
-                    className="px-3 py-3 text-right text-gray-500 text-xs font-bold pr-4"
-                  >
+                  <th className="py-3 pl-3 pr-5 text-right text-gray-500 text-xs font-bold whitespace-nowrap">
                     THAO TÁC
                   </th>
                 </tr>
@@ -460,14 +448,14 @@ function AdminContacts() {
               <tbody className="divide-y divide-gray-100">
                 {paginatedContacts.map((contact, idx) => (
                   <tr key={contact.id} className="hover:bg-gray-50/80 transition-colors">
-                    <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold">
+                    <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
                       {startIndex + idx + 1}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <div className="font-bold text-gray-900">{contact.name}</div>
                       <div className="text-xs text-gray-500">ID: #{contact.id}</div>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <a
                         href={`mailto:${contact.email}`}
                         className="no-underline text-primary hover:underline font-medium text-xs"
@@ -475,7 +463,7 @@ function AdminContacts() {
                         {contact.email}
                       </a>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <a
                         href={`tel:${contact.phone}`}
                         className="no-underline text-gray-900 hover:underline font-medium text-xs whitespace-nowrap"
@@ -485,20 +473,19 @@ function AdminContacts() {
                     </td>
                     <td className="px-3 py-3">
                       <div
-                        className="truncate text-gray-500 text-xs cursor-pointer hover:text-gray-800"
-                        style={{ maxWidth: '280px' }}
+                        className="truncate text-gray-500 text-xs cursor-pointer hover:text-gray-800 max-w-[200px] xl:max-w-xs"
                         title={`${contact.message} (Click để xem chi tiết)`}
                         onClick={() => setSelectedContact(contact)}
                       >
                         {contact.message}
                       </div>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <span className="text-xs text-gray-500 whitespace-nowrap">
                         {formatDate(contact.createdAt)}
                       </span>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <div className="inline-flex items-center">
                         <select
                           className={`status-select-pill status-${contact.status}`}
@@ -521,10 +508,10 @@ function AdminContacts() {
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-3 text-right pr-4">
-                      <div className="inline-flex gap-2">
+                    <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                         <button
-                          className="px-2.5 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white inline-flex items-center gap-1 transition-colors"
+                          className="px-2.5 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                           onClick={() => setSelectedContact(contact)}
                           title="Xem chi tiết"
                         >
@@ -544,7 +531,7 @@ function AdminContacts() {
                           <span>Xem</span>
                         </button>
                         <button
-                          className="px-2.5 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white inline-flex items-center gap-1 transition-colors"
+                          className="px-2.5 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                           onClick={() => setContactToDelete(contact)}
                           title="Xóa liên hệ"
                         >

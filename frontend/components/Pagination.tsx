@@ -2,7 +2,7 @@ import React from 'react';
 
 /**
  * Pagination Component
- * Tái sử dụng cho các trang quản trị (Admin) và người dùng
+ * Chuẩn UI đồng bộ theo phong cách Customer (Bo góc squircle, màu thương hiệu #1dbfaf, nền trắng sáng sạch sẽ)
  * Hỗ trợ chọn pageSize (kích thước trang), nhảy trang, hiển thị tổng số bản ghi
  */
 function Pagination({
@@ -52,36 +52,27 @@ function Pagination({
     }
   };
 
-  const pageBtnBase =
-    'inline-flex items-center justify-center rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all focus:outline-none';
-  const pageBtnNormal =
-    'border-gray-300 bg-white text-gray-700 hover:bg-gray-100 hover:text-primary hover:border-gray-400';
-  const pageBtnActive =
-    'border-primary bg-primary text-white font-semibold shadow-sm';
-  const pageBtnDisabled =
-    'border-gray-200 bg-slate-50 text-gray-400 cursor-not-allowed';
-
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 ${className}`}
+      className={`flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 ${className}`}
     >
       {/* Phía trái: Chọn PageSize & Thông tin bản ghi */}
       {onPageSizeChange && (
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-gray-500 text-sm">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-gray-500 text-xs sm:text-sm">
           <div className="flex items-center gap-1.5">
-            <label htmlFor="pageSizeSelect" className="whitespace-nowrap mb-0 font-medium">
+            <label htmlFor="pageSizeSelect" className="whitespace-nowrap mb-0 font-medium text-gray-500">
               Hiển thị:
             </label>
             <select
               id="pageSizeSelect"
-              className="border border-gray-300 rounded-xl px-2.5 py-1 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+              className="border border-gray-200 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm bg-white text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#1dbfaf]/20 focus:border-[#1dbfaf] cursor-pointer transition-colors shadow-none"
               style={{ width: 'auto', minWidth: '65px' }}
               value={pageSize}
               onChange={handlePageSizeChange}
               aria-label="Chọn số mục hiển thị trên mỗi trang"
             >
               {pageSizeOptions.map((opt) => (
-                <option key={opt} value={opt}>
+                <option key={opt} value={opt} className="bg-white text-gray-700">
                   {opt}
                 </option>
               ))}
@@ -96,59 +87,54 @@ function Pagination({
               <span>Không có {itemLabel} nào</span>
             ) : (
               <span>
-                Đang xem <strong className="text-gray-900">{startItem}</strong> -{' '}
-                <strong className="text-gray-900">{endItem}</strong> trong tổng{' '}
-                <strong className="text-gray-900">{totalItems}</strong> {itemLabel}
+                Đang xem <strong className="text-gray-800 font-semibold">{startItem}</strong> -{' '}
+                <strong className="text-gray-800 font-semibold">{endItem}</strong> trong tổng{' '}
+                <strong className="text-gray-800 font-semibold">{totalItems}</strong> {itemLabel}
               </span>
             )}
           </div>
         </div>
       )}
 
-      {/* Phía phải: Điều khiển phân trang (Nút bấm chuyển trang) */}
+      {/* Phía phải: Điều khiển phân trang (Nút bấm chuyển trang chuẩn Customer) */}
       {totalPages > 1 && (
         <nav aria-label="Điều hướng trang" className="ml-auto sm:ml-0">
-          <ul className="flex items-center gap-1 mb-0 list-none p-0">
-            {/* Nút Về trang đầu */}
-            <li>
-              <button
-                type="button"
-                className={`${pageBtnBase} ${safeCurrentPage === 1 ? pageBtnDisabled : pageBtnNormal}`}
-                onClick={() => handlePageClick(1)}
-                disabled={safeCurrentPage === 1}
-                title="Trang đầu"
-                aria-label="Trang đầu"
-              >
-                &laquo;
-              </button>
-            </li>
-
-            {/* Nút Trang trước */}
-            <li>
-              <button
-                type="button"
-                className={`${pageBtnBase} ${safeCurrentPage === 1 ? pageBtnDisabled : pageBtnNormal}`}
-                onClick={() => handlePageClick(safeCurrentPage - 1)}
-                disabled={safeCurrentPage === 1}
-                title="Trang trước"
-                aria-label="Trang trước"
-              >
-                &lsaquo;
-              </button>
-            </li>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Nút Trước */}
+            <button
+              type="button"
+              disabled={safeCurrentPage <= 1}
+              onClick={() => handlePageClick(safeCurrentPage - 1)}
+              className={`px-3.5 py-1.5 h-9 rounded-2xl border text-xs sm:text-sm transition-colors flex items-center justify-center bg-white ${
+                safeCurrentPage <= 1
+                  ? 'border-gray-200 text-gray-400 opacity-40 cursor-not-allowed font-medium'
+                  : 'border-gray-200 text-gray-700 hover:bg-gray-50 font-bold cursor-pointer'
+              }`}
+              title="Trang trước"
+              aria-label="Trang trước"
+            >
+              Trước
+            </button>
 
             {/* Các số trang */}
             {pageNumbers.map((item, idx) => (
-              <li key={idx}>
+              <React.Fragment key={idx}>
                 {item === '...' ? (
-                  <span className="inline-flex items-center justify-center px-2 py-1 text-xs text-gray-400">
+                  <span className="w-9 h-9 flex items-center justify-center text-xs sm:text-sm text-gray-400 font-medium">
                     ...
                   </span>
                 ) : (
                   <button
                     type="button"
-                    className={`${pageBtnBase} ${
-                      item === safeCurrentPage ? pageBtnActive : pageBtnNormal
+                    style={
+                      item === safeCurrentPage
+                        ? { backgroundColor: '#1dbfaf', borderColor: '#1dbfaf', color: '#ffffff' }
+                        : { backgroundColor: '#ffffff' }
+                    }
+                    className={`w-9 h-9 min-w-[36px] rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center ${
+                      item === safeCurrentPage
+                        ? 'text-white shadow-sm'
+                        : 'border border-gray-200 text-gray-700 hover:bg-gray-50 cursor-pointer'
                     }`}
                     onClick={() => handlePageClick(item)}
                     aria-current={item === safeCurrentPage ? 'page' : undefined}
@@ -156,41 +142,25 @@ function Pagination({
                     {item}
                   </button>
                 )}
-              </li>
+              </React.Fragment>
             ))}
 
-            {/* Nút Trang sau */}
-            <li>
-              <button
-                type="button"
-                className={`${pageBtnBase} ${
-                  safeCurrentPage === totalPages ? pageBtnDisabled : pageBtnNormal
-                }`}
-                onClick={() => handlePageClick(safeCurrentPage + 1)}
-                disabled={safeCurrentPage === totalPages}
-                title="Trang sau"
-                aria-label="Trang sau"
-              >
-                &rsaquo;
-              </button>
-            </li>
-
-            {/* Nút Đến trang cuối */}
-            <li>
-              <button
-                type="button"
-                className={`${pageBtnBase} ${
-                  safeCurrentPage === totalPages ? pageBtnDisabled : pageBtnNormal
-                }`}
-                onClick={() => handlePageClick(totalPages)}
-                disabled={safeCurrentPage === totalPages}
-                title="Trang cuối"
-                aria-label="Trang cuối"
-              >
-                &raquo;
-              </button>
-            </li>
-          </ul>
+            {/* Nút Sau */}
+            <button
+              type="button"
+              disabled={safeCurrentPage >= totalPages}
+              onClick={() => handlePageClick(safeCurrentPage + 1)}
+              className={`px-3.5 py-1.5 h-9 rounded-2xl border text-xs sm:text-sm transition-colors flex items-center justify-center bg-white ${
+                safeCurrentPage >= totalPages
+                  ? 'border-gray-200 text-gray-400 opacity-40 cursor-not-allowed font-medium'
+                  : 'border-gray-200 text-gray-700 hover:bg-gray-50 font-bold cursor-pointer'
+              }`}
+              title="Trang sau"
+              aria-label="Trang sau"
+            >
+              Sau
+            </button>
+          </div>
         </nav>
       )}
     </div>

@@ -443,25 +443,30 @@ function AdminBlogPosts() {
         <Loading />
       ) : (
         <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left align-middle">
+          <div className="overflow-x-auto custom-brand-scrollbar">
+            <table className="w-full min-w-[900px] text-sm text-left align-middle">
               <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 whitespace-nowrap">
                 <tr>
                   <th style={{ width: '40px' }} className="px-3 py-3 text-center font-semibold">
                     #
                   </th>
                   <th style={{ width: '68px' }} className="px-3 py-3 font-semibold">Image</th>
-                  <th className="px-3 py-3 font-semibold min-w-[200px]">Post</th>
+                  <th className="px-3 py-3 font-semibold min-w-[180px] max-w-[260px]">Post</th>
                   <th className="px-3 py-3 font-semibold">Category</th>
                   <th className="px-3 py-3 font-semibold">Author</th>
                   <th className="px-3 py-3 font-semibold">Views / Shares</th>
                   <th className="px-3 py-3 font-semibold">Status / Date</th>
-                  <th style={{ width: '180px' }} className="py-3 pl-2 pr-5 font-semibold text-right">Actions</th>
+                  <th
+                    style={{ width: '160px' }}
+                    className="py-3 pl-2 pr-5 font-semibold text-right whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                  >
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {posts.map((post, idx) => (
-                  <tr key={post.id} className="hover:bg-gray-50/80 transition-colors">
+                  <tr key={post.id} className="hover:bg-gray-50/80 transition-colors group">
                     {/* 1. STT # */}
                     <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
                       {currentPage * pageSize + idx + 1}
@@ -481,11 +486,11 @@ function AdminBlogPosts() {
                     </td>
 
                     {/* 3. Post Info */}
-                    <td className="px-3 py-3 min-w-[200px]">
-                      <div className="font-semibold text-gray-900 line-clamp-1" title={post.title}>
+                    <td className="px-3 py-3 min-w-[180px] max-w-[260px]">
+                      <div className="font-semibold text-gray-900 line-clamp-1 break-words" title={post.title}>
                         {post.title}
                       </div>
-                      <div className="text-xs text-gray-500 truncate">
+                      <div className="text-xs text-gray-500 truncate max-w-full" title={post.slug}>
                         Slug: {post.slug || '—'}
                       </div>
                       {post.tags && post.tags.length > 0 && (
@@ -598,8 +603,8 @@ function AdminBlogPosts() {
                       </div>
                     </td>
 
-                    {/* 8. Actions chuẩn View, Edit, Delete như Product */}
-                    <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap">
+                    {/* 8. Actions chuẩn View, Edit, Delete như Product - Cố định sticky bên phải */}
+                    <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
                       <div className="inline-flex gap-1.5">
                         <button
                           type="button"

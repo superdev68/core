@@ -63,8 +63,8 @@ function AdminOrderDetails() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4">
             <div className="lg:col-span-7">
               <h5 className="text-lg font-semibold mb-3">Items</h5>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
+              <div className="overflow-x-auto custom-brand-scrollbar">
+                <table className="w-full min-w-[480px] text-sm text-left">
                   <thead className="border-b border-gray-200 text-gray-700">
                     <tr>
                       <th className="py-2.5 px-3 font-semibold">Product</th>

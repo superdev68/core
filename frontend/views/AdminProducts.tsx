@@ -142,27 +142,32 @@ function AdminProducts() {
         <Loading />
       ) : (
         <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left align-middle">
-              <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
+          <div className="overflow-x-auto custom-brand-scrollbar">
+            <table className="w-full min-w-[900px] text-sm text-left align-middle">
+              <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 whitespace-nowrap">
                 <tr>
                   <th style={{ width: '45px' }} className="px-3 py-3 text-center font-semibold">#</th>
-                  <th className="px-3 py-3 font-semibold">Image</th>
-                  <th className="px-3 py-3 font-semibold">Product</th>
+                  <th style={{ width: '68px' }} className="px-3 py-3 font-semibold">Image</th>
+                  <th className="px-3 py-3 font-semibold min-w-[180px] max-w-[260px]">Product</th>
                   <th className="px-3 py-3 font-semibold">Brand</th>
                   <th className="px-3 py-3 font-semibold">Category</th>
                   <th className="px-3 py-3 font-semibold">Price / Discount</th>
                   <th className="px-3 py-3 font-semibold">Stock</th>
-                  <th className="px-3 py-3 font-semibold text-right">Actions</th>
+                  <th
+                    style={{ width: '180px' }}
+                    className="px-3 py-3 font-semibold text-right whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                  >
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {paginatedProducts.map((product, idx) => (
-                  <tr key={product.id} className="hover:bg-gray-50/80 transition-colors">
-                    <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold">
+                  <tr key={product.id} className="hover:bg-gray-50/80 transition-colors group">
+                    <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
                       {startIndex + idx + 1}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <img
                         className="admin-thumb"
                         src={resolveImageUrl(product.imageUrl)}
@@ -173,9 +178,11 @@ function AdminProducts() {
                         }}
                       />
                     </td>
-                    <td className="px-3 py-3">
-                      <div className="font-semibold text-gray-900">{product.name}</div>
-                      <div className="text-xs text-gray-500">
+                    <td className="px-3 py-3 min-w-[180px] max-w-[260px]">
+                      <div className="font-semibold text-gray-900 line-clamp-1 break-words" title={product.name}>
+                        {product.name}
+                      </div>
+                      <div className="text-xs text-gray-500 truncate max-w-full" title={product.slug}>
                         Slug: {product.slug || '—'}{' '}
                         {product.isOffer && (
                           <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-red-600 text-white ml-1">
@@ -184,7 +191,7 @@ function AdminProducts() {
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       {product.brand?.name ? (
                         <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
                           {product.brand.name}
@@ -193,8 +200,8 @@ function AdminProducts() {
                         <span className="text-gray-400">—</span>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-gray-700">{product.category?.name || '—'}</td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3 text-gray-700 whitespace-nowrap">{product.category?.name || '—'}</td>
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <div className="font-semibold text-gray-900">
                         ₫{Number(product.price).toLocaleString('vi-VN')}
                       </div>
@@ -204,12 +211,12 @@ function AdminProducts() {
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <span className={product.stock <= 0 ? 'text-red-600 font-bold' : 'text-gray-800'}>
                         {product.stock}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-right">
+                    <td className="px-3 py-3 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
                       <div className="inline-flex gap-2">
                         <Link
                           className="px-3 py-1.5 text-xs font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"

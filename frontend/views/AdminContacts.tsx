@@ -415,8 +415,8 @@ function AdminContacts() {
         <Loading />
       ) : (
         <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left align-middle">
+          <div className="overflow-x-auto custom-brand-scrollbar">
+            <table className="w-full min-w-[900px] text-sm text-left align-middle">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
                   <th style={{ width: '45px' }} className="px-3 py-3 text-center text-gray-500 text-xs font-bold whitespace-nowrap">
@@ -440,14 +440,14 @@ function AdminContacts() {
                   <th className="px-3 py-3 text-gray-500 text-xs font-bold whitespace-nowrap">
                     TRẠNG THÁI
                   </th>
-                  <th className="py-3 pl-3 pr-5 text-right text-gray-500 text-xs font-bold whitespace-nowrap">
+                  <th className="py-3 pl-3 pr-5 text-right text-gray-500 text-xs font-bold whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
                     THAO TÁC
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {paginatedContacts.map((contact, idx) => (
-                  <tr key={contact.id} className="hover:bg-gray-50/80 transition-colors">
+                  <tr key={contact.id} className="hover:bg-gray-50/80 transition-colors group">
                     <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
                       {startIndex + idx + 1}
                     </td>
@@ -508,7 +508,7 @@ function AdminContacts() {
                         )}
                       </div>
                     </td>
-                    <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap">
+                    <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
                       <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                         <button
                           className="px-2.5 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"

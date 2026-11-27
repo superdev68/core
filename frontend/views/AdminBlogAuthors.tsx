@@ -230,9 +230,9 @@ function AdminBlogAuthors() {
                 <p className="text-xs">Vui lòng tạo tác giả đầu tiên bằng form bên trái.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left align-middle">
-                  <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
+              <div className="overflow-x-auto custom-brand-scrollbar">
+                <table className="w-full min-w-[500px] text-sm text-left align-middle">
+                  <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 whitespace-nowrap">
                     <tr>
                       <th style={{ width: '45px' }} className="px-3 py-3 text-center font-semibold">
                         #
@@ -242,18 +242,21 @@ function AdminBlogAuthors() {
                       </th>
                       <th className="px-3 py-3 font-semibold">Tên tác giả</th>
                       <th className="px-3 py-3 font-semibold">Ngày tạo</th>
-                      <th className="py-3 pl-2 pr-5 font-semibold text-right whitespace-nowrap" style={{ width: '150px' }}>
+                      <th
+                        style={{ width: '150px' }}
+                        className="py-3 pl-2 pr-5 font-semibold text-right whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                      >
                         Actions
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {authors.map((a, idx) => (
-                      <tr key={a.id} className="hover:bg-gray-50/80 transition-colors">
-                        <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold">
+                      <tr key={a.id} className="hover:bg-gray-50/80 transition-colors group">
+                        <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
                           {idx + 1}
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-3 py-3 whitespace-nowrap">
                           {a.avatarUrl ? (
                             <img
                               src={resolveImageUrl(a.avatarUrl)}
@@ -270,11 +273,11 @@ function AdminBlogAuthors() {
                             </div>
                           )}
                         </td>
-                        <td className="px-3 py-3 font-semibold text-gray-900">{a.name}</td>
-                        <td className="px-3 py-3 text-xs text-gray-500">
+                        <td className="px-3 py-3 font-semibold text-gray-900 min-w-[120px]">{a.name}</td>
+                        <td className="px-3 py-3 text-xs text-gray-500 whitespace-nowrap">
                           {a.createdAt ? new Date(a.createdAt).toLocaleDateString('vi-VN') : '—'}
                         </td>
-                        <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap">
+                        <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
                           <div className="inline-flex gap-2">
                             <button
                               type="button"

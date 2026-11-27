@@ -125,33 +125,44 @@ function AdminOrders() {
         <Loading />
       ) : (
         <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left align-middle">
-              <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
+          <div className="overflow-x-auto custom-brand-scrollbar">
+            <table className="w-full min-w-[760px] text-sm text-left align-middle">
+              <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 whitespace-nowrap">
                 <tr>
                   <th style={{ width: '80px' }} className="px-4 py-3 font-semibold">Order</th>
-                  <th className="px-4 py-3 font-semibold">Customer</th>
+                  <th className="px-4 py-3 font-semibold min-w-[150px] max-w-[220px]">Customer</th>
                   <th className="px-4 py-3 font-semibold">Date</th>
                   <th className="px-4 py-3 font-semibold">Total</th>
                   <th style={{ width: '170px' }} className="px-4 py-3 font-semibold">Status</th>
-                  <th style={{ width: '90px' }} className="px-4 py-3 font-semibold text-center">Details</th>
+                  <th
+                    style={{ width: '90px' }}
+                    className="px-4 py-3 font-semibold text-center whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                  >
+                    Details
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {paginatedOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-gray-50/80 transition-colors">
-                    <td className="px-4 py-3">
+                  <tr key={order.id} className="hover:bg-gray-50/80 transition-colors group">
+                    <td className="px-4 py-3 whitespace-nowrap">
                       <span className="font-bold text-gray-900">#{order.id}</span>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-gray-900">{order.customerName}</div>
-                      <div className="text-xs text-gray-500">{order.email}</div>
+                    <td className="px-4 py-3 min-w-[150px] max-w-[220px]">
+                      <div className="font-semibold text-gray-900 truncate" title={order.customerName}>
+                        {order.customerName}
+                      </div>
+                      <div className="text-xs text-gray-500 truncate" title={order.email}>
+                        {order.email}
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-gray-700">{new Date(order.orderDate).toLocaleString()}</td>
-                    <td className="px-4 py-3 font-semibold text-primary">
+                    <td className="px-4 py-3 text-gray-700 whitespace-nowrap">
+                      {new Date(order.orderDate).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 font-semibold text-primary whitespace-nowrap">
                       ₫{Number(order.totalAmount).toLocaleString('vi-VN')}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 whitespace-nowrap">
                       <select
                         className="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary disabled:bg-gray-100 disabled:text-gray-400"
                         value={order.status}
@@ -165,7 +176,7 @@ function AdminOrders() {
                         ))}
                       </select>
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className="px-4 py-3 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
                       <Link
                         className="inline-block px-3 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
                         to={`/admin/orders/${order.id}`}

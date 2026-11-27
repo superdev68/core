@@ -338,31 +338,38 @@ function AdminCategories() {
             </div>
           ) : (
             <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left align-middle">
-                  <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
+              <div className="overflow-x-auto custom-brand-scrollbar">
+                <table className="w-full min-w-[760px] text-sm text-left align-middle">
+                  <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 whitespace-nowrap">
                     <tr>
                       <th style={{ width: '45px' }} className="px-3 py-3 text-center font-semibold">#</th>
-                      <th className="px-3 py-3 font-semibold">Name</th>
+                      <th className="px-3 py-3 font-semibold min-w-[140px] max-w-[220px]">Name</th>
                       <th className="px-3 py-3 font-semibold">Parent</th>
                       <th className="px-3 py-3 font-semibold">Products</th>
                       <th className="px-3 py-3 font-semibold">Description</th>
-                      <th className="px-3 py-3 font-semibold text-right">Actions</th>
+                      <th
+                        style={{ width: '160px' }}
+                        className="px-3 py-3 font-semibold text-right whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                      >
+                        Actions
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {paginatedCategories.map((category, idx) => (
-                      <tr key={category.id} className="hover:bg-gray-50/80 transition-colors">
-                        <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold">
+                      <tr key={category.id} className="hover:bg-gray-50/80 transition-colors group">
+                        <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
                           {startIndex + idx + 1}
                         </td>
-                        <td className="px-3 py-3">
-                          <div className="font-semibold text-gray-900">{category.name}</div>
+                        <td className="px-3 py-3 min-w-[140px] max-w-[220px]">
+                          <div className="font-semibold text-gray-900 truncate" title={category.name}>
+                            {category.name}
+                          </div>
                           <small className="text-gray-400 font-mono" style={{ fontSize: '0.75rem' }}>
                             {category.id ? category.id.substring(0, 8) : ''}...
                           </small>
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-3 py-3 whitespace-nowrap">
                           {category.parentName ? (
                             <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
                               📁 {category.parentName}
@@ -371,7 +378,7 @@ function AdminCategories() {
                             <span className="text-gray-400 text-xs">Root</span>
                           )}
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-3 py-3 whitespace-nowrap">
                           <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-600 border border-gray-200">
                             {category.productCount || 0} items
                           </span>
@@ -383,7 +390,7 @@ function AdminCategories() {
                         >
                           {category.description || <span className="text-gray-400 text-xs">—</span>}
                         </td>
-                        <td className="px-3 py-3 text-right">
+                        <td className="px-3 py-3 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
                           <div className="inline-flex gap-2">
                             <button
                               type="button"

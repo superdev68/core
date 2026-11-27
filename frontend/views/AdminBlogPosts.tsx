@@ -14,7 +14,7 @@ import {
   uploadBlogImage
 } from '../services/api';
 import Loading from '../components/Loading';
-import ToastNotify from '../components/ToastNotify';
+import ToastNotify, { useToast } from '../components/ToastNotify';
 import ConfirmModal from '../components/ConfirmModal';
 import Pagination from '../components/Pagination';
 import RichTextEditor from '../components/RichTextEditor';
@@ -35,10 +35,10 @@ const emptyForm = {
 };
 
 function AdminBlogPosts() {
-  const [posts, setPosts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [authors, setAuthors] = useState([]);
-  const [stats, setStats] = useState(null);
+  const [posts, setPosts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [authors, setAuthors] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>(null);
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -49,22 +49,25 @@ function AdminBlogPosts() {
   const [statusFilter, setStatusFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
 
-  // Form & Modal
+  // Form & Modals
   const [form, setForm] = useState<any>(emptyForm);
   const [tagInput, setTagInput] = useState('');
-  const [editingId, setEditingId] = useState(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [showModal, setShowModal] = useState(false);
-  const [activeTab, setActiveTab] = useState('editor'); // 'editor' | 'preview'
-  const [postToDelete, setPostToDelete] = useState(null);
+  const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor');
+  const [postToDelete, setPostToDelete] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [openDropdownId, setOpenDropdownId] = useState(null);
+  const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
+
+  // Preview Post Modal
+  const [previewPost, setPreviewPost] = useState<any>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   // States
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [notify, setNotify] = useState(null);
-  const toastTimeoutRef = useRef(null);
+  const { notify, showNotify, closeNotify } = useToast();
 
   useEffect(() => {
     const handleClickOutside = () => {
@@ -74,20 +77,14 @@ function AdminBlogPosts() {
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
 
-  const showNotify = (message, type = 'success') => {
-    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
-    setNotify({ id: Date.now(), message, type });
-    toastTimeoutRef.current = setTimeout(() => setNotify(null), 3500);
-  };
-
-  const loadData = (page = 0, size = pageSize) => {
+  const loadData = (page = 0, size = pageSize, kw = keyword, st = statusFilter, cat = categoryFilter) => {
     setLoading(true);
     const params = {
       page,
       size,
-      keyword: keyword || undefined,
-      status: statusFilter || undefined,
-      categoryId: categoryFilter || undefined
+      keyword: kw.trim() || undefined,
+      status: st || undefined,
+      categoryId: cat || undefined
     };
 
     Promise.allSettled([
@@ -118,14 +115,19 @@ function AdminBlogPosts() {
       .finally(() => setLoading(false));
   };
 
+  // Debounced search when keyword, statusFilter, or categoryFilter changes
+  const isFirstMount = useRef(true);
   useEffect(() => {
-    loadData(0);
-  }, [statusFilter, categoryFilter]);
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    loadData(0);
-  };
+    if (isFirstMount.current) {
+      isFirstMount.current = false;
+      loadData(0, pageSize, keyword, statusFilter, categoryFilter);
+      return;
+    }
+    const timer = setTimeout(() => {
+      loadData(0, pageSize, keyword, statusFilter, categoryFilter);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [keyword, statusFilter, categoryFilter]);
 
   const handleOpenAdd = () => {
     setEditingId(null);
@@ -139,7 +141,7 @@ function AdminBlogPosts() {
     setShowModal(true);
   };
 
-  const handleOpenEdit = (post) => {
+  const handleOpenEdit = (post: any) => {
     setEditingId(post.id);
     setLoading(true);
     getAdminBlogPost(post.id)
@@ -156,8 +158,8 @@ function AdminBlogPosts() {
           readMinutes: p.readMinutes || 5,
           status: p.status || 'draft',
           publishedAt: p.publishedAt ? p.publishedAt.substring(0, 16) : '',
-          tagNames: (p.tags || []).map((t) => t.name),
-          relatedPostIds: (p.relatedPosts || []).map((rp) => rp.id)
+          tagNames: (p.tags || []).map((t: any) => t.name),
+          relatedPostIds: (p.relatedPosts || []).map((rp: any) => rp.id)
         });
         setTagInput('');
         setActiveTab('editor');
@@ -167,14 +169,27 @@ function AdminBlogPosts() {
       .finally(() => setLoading(false));
   };
 
-  const handleUploadImage = async (e) => {
+  const handlePreviewPost = (post: any) => {
+    setPreviewLoading(true);
+    setPreviewPost(post);
+    getAdminBlogPost(post.id)
+      .then((res) => {
+        setPreviewPost(res.data);
+      })
+      .catch(() => {
+        showNotify('Không thể tải toàn bộ nội dung bài viết.', 'error');
+      })
+      .finally(() => setPreviewLoading(false));
+  };
+
+  const handleUploadImage = async (e: any) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setUploading(true);
     try {
       const data = await uploadBlogImage(file);
-      setForm((prev) => ({ ...prev, thumbnailUrl: data.url }));
+      setForm((prev: any) => ({ ...prev, thumbnailUrl: data.url }));
       showNotify('Tải ảnh đại diện lên thành công!');
     } catch {
       showNotify('Tải ảnh thất bại.', 'error');
@@ -187,19 +202,19 @@ function AdminBlogPosts() {
     if (!tagInput.trim()) return;
     const cleanTag = tagInput.trim();
     if (!form.tagNames.includes(cleanTag)) {
-      setForm((prev) => ({ ...prev, tagNames: [...prev.tagNames, cleanTag] }));
+      setForm((prev: any) => ({ ...prev, tagNames: [...prev.tagNames, cleanTag] }));
     }
     setTagInput('');
   };
 
-  const handleRemoveTag = (tagName) => {
-    setForm((prev) => ({
+  const handleRemoveTag = (tagName: string) => {
+    setForm((prev: any) => ({
       ...prev,
-      tagNames: prev.tagNames.filter((t) => t !== tagName)
+      tagNames: prev.tagNames.filter((t: string) => t !== tagName)
     }));
   };
 
-  const handleSubmitForm = async (e) => {
+  const handleSubmitForm = async (e: any) => {
     e.preventDefault();
     if (!form.title.trim()) {
       showNotify('Vui lòng nhập tiêu đề bài viết.', 'error');
@@ -234,7 +249,7 @@ function AdminBlogPosts() {
       }
       setShowModal(false);
       loadData(currentPage);
-    } catch (err) {
+    } catch (err: any) {
       const msg = err.response?.data?.message || 'Có lỗi xảy ra khi lưu bài viết.';
       showNotify(msg, 'error');
     } finally {
@@ -242,7 +257,7 @@ function AdminBlogPosts() {
     }
   };
 
-  const handleQuickStatusChange = async (post, newStatus) => {
+  const handleQuickStatusChange = async (post: any, newStatus: string) => {
     setOpenDropdownId(null);
     try {
       await updateBlogPostStatus(post.id, newStatus);
@@ -261,123 +276,137 @@ function AdminBlogPosts() {
       showNotify('Đã xóa bài viết thành công!');
       setPostToDelete(null);
       loadData(currentPage);
-    } catch (err) {
+    } catch (err: any) {
       showNotify(err.response?.data?.message || 'Không thể xóa bài viết.', 'error');
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const statusBadge = (st) => {
+  const statusBadge = (st: string, showArrow = false) => {
     switch (st) {
       case 'published':
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-600 text-white">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
             Đã xuất bản
+            {showArrow && (
+              <svg className="w-3 h-3 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            )}
           </span>
         );
       case 'archived':
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-gray-500 text-white">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-50 text-gray-700 border border-gray-200 whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0"></span>
             Lưu trữ
+            {showArrow && (
+              <svg className="w-3 h-3 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            )}
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-400 text-gray-900">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
             Bản nháp
+            {showArrow && (
+              <svg className="w-3 h-3 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            )}
           </span>
         );
     }
   };
 
   return (
-    <main className="w-full py-6 px-4 lg:px-10">
-      <ToastNotify notify={notify} />
-
-      {/* Header & Subnav */}
-      <div className="flex flex-wrap justify-between items-center mb-6 gap-3">
+    <main className="container py-10">
+      {/* Header chuẩn Product Management */}
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold mb-1">Quản lý Blog & Tin tức</h1>
-          <nav aria-label="breadcrumb">
-            <ol className="flex items-center gap-1.5 mb-0 text-xs text-gray-500 list-none p-0">
-              <li>
-                <Link to="/admin" className="text-primary hover:underline">
-                  Admin
-                </Link>
-              </li>
-              <li>/</li>
-              <li className="text-gray-600">Bài viết blog</li>
-            </ol>
-          </nav>
+          <h1 className="section-title text-3xl mb-1">Blog Management</h1>
+          <p className="text-gray-500 mb-0">Quản lý danh sách và nội dung bài viết tin tức.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             to="/admin/blog/categories"
-            className="px-3.5 py-2 text-sm font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+            className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors text-sm"
           >
-            📁 Quản lý Danh mục
+            Quản lý Danh mục
           </Link>
           <Link
             to="/admin/blog/authors"
-            className="px-3.5 py-2 text-sm font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+            className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors text-sm"
           >
-            ✍️ Quản lý Tác giả
+            Quản lý Tác giả
           </Link>
           <button
-            className="px-4 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors"
             onClick={handleOpenAdd}
+            className="px-4 py-2 rounded-xl font-medium bg-primary hover:bg-primary-hover text-white transition-colors text-sm"
           >
-            ➕ Viết bài mới
+            + Add Post
           </button>
         </div>
       </div>
 
-      {/* Stats Cards */}
+      <ToastNotify notify={notify} onClose={closeNotify} />
+
+      {/* Thống kê tinh gọn, nhã nhặn */}
       {stats && (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-6">
-          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
-            <div className="text-gray-500 text-xs">Tổng bài viết</div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100/80">
+            <div className="text-xs font-medium text-gray-500">Tổng bài viết</div>
             <div className="text-2xl font-bold text-gray-900 mt-1">{stats.totalPosts}</div>
           </div>
-          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
-            <div className="text-emerald-600 text-xs">Đã xuất bản</div>
+          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100/80">
+            <div className="text-xs font-medium text-gray-500">Đã xuất bản</div>
             <div className="text-2xl font-bold text-emerald-600 mt-1">{stats.publishedPosts}</div>
           </div>
-          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
-            <div className="text-amber-500 text-xs">Bản nháp</div>
+          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100/80">
+            <div className="text-xs font-medium text-gray-500">Bản nháp</div>
             <div className="text-2xl font-bold text-amber-500 mt-1">{stats.draftPosts}</div>
           </div>
-          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
-            <div className="text-sky-500 text-xs">Lượt xem</div>
-            <div className="text-2xl font-bold text-sky-500 mt-1">{stats.totalViews}</div>
-          </div>
-          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
-            <div className="text-primary text-xs">Lượt chia sẻ</div>
-            <div className="text-2xl font-bold text-primary mt-1">{stats.totalShares}</div>
-          </div>
-          <div className="bg-white rounded-2xl shadow-sm border-0 text-center p-4">
-            <div className="text-gray-500 text-xs">Danh mục blog</div>
-            <div className="text-2xl font-bold text-gray-900 mt-1">{stats.totalCategories}</div>
+          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100/80">
+            <div className="text-xs font-medium text-gray-500">Tổng lượt xem</div>
+            <div className="text-2xl font-bold text-sky-600 mt-1">
+              {Number(stats.totalViews || 0).toLocaleString('vi-VN')}
+            </div>
           </div>
         </div>
       )}
 
-      {/* Filters */}
-      <div className="bg-white rounded-2xl shadow-sm border-0 mb-6">
-        <div className="p-4">
-          <form className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center" onSubmit={handleSearchSubmit}>
-            <div className="md:col-span-4">
-              <div className="flex items-center border border-gray-300 rounded-xl bg-white overflow-hidden focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
-                <span className="px-3 py-2 bg-white text-gray-400">🔍</span>
-                <input
-                  type="text"
-                  className="w-full pr-3 py-2 bg-white text-gray-900 focus:outline-none text-sm"
-                  placeholder="Tìm theo tiêu đề, slug..."
-                  value={keyword}
-                  onChange={(e) => setKeyword(e.target.value)}
-                />
-              </div>
+      {/* Search & Filter Box chuẩn Product Management */}
+      <div className="bg-white rounded-2xl border-0 shadow-sm mb-6">
+        <div className="p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+            <label className="block text-sm font-medium text-gray-700">Search blog posts</label>
+            {(keyword || categoryFilter || statusFilter) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setKeyword('');
+                  setCategoryFilter('');
+                  setStatusFilter('');
+                }}
+                className="text-xs text-primary hover:underline font-medium self-start sm:self-auto"
+              >
+                Đặt lại bộ lọc
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div className="md:col-span-6">
+              <input
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder="Tìm theo tiêu đề bài viết, slug hoặc từ khóa..."
+              />
             </div>
             <div className="md:col-span-3">
               <select
@@ -385,7 +414,7 @@ function AdminBlogPosts() {
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
               >
-                <option value="">-- Tất cả danh mục --</option>
+                <option value="">Tất cả danh mục</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -399,229 +428,381 @@ function AdminBlogPosts() {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
-                <option value="">-- Tất cả trạng thái --</option>
+                <option value="">Tất cả trạng thái</option>
                 <option value="published">Đã xuất bản (Published)</option>
                 <option value="draft">Bản nháp (Draft)</option>
                 <option value="archived">Lưu trữ (Archived)</option>
               </select>
             </div>
-            <div className="md:col-span-2 flex gap-2">
-              <button
-                type="submit"
-                className="w-full px-4 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors"
-              >
-                Lọc
-              </button>
-              {(keyword || categoryFilter || statusFilter) && (
-                <button
-                  type="button"
-                  className="px-3 py-2 text-sm font-medium rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors"
-                  onClick={() => {
-                    setKeyword('');
-                    setCategoryFilter('');
-                    setStatusFilter('');
-                  }}
-                >
-                  Xóa
-                </button>
-              )}
-            </div>
-          </form>
+          </div>
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-2xl shadow-sm border-0">
-        <div className="p-0">
-          {loading ? (
-            <div className="py-12 text-center">
-              <Loading message="Đang tải danh sách bài viết..." />
-            </div>
-          ) : posts.length === 0 ? (
-            <div className="py-12 text-center text-gray-400">
-              <div className="text-4xl mb-2">📝</div>
-              <h5 className="text-lg font-semibold text-gray-700">Chưa có bài viết nào phù hợp</h5>
-              <p className="text-xs mb-4">Hãy tạo bài viết mới để bắt đầu xây dựng nội dung cho blog!</p>
-              <button
-                className="px-3.5 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors"
-                onClick={handleOpenAdd}
-              >
-                Tạo bài viết đầu tiên
-              </button>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left align-middle">
-                <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
-                  <tr>
-                    <th style={{ width: '80px' }} className="px-4 py-3 font-semibold">Ảnh</th>
-                    <th className="px-4 py-3 font-semibold">Tiêu đề & Slug</th>
-                    <th className="px-4 py-3 font-semibold">Danh mục</th>
-                    <th className="px-4 py-3 font-semibold">Tác giả</th>
-                    <th className="px-4 py-3 font-semibold text-center">Lượt xem / Share</th>
-                    <th className="px-4 py-3 font-semibold">Trạng thái</th>
-                    <th className="px-4 py-3 font-semibold">Ngày đăng</th>
-                    <th className="px-4 py-3 font-semibold text-right" style={{ width: '150px' }}>Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {posts.map((post) => (
-                    <tr key={post.id} className="hover:bg-gray-50/80 transition-colors">
-                      <td className="px-4 py-3">
-                        <img
-                          src={resolveImageUrl(post.thumbnailUrl) || 'https://via.placeholder.com/80x60?text=No+Image'}
-                          alt={post.title}
-                          className="rounded-lg object-cover"
-                          style={{ width: '70px', height: '48px', objectFit: 'cover' }}
-                          onError={(e: any) => {
-                            e.target.src = 'https://via.placeholder.com/80x60?text=No+Image';
-                          }}
-                        />
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="font-semibold text-gray-900 truncate" style={{ maxWidth: '320px' }}>
-                          {post.title}
+      {/* Table danh sách chuẩn Product Management */}
+      {loading ? (
+        <Loading />
+      ) : (
+        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left align-middle">
+              <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 whitespace-nowrap">
+                <tr>
+                  <th style={{ width: '40px' }} className="px-3 py-3 text-center font-semibold">
+                    #
+                  </th>
+                  <th style={{ width: '68px' }} className="px-3 py-3 font-semibold">Image</th>
+                  <th className="px-3 py-3 font-semibold min-w-[200px]">Post</th>
+                  <th className="px-3 py-3 font-semibold">Category</th>
+                  <th className="px-3 py-3 font-semibold">Author</th>
+                  <th className="px-3 py-3 font-semibold">Views / Shares</th>
+                  <th className="px-3 py-3 font-semibold">Status / Date</th>
+                  <th style={{ width: '180px' }} className="py-3 pl-2 pr-5 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {posts.map((post, idx) => (
+                  <tr key={post.id} className="hover:bg-gray-50/80 transition-colors">
+                    {/* 1. STT # */}
+                    <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
+                      {currentPage * pageSize + idx + 1}
+                    </td>
+
+                    {/* 2. Image: Dùng class admin-thumb vuông 56x56 */}
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      <img
+                        className="admin-thumb"
+                        src={resolveImageUrl(post.thumbnailUrl) || 'https://placehold.co/60x60?text=No+Img'}
+                        alt={post.title}
+                        onError={(e: any) => {
+                          e.target.onerror = null;
+                          e.target.src = 'https://placehold.co/60x60?text=No+Img';
+                        }}
+                      />
+                    </td>
+
+                    {/* 3. Post Info */}
+                    <td className="px-3 py-3 min-w-[200px]">
+                      <div className="font-semibold text-gray-900 line-clamp-1" title={post.title}>
+                        {post.title}
+                      </div>
+                      <div className="text-xs text-gray-500 truncate">
+                        Slug: {post.slug || '—'}
+                      </div>
+                      {post.tags && post.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {post.tags.slice(0, 3).map((t: any) => (
+                            <span
+                              key={t.id}
+                              className="inline-block px-1.5 py-0.2 rounded bg-gray-100 text-gray-600 text-[10px]"
+                            >
+                              #{t.name}
+                            </span>
+                          ))}
+                          {post.tags.length > 3 && (
+                            <span className="text-[10px] text-gray-400">+{post.tags.length - 3}</span>
+                          )}
                         </div>
-                        <div className="text-gray-400 text-xs truncate" style={{ maxWidth: '320px' }}>
-                          /{post.slug}
-                        </div>
-                        {post.tags && post.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {post.tags.map((t) => (
-                              <span
-                                key={t.id}
-                                className="inline-block px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 border border-gray-200"
-                                style={{ fontSize: '10px' }}
-                              >
-                                #{t.name}
-                              </span>
-                            ))}
+                      )}
+                    </td>
+
+                    {/* 4. Category */}
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      {post.category?.name ? (
+                        <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                          {post.category.name}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400">—</span>
+                      )}
+                    </td>
+
+                    {/* 5. Author */}
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        {post.author?.avatarUrl ? (
+                          <img
+                            src={resolveImageUrl(post.author.avatarUrl)}
+                            alt={post.author.name}
+                            className="w-6 h-6 rounded-full object-cover border border-gray-200 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-600 font-semibold shrink-0">
+                            {(post.author?.name || 'A')[0]}
                           </div>
                         )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-sky-50 text-sky-800">
-                          {post.category?.name || 'Chưa phân loại'}
+                        <span className="text-xs text-gray-700 font-medium truncate max-w-[110px]">
+                          {post.author?.name || 'Admin'}
                         </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          {post.author?.avatarUrl ? (
-                            <img
-                              src={resolveImageUrl(post.author.avatarUrl)}
-                              alt={post.author.name}
-                              className="rounded-full"
-                              style={{ width: '24px', height: '24px', objectFit: 'cover' }}
-                            />
-                          ) : (
-                            <span className="text-gray-400 text-xs">👤</span>
-                          )}
-                          <span className="text-xs text-gray-700">{post.author?.name || 'Ẩn danh'}</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <span className="text-xs text-gray-500 mr-2" title="Lượt xem">
-                          👁️ {post.viewCount || 0}
-                        </span>
-                        <span className="text-xs text-gray-500" title="Lượt chia sẻ">
-                          🔗 {post.shareCount || 0}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div
-                          className="relative inline-block"
-                          onClick={(e) => e.stopPropagation()}
-                        >
+                      </div>
+                    </td>
+
+                    {/* 6. Views / Shares */}
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      <div className="font-semibold text-gray-900 text-xs">
+                        {post.viewCount || 0} views
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {post.shareCount || 0} shares
+                      </div>
+                    </td>
+
+                    {/* 7. Status & Published Date */}
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      <div className="flex flex-col items-start gap-1">
+                        <div className="relative inline-block" onClick={(e) => e.stopPropagation()}>
                           <button
-                            className="p-0 bg-transparent border-0 inline-flex items-center gap-1 cursor-pointer"
                             type="button"
-                            onClick={() =>
-                              setOpenDropdownId((prev) => (prev === post.id ? null : post.id))
-                            }
+                            onClick={() => setOpenDropdownId((prev) => (prev === post.id ? null : post.id))}
+                            className="cursor-pointer focus:outline-none block"
                           >
-                            {statusBadge(post.status)}
-                            <svg className="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                            </svg>
+                            {statusBadge(post.status, true)}
                           </button>
                           {openDropdownId === post.id && (
-                            <ul className="absolute left-0 mt-1 w-44 bg-white rounded-xl shadow-lg border border-gray-200 py-1 z-30 list-none m-0">
+                            <ul className="absolute left-0 mt-1 w-44 bg-white rounded-xl shadow-lg border border-gray-200 py-1.5 z-30 list-none m-0">
                               <li>
                                 <button
                                   type="button"
-                                  className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-100"
+                                  className="w-full text-left px-3.5 py-1.5 text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2"
                                   onClick={() => handleQuickStatusChange(post, 'published')}
                                 >
-                                  ✅ Xuất bản ngay
+                                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                  Xuất bản (Published)
                                 </button>
                               </li>
                               <li>
                                 <button
                                   type="button"
-                                  className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-100"
+                                  className="w-full text-left px-3.5 py-1.5 text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2"
                                   onClick={() => handleQuickStatusChange(post, 'draft')}
                                 >
-                                  ⏳ Chuyển thành nháp
+                                  <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+                                  Bản nháp (Draft)
                                 </button>
                               </li>
                               <li>
                                 <button
                                   type="button"
-                                  className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-100"
+                                  className="w-full text-left px-3.5 py-1.5 text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2"
                                   onClick={() => handleQuickStatusChange(post, 'archived')}
                                 >
-                                  📦 Lưu trữ (Ẩn)
+                                  <span className="w-2 h-2 rounded-full bg-gray-400"></span>
+                                  Lưu trữ (Archived)
                                 </button>
                               </li>
                             </ul>
                           )}
                         </div>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-gray-500">
-                        {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('vi-VN') : '—'}
-                      </td>
-                      <td className="px-4 py-3 text-right">
+                        <span className="text-[11px] text-gray-500 whitespace-nowrap pl-0.5">
+                          {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('vi-VN') : '—'}
+                        </span>
+                      </div>
+                    </td>
+
+                    {/* 8. Actions chuẩn View, Edit, Delete như Product */}
+                    <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap">
+                      <div className="inline-flex gap-1.5">
                         <button
-                          className="px-2.5 py-1.5 text-xs rounded-xl border border-primary text-primary hover:bg-primary hover:text-white mr-1 transition-colors"
+                          type="button"
+                          className="px-2.5 py-1 text-xs font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                          onClick={() => handlePreviewPost(post)}
+                        >
+                          View
+                        </button>
+                        <button
+                          type="button"
+                          className="px-2.5 py-1 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
                           onClick={() => handleOpenEdit(post)}
-                          title="Chỉnh sửa"
                         >
-                          ✏️
+                          Edit
                         </button>
                         <button
-                          className="px-2.5 py-1.5 text-xs rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
+                          type="button"
+                          className="px-2.5 py-1 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
                           onClick={() => setPostToDelete(post)}
-                          title="Xóa bài viết"
                         >
-                          🗑️
+                          Delete
                         </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {posts.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="text-center py-10 text-gray-500">
+                      Không tìm thấy bài viết nào phù hợp.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {totalElements > 0 && (
+            <div className="border-t border-gray-100 p-4 bg-white">
+              <Pagination
+                currentPage={currentPage + 1}
+                totalItems={totalElements}
+                totalPages={totalPages}
+                pageSize={pageSize}
+                onPageChange={(p) => loadData(p - 1, pageSize)}
+                onPageSizeChange={(newSize) => {
+                  setPageSize(newSize);
+                  loadData(0, newSize);
+                }}
+                pageSizeOptions={[5, 10, 20, 50]}
+                itemLabel="bài viết"
+              />
             </div>
           )}
         </div>
+      )}
 
-        {totalElements > 0 && (
-          <div className="bg-white border-t border-gray-100 p-4 rounded-b-2xl">
-            <Pagination
-              currentPage={currentPage + 1}
-              totalItems={totalElements}
-              totalPages={totalPages}
-              pageSize={pageSize}
-              onPageChange={(p) => loadData(p - 1, pageSize)}
-              onPageSizeChange={(newSize) => {
-                setPageSize(newSize);
-                loadData(0, newSize);
-              }}
-              pageSizeOptions={[5, 10, 20, 50]}
-              itemLabel="bài viết"
-            />
+      {/* Modal View / Preview Bài Viết */}
+      {previewPost && (
+        <div
+          className="fixed inset-0 flex items-center justify-center p-3 md:p-6"
+          tabIndex={-1}
+          style={{ backgroundColor: 'rgba(0,0,0,0.5)', overflowY: 'auto', zIndex: 1055 }}
+        >
+          <div className="w-full max-w-4xl my-auto">
+            <div
+              className="bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+              style={{ maxHeight: 'calc(100vh - 4rem)' }}
+            >
+              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+                <div className="flex items-center gap-3">
+                  <h5 className="text-lg font-bold text-gray-900 mb-0">Xem trước bài viết</h5>
+                  {statusBadge(previewPost.status)}
+                </div>
+                <button
+                  type="button"
+                  className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                  onClick={() => setPreviewPost(null)}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="p-6 overflow-y-auto space-y-4">
+                {previewLoading ? (
+                  <div className="py-12 text-center">
+                    <Loading message="Đang tải nội dung bài viết..." />
+                  </div>
+                ) : (
+                  <>
+                    {/* Header info */}
+                    <div>
+                      <div className="flex items-center gap-2 mb-2">
+                        {previewPost.category && (
+                          <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700">
+                            {previewPost.category.name}
+                          </span>
+                        )}
+                        <span className="text-xs text-gray-400">•</span>
+                        <span className="text-xs text-gray-500">
+                          {previewPost.publishedAt
+                            ? new Date(previewPost.publishedAt).toLocaleDateString('vi-VN', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                              })
+                            : 'Chưa xuất bản'}
+                        </span>
+                        <span className="text-xs text-gray-400">•</span>
+                        <span className="text-xs text-gray-500">{previewPost.readMinutes || 5} phút đọc</span>
+                      </div>
+                      <h2 className="text-2xl font-bold text-gray-900 mb-2">{previewPost.title}</h2>
+                      <div className="text-xs text-gray-400">Đường dẫn: /{previewPost.slug}</div>
+                    </div>
+
+                    {/* Author bar */}
+                    <div className="flex items-center gap-3 py-3 border-y border-gray-100">
+                      {previewPost.author?.avatarUrl ? (
+                        <img
+                          src={resolveImageUrl(previewPost.author.avatarUrl)}
+                          alt={previewPost.author.name}
+                          className="w-10 h-10 rounded-full object-cover border border-gray-200"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-sm font-semibold text-gray-600">
+                          {(previewPost.author?.name || 'A')[0]}
+                        </div>
+                      )}
+                      <div>
+                        <div className="text-sm font-semibold text-gray-800">
+                          {previewPost.author?.name || 'Admin'}
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {previewPost.viewCount || 0} lượt xem • {previewPost.shareCount || 0} chia sẻ
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Excerpt */}
+                    {previewPost.excerpt && (
+                      <div className="p-4 bg-gray-50 rounded-xl text-gray-700 italic border-l-4 border-primary text-sm">
+                        {previewPost.excerpt}
+                      </div>
+                    )}
+
+                    {/* Thumbnail */}
+                    {previewPost.thumbnailUrl && (
+                      <div className="rounded-xl overflow-hidden border border-gray-100">
+                        <img
+                          src={resolveImageUrl(previewPost.thumbnailUrl)}
+                          alt={previewPost.title}
+                          className="w-full max-h-96 object-cover"
+                        />
+                      </div>
+                    )}
+
+                    {/* Content */}
+                    <div
+                      className="blog-content-preview prose max-w-none text-gray-800 pt-2"
+                      dangerouslySetInnerHTML={{ __html: previewPost.content || '' }}
+                    />
+
+                    {/* Tags */}
+                    {previewPost.tags && previewPost.tags.length > 0 && (
+                      <div className="pt-4 border-t border-gray-100 flex flex-wrap gap-2">
+                        {previewPost.tags.map((t: any) => (
+                          <span
+                            key={t.id}
+                            className="px-2.5 py-1 rounded-lg text-xs font-medium bg-gray-100 text-gray-700"
+                          >
+                            #{t.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-200 shrink-0 bg-white">
+                <button
+                  type="button"
+                  className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                  onClick={() => setPreviewPost(null)}
+                >
+                  Đóng
+                </button>
+                <button
+                  type="button"
+                  className="px-4 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors"
+                  onClick={() => {
+                    const postToEdit = previewPost;
+                    setPreviewPost(null);
+                    handleOpenEdit(postToEdit);
+                  }}
+                >
+                  Chỉnh sửa bài này
+                </button>
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Modal Thêm / Sửa bài viết */}
       {showModal && (
@@ -637,8 +818,8 @@ function AdminBlogPosts() {
               style={{ maxHeight: 'calc(100vh - 3rem)' }}
             >
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
-                <h5 className="text-lg font-bold mb-0">
-                  {editingId ? '✏️ Chỉnh sửa bài viết' : '➕ Tạo bài viết mới'}
+                <h5 className="text-lg font-bold text-gray-900 mb-0">
+                  {editingId ? 'Chỉnh sửa bài viết' : 'Thêm bài viết mới'}
                 </h5>
                 <button
                   type="button"
@@ -659,7 +840,7 @@ function AdminBlogPosts() {
                     </label>
                     <input
                       type="text"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       placeholder="VD: Đánh giá chi tiết MacBook Pro M3..."
                       value={form.title}
                       onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -672,7 +853,7 @@ function AdminBlogPosts() {
                     </label>
                     <input
                       type="text"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       placeholder="Tự động tạo nếu để trống"
                       value={form.slug}
                       onChange={(e) => setForm({ ...form, slug: e.target.value })}
@@ -685,7 +866,7 @@ function AdminBlogPosts() {
                       Danh mục <span className="text-red-600">*</span>
                     </label>
                     <select
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={form.categoryId}
                       onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
                       required
@@ -702,7 +883,7 @@ function AdminBlogPosts() {
                   <div className="md:col-span-4">
                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Tác giả</label>
                     <select
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={form.authorId}
                       onChange={(e) => setForm({ ...form, authorId: e.target.value })}
                     >
@@ -717,7 +898,7 @@ function AdminBlogPosts() {
 
                   <div className="md:col-span-2">
                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Thời gian đọc</label>
-                    <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
+                    <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary text-sm">
                       <input
                         type="number"
                         className="w-full px-3 py-2 bg-white text-gray-900 focus:outline-none"
@@ -726,7 +907,7 @@ function AdminBlogPosts() {
                         value={form.readMinutes}
                         onChange={(e) => setForm({ ...form, readMinutes: e.target.value })}
                       />
-                      <span className="px-3 py-2 bg-gray-50 text-gray-500 text-sm border-l border-gray-300">
+                      <span className="px-3 py-2 bg-gray-50 text-gray-500 text-xs border-l border-gray-300">
                         phút
                       </span>
                     </div>
@@ -735,7 +916,7 @@ function AdminBlogPosts() {
                   <div className="md:col-span-2">
                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Trạng thái</label>
                     <select
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={form.status}
                       onChange={(e) => setForm({ ...form, status: e.target.value })}
                     >
@@ -753,13 +934,13 @@ function AdminBlogPosts() {
                     <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
                       <input
                         type="text"
-                        className="w-full px-3 py-2 bg-white text-gray-900 focus:outline-none"
+                        className="w-full px-3 py-2 bg-white text-gray-900 focus:outline-none text-sm"
                         placeholder="Dán URL ảnh hoặc chọn file tải lên..."
                         value={form.thumbnailUrl}
                         onChange={(e) => setForm({ ...form, thumbnailUrl: e.target.value })}
                       />
                       <label className="px-3.5 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm font-medium border-l border-gray-300 cursor-pointer whitespace-nowrap mb-0">
-                        {uploading ? 'Đang tải...' : '📁 Tải lên'}
+                        {uploading ? 'Đang tải...' : 'Tải lên'}
                         <input
                           type="file"
                           hidden
@@ -775,7 +956,7 @@ function AdminBlogPosts() {
                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Ngày xuất bản</label>
                     <input
                       type="datetime-local"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={form.publishedAt}
                       onChange={(e) => setForm({ ...form, publishedAt: e.target.value })}
                     />
@@ -788,8 +969,8 @@ function AdminBlogPosts() {
                         <img
                           src={resolveImageUrl(form.thumbnailUrl)}
                           alt="Preview thumbnail"
-                          className="rounded-lg"
-                          style={{ width: '120px', height: '70px', objectFit: 'cover' }}
+                          className="rounded-lg object-cover"
+                          style={{ width: '120px', height: '70px' }}
                         />
                         <div className="text-xs text-gray-500">
                           Ảnh đại diện hiển thị ở danh sách bài viết và đầu trang chi tiết.
@@ -804,7 +985,7 @@ function AdminBlogPosts() {
                       Tóm tắt ngắn (Excerpt)
                     </label>
                     <textarea
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       rows={2}
                       placeholder="Một vài câu mô tả ngắn gọn về bài viết để thu hút người đọc..."
                       value={form.excerpt}
@@ -816,7 +997,7 @@ function AdminBlogPosts() {
                   <div className="md:col-span-12">
                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Thẻ Tags</label>
                     <div className="flex flex-wrap gap-2 mb-2">
-                      {form.tagNames.map((tag) => (
+                      {form.tagNames.map((tag: string) => (
                         <span
                           key={tag}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-50 text-blue-800"
@@ -880,7 +1061,7 @@ function AdminBlogPosts() {
                           }`}
                           onClick={() => setActiveTab('editor')}
                         >
-                          ✏️ Soạn thảo (CKEditor 5)
+                          Soạn thảo (CKEditor 5)
                         </button>
                         <button
                           type="button"
@@ -891,7 +1072,7 @@ function AdminBlogPosts() {
                           }`}
                           onClick={() => setActiveTab('preview')}
                         >
-                          👁️ Xem trước giao diện
+                          Xem trước giao diện
                         </button>
                       </div>
                     </div>
@@ -899,7 +1080,7 @@ function AdminBlogPosts() {
                     {activeTab === 'editor' ? (
                       <RichTextEditor
                         value={form.content}
-                        onChange={(content) => setForm((prev) => ({ ...prev, content }))}
+                        onChange={(content) => setForm((prev: any) => ({ ...prev, content }))}
                         onImageUpload={async (file) => {
                           const data = await uploadBlogImage(file);
                           return { url: resolveImageUrl(data.url) };
@@ -929,7 +1110,7 @@ function AdminBlogPosts() {
               <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-200 shrink-0 bg-white">
                 <button
                   type="button"
-                  className="px-4 py-2 text-sm font-medium rounded-xl bg-gray-600 hover:bg-gray-700 text-white transition-colors"
+                  className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
                   onClick={() => setShowModal(false)}
                   disabled={saving}
                 >
@@ -940,7 +1121,7 @@ function AdminBlogPosts() {
                   className="px-4 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors disabled:opacity-60"
                   disabled={saving}
                 >
-                  {saving ? 'Đang lưu...' : editingId ? '💾 Cập nhật bài viết' : '🚀 Đăng bài viết'}
+                  {saving ? 'Đang lưu...' : editingId ? 'Cập nhật bài viết' : 'Đăng bài viết'}
                 </button>
               </div>
             </form>
@@ -952,7 +1133,7 @@ function AdminBlogPosts() {
         isOpen={!!postToDelete}
         title="Xác nhận xóa bài viết"
         itemName={postToDelete?.title}
-        confirmText="Xóa vĩnh viễn"
+        confirmText="Xác nhận xóa"
         cancelText="Hủy bỏ"
         loading={isDeleting}
         onConfirm={handleDeleteConfirm}

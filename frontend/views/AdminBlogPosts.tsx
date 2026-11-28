@@ -325,29 +325,29 @@ function AdminBlogPosts() {
   };
 
   return (
-    <main className="container py-10">
-      {/* Header chuẩn Product Management */}
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+    <div className="space-y-6">
+      {/* Header chuẩn NextAdmin */}
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="section-title text-3xl mb-1">Blog Management</h1>
-          <p className="text-gray-500 mb-0">Quản lý danh sách và nội dung bài viết tin tức.</p>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white mb-1">Blog Management</h2>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mb-0">Quản lý danh sách và nội dung bài viết tin tức.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             to="/admin/blog/categories"
-            className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors text-sm"
+            className="na-btn-outline"
           >
             Quản lý Danh mục
           </Link>
           <Link
             to="/admin/blog/authors"
-            className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors text-sm"
+            className="na-btn-outline"
           >
             Quản lý Tác giả
           </Link>
           <button
             onClick={handleOpenAdd}
-            className="px-4 py-2 rounded-xl font-medium bg-primary hover:bg-primary-hover text-white transition-colors text-sm"
+            className="na-btn-primary"
           >
             + Add Post
           </button>
@@ -359,29 +359,29 @@ function AdminBlogPosts() {
       {/* Thống kê tinh gọn, nhã nhặn */}
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100/80">
-            <div className="text-xs font-medium text-gray-500">Tổng bài viết</div>
-            <div className="text-2xl font-bold text-gray-900 mt-1">{stats.totalPosts}</div>
+          <div className="na-card p-5">
+            <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Tổng bài viết</div>
+            <div className="text-2xl font-bold text-[#111928] dark:text-white mt-1">{stats.totalPosts}</div>
           </div>
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100/80">
-            <div className="text-xs font-medium text-gray-500">Đã xuất bản</div>
-            <div className="text-2xl font-bold text-emerald-600 mt-1">{stats.publishedPosts}</div>
+          <div className="na-card p-5">
+            <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Đã xuất bản</div>
+            <div className="text-2xl font-bold text-[#22AD5C] mt-1">{stats.publishedPosts}</div>
           </div>
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100/80">
-            <div className="text-xs font-medium text-gray-500">Bản nháp</div>
+          <div className="na-card p-5">
+            <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Bản nháp</div>
             <div className="text-2xl font-bold text-amber-500 mt-1">{stats.draftPosts}</div>
           </div>
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100/80">
-            <div className="text-xs font-medium text-gray-500">Tổng lượt xem</div>
-            <div className="text-2xl font-bold text-sky-600 mt-1">
+          <div className="na-card p-5">
+            <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Tổng lượt xem</div>
+            <div className="text-2xl font-bold text-primary mt-1">
               {Number(stats.totalViews || 0).toLocaleString('vi-VN')}
             </div>
           </div>
         </div>
       )}
 
-      {/* Search & Filter Box chuẩn Product Management */}
-      <div className="bg-white rounded-2xl border-0 shadow-sm mb-6">
+      {/* Search & Filter Box chuẩn NextAdmin */}
+      <div className="na-card mb-6">
         <div className="p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
             <label className="block text-sm font-medium text-gray-700">Search blog posts</label>
@@ -438,14 +438,14 @@ function AdminBlogPosts() {
         </div>
       </div>
 
-      {/* Table danh sách chuẩn Product Management */}
+      {/* Table danh sách chuẩn NextAdmin */}
       {loading ? (
         <Loading />
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+        <div className="na-card overflow-hidden">
           <div className="overflow-x-auto custom-brand-scrollbar">
             <table className="w-full min-w-[900px] text-sm text-left align-middle">
-              <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 whitespace-nowrap">
+              <thead className="bg-[#F7F9FC] dark:bg-[#1F2A37] text-gray-600 dark:text-gray-300 border-b border-[#E6EBF1] dark:border-[#27303E] whitespace-nowrap">
                 <tr>
                   <th style={{ width: '40px' }} className="px-3 py-3 text-center font-semibold">
                     #
@@ -1144,7 +1144,7 @@ function AdminBlogPosts() {
         onConfirm={handleDeleteConfirm}
         onClose={() => setPostToDelete(null)}
       />
-    </main>
+    </div>
   );
 }
 

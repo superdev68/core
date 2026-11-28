@@ -203,15 +203,15 @@ function AdminContacts() {
   };
 
   return (
-    <main className="container py-10">
+    <div className="space-y-6">
       {/* Tiêu đề & Nút thêm mới */}
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="section-title text-3xl mb-1">Contact Management</h1>
-          <p className="text-gray-500 mb-0">Quản lý danh sách và thông tin phản hồi từ khách hàng.</p>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white mb-1">Contact Management</h2>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mb-0">Quản lý danh sách và thông tin phản hồi từ khách hàng.</p>
         </div>
         <button
-          className="px-4 py-2 rounded-xl font-semibold bg-primary hover:bg-primary-hover text-white inline-flex items-center gap-2 transition-colors"
+          className="na-btn-primary"
           onClick={() => setShowAddModal(true)}
         >
           <svg
@@ -329,7 +329,7 @@ function AdminContacts() {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white rounded-2xl border-0 shadow-sm mb-6">
+      <div className="na-card mb-6">
         <div className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
             <div className="md:col-span-7 lg:col-span-8">
@@ -414,10 +414,10 @@ function AdminContacts() {
       {loading ? (
         <Loading />
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
+        <div className="na-card overflow-hidden">
           <div className="overflow-x-auto custom-brand-scrollbar">
             <table className="w-full min-w-[900px] text-sm text-left align-middle">
-              <thead className="bg-gray-50 border-b border-gray-200">
+              <thead className="bg-[#F7F9FC] dark:bg-[#1F2A37] border-b border-[#E6EBF1] dark:border-[#27303E]">
                 <tr>
                   <th style={{ width: '45px' }} className="px-3 py-3 text-center text-gray-500 text-xs font-bold whitespace-nowrap">
                     #
@@ -897,7 +897,7 @@ function AdminContacts() {
         onClose={() => setContactToDelete(null)}
         onConfirm={confirmDeleteContact}
       />
-    </main>
+    </div>
   );
 }
 

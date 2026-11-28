@@ -1,9 +1,5 @@
 import { useEffect } from 'react';
 
-/**
- * Modal xác nhận dùng chung cho các thao tác xóa/hủy ở Admin
- * Hiển thị ở chính giữa trang
- */
 function ConfirmModal({
   isOpen,
   title = 'Xác nhận xóa',
@@ -33,7 +29,7 @@ function ConfirmModal({
 
   const confirmBtnClasses =
     confirmVariant === 'danger'
-      ? 'bg-red-600 hover:bg-red-700 text-white'
+      ? 'bg-[#F23030] hover:bg-red-700 text-white'
       : confirmVariant === 'primary'
       ? 'bg-primary hover:bg-primary-hover text-white'
       : 'bg-amber-500 hover:bg-amber-600 text-white';
@@ -45,7 +41,7 @@ function ConfirmModal({
       role="dialog"
       aria-modal="true"
       style={{
-        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backgroundColor: 'rgba(2, 13, 26, 0.6)',
         backdropFilter: 'blur(3px)',
         zIndex: 1080
       }}
@@ -59,24 +55,23 @@ function ConfirmModal({
         className="w-full"
         style={{
           maxWidth: '430px',
-          animation: 'confirmModalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+          animation: 'confirmModalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
         }}
       >
-        <div className="bg-white border-0 rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#122031] border border-[#E6EBF1] dark:border-[#27303E] rounded-[12px] shadow-dropdown overflow-hidden">
           <div className="p-6 text-center">
-            {/* Icon cảnh báo */}
             <div
-              className={`inline-flex items-center justify-center rounded-full mb-3 ${
+              className={`inline-flex items-center justify-center rounded-full mb-4 ${
                 confirmVariant === 'danger'
-                  ? 'bg-red-100 text-red-600'
-                  : 'bg-amber-100 text-amber-600'
+                  ? 'bg-[#F23030]/10 text-[#F23030]'
+                  : 'bg-amber-500/10 text-amber-500'
               }`}
-              style={{ width: '64px', height: '64px' }}
+              style={{ width: '60px', height: '60px' }}
             >
               {confirmVariant === 'danger' ? (
                 <svg
-                  width="32"
-                  height="32"
+                  width="28"
+                  height="28"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -90,8 +85,8 @@ function ConfirmModal({
                 </svg>
               ) : (
                 <svg
-                  width="32"
-                  height="32"
+                  width="28"
+                  height="28"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -106,27 +101,26 @@ function ConfirmModal({
               )}
             </div>
 
-            {/* Tiêu đề */}
-            <h5 className="text-lg font-bold text-gray-900 mb-2">{title}</h5>
+            <h5 className="text-lg font-bold text-[#111928] dark:text-white mb-2">{title}</h5>
 
-            {/* Nội dung thông báo */}
-            <div className="text-gray-500 text-sm mb-6" style={{ lineHeight: '1.6' }}>
+            <div className="text-gray-500 dark:text-gray-400 text-sm mb-6" style={{ lineHeight: '1.6' }}>
               {itemName ? (
                 <>
-                  Bạn có muốn xoá{' '}
-                  <strong className="text-gray-900">&quot;{itemName}&quot;</strong> không?
-                  <div className="text-gray-400 mt-1 text-xs">Thao tác này không thể hoàn tác.</div>
+                  Bạn có chắc chắn muốn xoá{' '}
+                  <strong className="text-[#111928] dark:text-white">&quot;{itemName}&quot;</strong> không?
+                  <div className="text-gray-400 dark:text-gray-500 mt-1 text-xs">
+                    Thao tác này không thể hoàn tác.
+                  </div>
                 </>
               ) : (
                 message
               )}
             </div>
 
-            {/* Nút hành động */}
-            <div className="flex justify-center gap-2 pt-1">
+            <div className="flex justify-center gap-3 pt-1">
               <button
                 type="button"
-                className="px-4 py-2 rounded-xl font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200 flex-1 transition-colors disabled:opacity-60"
+                className="px-4 py-2.5 rounded-[7px] text-sm font-medium bg-[#F7F9FC] dark:bg-[#1F2A37] hover:bg-gray-200 dark:hover:bg-gray-700 text-[#111928] dark:text-gray-200 border border-[#E6EBF1] dark:border-[#27303E] flex-1 transition-colors disabled:opacity-60"
                 onClick={onClose}
                 disabled={loading}
               >
@@ -134,7 +128,7 @@ function ConfirmModal({
               </button>
               <button
                 type="button"
-                className={`px-4 py-2 rounded-xl font-medium inline-flex items-center justify-center gap-2 flex-1 transition-colors disabled:opacity-60 ${confirmBtnClasses}`}
+                className={`px-4 py-2.5 rounded-[7px] text-sm font-medium inline-flex items-center justify-center gap-2 flex-1 transition-colors disabled:opacity-60 ${confirmBtnClasses}`}
                 onClick={onConfirm}
                 disabled={loading}
               >
@@ -154,7 +148,7 @@ function ConfirmModal({
       <style>{`
         @keyframes confirmModalPop {
           from {
-            transform: scale(0.92);
+            transform: scale(0.94);
             opacity: 0;
           }
           to {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from '../lib/router';
 import {
   createBrand,
   deleteBrand,
@@ -23,28 +24,28 @@ const TARGET_VISIBLE_ROWS = 7;
 const HEADER_HEIGHT = 44;
 
 function AdminBrands() {
-  const formRef = useRef(null);
-  const filterCardRef = useRef(null);
-  const toastTimeoutRef = useRef(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const filterCardRef = useRef<HTMLDivElement>(null);
+  const toastTimeoutRef = useRef<any>(null);
   const [leftHeight, setLeftHeight] = useState(0);
   const [rowHeight, setRowHeight] = useState(74);
   const [tableMaxHeight, setTableMaxHeight] = useState(HEADER_HEIGHT + 74 * TARGET_VISIBLE_ROWS);
   const [isDesktop, setIsDesktop] = useState(
-    typeof window !== 'undefined' ? window.innerWidth >= 992 : true
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
   const [brands, setBrands] = useState([]);
   const [form, setForm] = useState<any>(emptyForm);
-  const [selectedFile, setSelectedFile] = useState(null);
+  const [selectedFile, setSelectedFile] = useState<any>(null);
   const [filePreview, setFilePreview] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [keyword, setKeyword] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [brandToDelete, setBrandToDelete] = useState(null);
+  const [uploading] = useState(false);
+  const [brandToDelete, setBrandToDelete] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [notify, setNotify] = useState(null);
+  const [notify, setNotify] = useState<any>(null);
 
   const showNotify = (message, type = 'success') => {
     if (toastTimeoutRef.current) {
@@ -70,7 +71,7 @@ function AdminBrands() {
 
   useEffect(() => {
     const handleResize = () => {
-      setIsDesktop(window.innerWidth >= 992);
+      setIsDesktop(window.innerWidth >= 1024);
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
@@ -110,7 +111,7 @@ function AdminBrands() {
     }
 
     const isDuplicate = brands.some(
-      (b) => b.name && b.name.toLowerCase() === trimmedName.toLowerCase() && b.id !== editingId
+      (b: any) => b.name && b.name.toLowerCase() === trimmedName.toLowerCase() && b.id !== editingId
     );
     if (isDuplicate) {
       showNotify(`Tên thương hiệu "${trimmedName}" đã tồn tại.`, 'error');
@@ -153,7 +154,7 @@ function AdminBrands() {
       setFilePreview('');
       setEditingId(null);
       await loadBrands(true);
-    } catch (err) {
+    } catch (err: any) {
       showNotify(err.response?.data?.message || 'Không thể lưu thương hiệu.', 'error');
     } finally {
       setSaving(false);
@@ -184,14 +185,14 @@ function AdminBrands() {
   const handleToggleActive = async (brand) => {
     try {
       const res = await toggleBrandActive(brand.id);
-      setBrands((prev) =>
+      setBrands((prev: any) =>
         prev.map((item) => (item.id === brand.id ? res.data : item))
       );
       showNotify(
         `Đã ${res.data.active ? 'bật hiển thị' : 'ẩn'} thương hiệu "${brand.name}".`,
         'success'
       );
-    } catch (err) {
+    } catch (err: any) {
       showNotify(err.response?.data?.message || 'Không thể thay đổi trạng thái thương hiệu.', 'error');
     }
   };
@@ -210,7 +211,7 @@ function AdminBrands() {
       showNotify(`Đã xóa thương hiệu "${brandToDelete.name}".`, 'success');
       setBrandToDelete(null);
       loadBrands(true);
-    } catch (err) {
+    } catch (err: any) {
       showNotify(err.response?.data?.message || 'Không thể xóa thương hiệu.', 'error');
     } finally {
       setIsDeleting(false);
@@ -241,7 +242,7 @@ function AdminBrands() {
     event.target.value = '';
   };
 
-  const filteredBrands = brands.filter((brand) => {
+  const filteredBrands = brands.filter((brand: any) => {
     const matchKeyword =
       !keyword.trim() ||
       (brand.name && brand.name.toLowerCase().includes(keyword.toLowerCase())) ||
@@ -254,55 +255,57 @@ function AdminBrands() {
   });
 
   return (
-    <main className="container py-10">
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="section-title text-3xl mb-2">Quản lý thương hiệu</h1>
-          <p className="text-gray-500 mb-0">
-            Thêm, chỉnh sửa, thay đổi logo, sắp xếp thứ tự và bật/tắt thương hiệu hiển thị trên trang khách hàng.
-          </p>
+          <nav className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+            <Link to="/admin" className="hover:text-primary">Dashboard</Link>
+            <span>/</span>
+            <span className="text-primary font-semibold">Brands</span>
+          </nav>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Brand Management</h2>
         </div>
       </div>
 
       <ToastNotify notify={notify} onClose={() => setNotify(null)} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Form Thêm / Sửa Thương Hiệu */}
+        {/* Form Add / Edit Brand */}
         <div className="lg:col-span-5">
-          <form ref={formRef} onSubmit={handleSubmit} noValidate className="bg-white rounded-2xl border-0 shadow-sm">
-            <div className="p-6">
-              <div className="flex justify-between items-center mb-4">
-                <h5 className="text-lg font-bold mb-0">
-                  {editingId ? `Chỉnh sửa thương hiệu #${editingId}` : 'Thêm thương hiệu mới'}
-                </h5>
-                {editingId && (
-                  <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-primary">
-                    Đang chỉnh sửa
-                  </span>
-                )}
-              </div>
+          <form ref={formRef} onSubmit={handleSubmit} noValidate className="na-card overflow-hidden">
+            <div className="border-b border-[#E6EBF1] dark:border-[#27303E] px-6 py-4 flex justify-between items-center">
+              <h5 className="text-base font-bold text-[#111928] dark:text-white mb-0">
+                {editingId ? `Chỉnh sửa thương hiệu #${editingId}` : 'Thêm thương hiệu mới'}
+              </h5>
+              {editingId && (
+                <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+                  Đang chỉnh sửa
+                </span>
+              )}
+            </div>
 
-              <div className="mb-4">
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Tên thương hiệu *</label>
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="na-label">Tên thương hiệu *</label>
                 <input
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                  className="na-input"
                   placeholder="VD: Apple, Dell, Asus..."
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
               </div>
 
-              <div className="mb-4">
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                  Logo thương hiệu (Chọn file ảnh hoặc nhập URL) *
+              <div>
+                <label className="na-label">
+                  Logo thương hiệu (File hoặc URL) *
                 </label>
-                <div className="flex flex-wrap items-center gap-2 mb-2">
+                <div className="flex flex-wrap items-center gap-2 mb-2.5">
                   <label
-                    className={`px-3 py-1.5 text-xs font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors mb-0 ${
+                    className={`na-btn-outline py-1.5 px-3 text-xs cursor-pointer mb-0 ${
                       saving ? 'opacity-60 pointer-events-none' : ''
                     }`}
                   >
-                    📁 Chọn file ảnh từ máy
+                    📁 Chọn file ảnh
                     <input
                       type="file"
                       accept="image/*"
@@ -314,7 +317,7 @@ function AdminBrands() {
                   {(selectedFile || form.imageUrl) && (
                     <button
                       type="button"
-                      className="px-3 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-50 transition-colors"
+                      className="px-3 py-1.5 text-xs font-medium rounded-[7px] border border-[#F23030]/40 text-[#F23030] hover:bg-[#F23030]/10 transition-colors"
                       onClick={() => {
                         setSelectedFile(null);
                         setFilePreview('');
@@ -326,19 +329,15 @@ function AdminBrands() {
                     </button>
                   )}
                   {selectedFile ? (
-                    <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      Đã chọn file: {selectedFile.name}
+                    <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-[#22AD5C]/10 text-[#22AD5C]">
+                      {selectedFile.name}
                     </span>
-                  ) : (
-                    <span className="text-gray-500 text-xs">
-                      (Ảnh sẽ gửi kèm form-data khi lưu)
-                    </span>
-                  )}
+                  ) : null}
                 </div>
 
                 <input
-                  className="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
-                  placeholder="Hoặc dán đường dẫn: /images/brand-logo-img/apple.webp, https://..."
+                  className="na-input py-2"
+                  placeholder="Hoặc dán đường dẫn: /images/brand-logo-img/apple.webp..."
                   value={form.imageUrl}
                   onChange={(e) => {
                     setSelectedFile(null);
@@ -348,60 +347,43 @@ function AdminBrands() {
                 />
               </div>
 
-              {/* Xem trước Logo */}
-              <div className="mb-4">
-                <label className="block text-xs text-gray-500 font-semibold mb-1.5">
+              {/* Logo Preview */}
+              <div>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 font-semibold mb-1.5">
                   Xem trước Logo:
                 </label>
                 <div
-                  className="flex items-center justify-center bg-white border border-gray-200 rounded-xl p-2 shadow-sm"
-                  style={{ height: '88px', minHeight: '88px' }}
+                  className="flex items-center justify-center bg-[#F7F9FC] dark:bg-[#1F2A37] border border-[#E6EBF1] dark:border-[#27303E] rounded-[8px] p-2"
+                  style={{ height: '84px', minHeight: '84px' }}
                 >
                   {filePreview || form.imageUrl ? (
                     <img
                       src={filePreview || resolveImageUrl(form.imageUrl)}
                       alt={form.name || 'Brand preview'}
-                      style={{ maxHeight: '68px', maxWidth: '180px', objectFit: 'contain' }}
+                      style={{ maxHeight: '64px', maxWidth: '180px', objectFit: 'contain' }}
                       onError={(e) => {
                         e.currentTarget.style.display = 'none';
                       }}
                     />
                   ) : (
                     <div className="text-gray-400 text-xs flex flex-col items-center justify-center opacity-75">
-                      <svg
-                        width="22"
-                        height="22"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        className="mb-1 text-gray-400"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                      </svg>
-                      <span className="text-gray-400" style={{ fontSize: '13px' }}>
-                        Chưa chọn logo
-                      </span>
+                      <span>Chưa chọn logo</span>
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Thứ tự hiển thị</label>
+                  <label className="na-label">Thứ tự hiển thị</label>
                   <input
                     type="number"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                    className="na-input"
                     value={form.displayOrder}
                     onChange={(e) => setForm({ ...form, displayOrder: e.target.value })}
                   />
                 </div>
-                <div className="flex items-end pb-2">
+                <div className="flex items-end pb-2.5">
                   <label className="inline-flex items-center gap-2.5 cursor-pointer">
                     <input
                       className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
@@ -410,27 +392,27 @@ function AdminBrands() {
                       checked={Boolean(form.active)}
                       onChange={(e) => setForm({ ...form, active: e.target.checked })}
                     />
-                    <span className="text-sm font-semibold text-gray-700">
+                    <span className="text-sm font-semibold text-[#111928] dark:text-white">
                       {form.active ? 'Đang hiển thị' : 'Đang ẩn'}
                     </span>
                   </label>
                 </div>
               </div>
 
-              <div className="mb-4">
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Mô tả</label>
+              <div>
+                <label className="na-label">Mô tả</label>
                 <textarea
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
-                  rows={3}
+                  className="na-input"
+                  rows={2}
                   placeholder="Mô tả ngắn về thương hiệu (tùy chọn)"
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                 />
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex gap-2.5 pt-1">
                 <button
-                  className="px-4 py-2 rounded-xl font-medium bg-primary hover:bg-primary-hover text-white transition-colors disabled:opacity-60"
+                  className="na-btn-primary flex-1"
                   type="submit"
                   disabled={saving || uploading}
                 >
@@ -443,7 +425,7 @@ function AdminBrands() {
                 {editingId && (
                   <button
                     type="button"
-                    className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                    className="na-btn-outline"
                     onClick={handleCancel}
                     disabled={saving || uploading}
                   >
@@ -455,7 +437,7 @@ function AdminBrands() {
           </form>
         </div>
 
-        {/* Danh sách Thương Hiệu */}
+        {/* Brands Table */}
         <div className="lg:col-span-7">
           <div
             className="flex flex-col"
@@ -464,170 +446,139 @@ function AdminBrands() {
               maxHeight: isDesktop && leftHeight > 0 ? `${leftHeight}px` : undefined
             }}
           >
-            <div ref={filterCardRef} className="bg-white rounded-2xl border-0 shadow-sm mb-4 shrink-0">
-              <div className="p-4">
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                  <div className="sm:col-span-7">
-                    <input
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
-                      placeholder="Tìm kiếm theo tên hoặc mô tả thương hiệu..."
-                      value={keyword}
-                      onChange={(e) => setKeyword(e.target.value)}
-                    />
-                  </div>
-                  <div className="sm:col-span-5">
-                    <select
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                    >
-                      <option value="ALL">Tất cả trạng thái ({brands.length})</option>
-                      <option value="ACTIVE">
-                        Đang hiển thị ({brands.filter((b) => b.active).length})
-                      </option>
-                      <option value="INACTIVE">
-                        Đang ẩn ({brands.filter((b) => !b.active).length})
-                      </option>
-                    </select>
-                  </div>
+            <div ref={filterCardRef} className="na-card mb-4 shrink-0 p-4">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                <div className="sm:col-span-7">
+                  <input
+                    className="na-input py-2"
+                    placeholder="Tìm kiếm theo tên hoặc mô tả thương hiệu..."
+                    value={keyword}
+                    onChange={(e) => setKeyword(e.target.value)}
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <select
+                    className="na-select py-2"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                  >
+                    <option value="ALL">Tất cả trạng thái ({brands.length})</option>
+                    <option value="ACTIVE">
+                      Đang hiển thị ({brands.filter((b: any) => b.active).length})
+                    </option>
+                    <option value="INACTIVE">
+                      Đang ẩn ({brands.filter((b: any) => !b.active).length})
+                    </option>
+                  </select>
                 </div>
               </div>
             </div>
 
             {loading ? (
-              <div className="bg-white border-0 shadow-sm rounded-2xl flex-grow flex items-center justify-center p-12">
+              <div className="na-card flex-grow flex items-center justify-center p-12">
                 <Loading />
               </div>
             ) : filteredBrands.length === 0 ? (
-              <div className="bg-white border-0 shadow-sm rounded-2xl p-12 text-center text-gray-400 flex-grow flex items-center justify-center">
+              <div className="na-card p-12 text-center text-gray-400 flex-grow flex items-center justify-center">
                 Không tìm thấy thương hiệu nào.
               </div>
             ) : (
-              <div className="bg-white border-0 shadow-sm rounded-2xl flex-grow flex flex-col overflow-hidden">
+              <div className="na-card flex-grow flex flex-col overflow-hidden">
                 <div
                   className="overflow-x-auto flex-grow custom-brand-scrollbar"
                   style={{
                     height: isDesktop ? `${tableMaxHeight}px` : undefined,
                     maxHeight: isDesktop ? `${tableMaxHeight}px` : undefined,
-                    overflowY: 'auto',
-                    scrollSnapType: 'y proximity',
-                    scrollPaddingTop: `${HEADER_HEIGHT}px`
+                    overflowY: 'auto'
                   }}
                 >
-                  <table className="w-full text-sm text-left align-middle">
-                    <thead className="bg-gray-50 sticky-table-header">
+                  <table className="w-full text-sm text-left align-middle border-collapse">
+                    <thead className="sticky-table-header">
                       <tr style={{ height: `${HEADER_HEIGHT}px` }}>
-                        <th className="text-center whitespace-nowrap px-3 font-semibold" style={{ width: '75px' }}>
-                          Thứ tự
-                        </th>
-                        <th className="text-center whitespace-nowrap px-3 font-semibold" style={{ width: '105px' }}>
-                          Logo
-                        </th>
-                        <th className="text-center whitespace-nowrap px-3 font-semibold">Thương hiệu</th>
-                        <th className="text-center whitespace-nowrap px-3 font-semibold" style={{ width: '130px' }}>
-                          Trạng thái
-                        </th>
-                        <th className="text-center whitespace-nowrap px-3 font-semibold" style={{ width: '130px' }}>
-                          Thao tác
-                        </th>
+                        <th className="na-table-th text-center" style={{ width: '75px' }}>Order</th>
+                        <th className="na-table-th text-center" style={{ width: '105px' }}>Logo</th>
+                        <th className="na-table-th">Brand</th>
+                        <th className="na-table-th text-center" style={{ width: '130px' }}>Status</th>
+                        <th className="na-table-th text-right pr-6" style={{ width: '120px' }}>Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {filteredBrands.map((brand, idx) => {
-                        const isLastRow = idx === filteredBrands.length - 1;
-                        return (
-                          <tr
-                            key={brand.id}
-                            className={`hover:bg-gray-50/80 transition-colors ${
-                              !brand.active ? 'opacity-75' : ''
-                            }`}
-                            style={{
-                              height: `${rowHeight}px`,
-                              scrollSnapAlign: 'start'
-                            }}
-                          >
-                            <td
-                              className={`text-center py-2 px-3 font-semibold text-gray-500 whitespace-nowrap ${
-                                isLastRow ? 'border-b-0' : ''
+                    <tbody className="divide-y divide-[#E6EBF1] dark:divide-[#27303E]">
+                      {filteredBrands.map((brand: any) => (
+                        <tr
+                          key={brand.id}
+                          className={`hover:bg-[#F7F9FC]/80 dark:hover:bg-[#1F2A37]/50 transition-colors ${
+                            !brand.active ? 'opacity-70' : ''
+                          }`}
+                          style={{ height: `${rowHeight}px` }}
+                        >
+                          <td className="text-center py-2 px-3 font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                            #{brand.displayOrder ?? 0}
+                          </td>
+                          <td className="text-center py-2 px-3">
+                            <div
+                              className="flex items-center justify-center bg-white border border-[#E6EBF1] rounded-[8px] p-1 mx-auto"
+                              style={{ width: '80px', height: '44px' }}
+                            >
+                              <img
+                                src={resolveImageUrl(brand.imageUrl)}
+                                alt={brand.name}
+                                style={{
+                                  maxWidth: '70px',
+                                  maxHeight: '34px',
+                                  objectFit: 'contain'
+                                }}
+                              />
+                            </div>
+                          </td>
+                          <td className="py-2 px-4">
+                            <div className="font-semibold text-[#111928] dark:text-white truncate max-w-[180px]">
+                              {brand.name}
+                            </div>
+                            {brand.description && (
+                              <div className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[180px]">
+                                {brand.description}
+                              </div>
+                            )}
+                          </td>
+                          <td className="text-center py-2 px-3 whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleActive(brand)}
+                              className={`text-xs font-semibold rounded-full px-3 py-1 whitespace-nowrap transition-colors ${
+                                brand.active
+                                  ? 'bg-[#22AD5C]/10 text-[#22AD5C] hover:bg-[#22AD5C]/20'
+                                  : 'bg-gray-500/10 text-gray-500 dark:text-gray-400 hover:bg-gray-500/20'
                               }`}
                             >
-                              #{brand.displayOrder ?? 0}
-                            </td>
-                            <td className={`text-center py-2 px-3 ${isLastRow ? 'border-b-0' : ''}`}>
-                              <div
-                                className="flex items-center justify-center bg-white border border-gray-200 rounded-xl p-1 mx-auto"
-                                style={{ width: '84px', height: '46px' }}
-                              >
-                                <img
-                                  src={resolveImageUrl(brand.imageUrl)}
-                                  alt={brand.name}
-                                  style={{
-                                    maxWidth: '74px',
-                                    maxHeight: '38px',
-                                    objectFit: 'contain'
-                                  }}
-                                />
-                              </div>
-                            </td>
-                            <td className={`text-center py-2 px-3 ${isLastRow ? 'border-b-0' : ''}`}>
-                              <div
-                                className="font-semibold text-gray-900 truncate mx-auto"
-                                style={{ maxWidth: '180px' }}
-                              >
-                                {brand.name}
-                              </div>
-                              {brand.description && (
-                                <div
-                                  className="text-xs text-gray-500 truncate mx-auto"
-                                  style={{ maxWidth: '180px' }}
-                                >
-                                  {brand.description}
-                                </div>
-                              )}
-                            </td>
-                            <td
-                              className={`text-center py-2 px-3 whitespace-nowrap ${
-                                isLastRow ? 'border-b-0' : ''
-                              }`}
-                            >
+                              {brand.active ? '● Active' : '○ Hidden'}
+                            </button>
+                          </td>
+                          <td className="text-right py-2 pl-3 pr-6 whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
                               <button
                                 type="button"
-                                onClick={() => handleToggleActive(brand)}
-                                className={`text-xs font-medium rounded-full px-3 py-1 whitespace-nowrap transition-colors ${
-                                  brand.active
-                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                                    : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200'
-                                }`}
-                                title="Nhấn để bật/tắt hiển thị trên trang chủ"
+                                className="p-2 rounded-[7px] text-primary hover:bg-primary/10 transition-colors"
+                                onClick={() => handleEdit(brand)}
+                                title="Sửa"
                               >
-                                {brand.active ? '● Hiển thị' : '○ Đang ẩn'}
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
                               </button>
-                            </td>
-                            <td
-                              className={`text-center py-2 px-3 whitespace-nowrap ${
-                                isLastRow ? 'border-b-0' : ''
-                              }`}
-                            >
-                              <div className="flex justify-center gap-2 flex-nowrap">
-                                <button
-                                  type="button"
-                                  className="px-3 py-1 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white whitespace-nowrap transition-colors"
-                                  onClick={() => handleEdit(brand)}
-                                >
-                                  Sửa
-                                </button>
-                                <button
-                                  type="button"
-                                  className="px-3 py-1 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white whitespace-nowrap transition-colors"
-                                  onClick={() => setBrandToDelete(brand)}
-                                >
-                                  Xóa
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
+                              <button
+                                type="button"
+                                className="p-2 rounded-[7px] text-[#F23030] hover:bg-[#F23030]/10 transition-colors"
+                                onClick={() => setBrandToDelete(brand)}
+                                title="Xóa"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -646,7 +597,7 @@ function AdminBrands() {
         onClose={() => setBrandToDelete(null)}
         onConfirm={confirmDeleteBrand}
       />
-    </main>
+    </div>
   );
 }
 

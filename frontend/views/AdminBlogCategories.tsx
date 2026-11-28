@@ -108,19 +108,19 @@ function AdminBlogCategories() {
   };
 
   return (
-    <main className="container py-10">
+    <div className="space-y-6">
       <ToastNotify notify={notify} onClose={closeNotify} />
 
-      {/* Header chuẩn Product Management */}
-      <div className="flex flex-wrap justify-between items-center mb-6 gap-3">
+      {/* Header chuẩn NextAdmin */}
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="section-title text-3xl mb-1">Blog Categories</h1>
-          <p className="text-gray-500 mb-0">Quản lý phân loại và danh mục bài viết blog.</p>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white mb-1">Blog Categories</h2>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mb-0">Quản lý phân loại và danh mục bài viết blog.</p>
         </div>
         <div className="flex gap-2">
           <Link
             to="/admin/blog"
-            className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+            className="na-btn-outline"
           >
             ← Quản lý Bài viết
           </Link>
@@ -130,9 +130,9 @@ function AdminBlogCategories() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Form thêm / sửa (bên trái) */}
         <div className="lg:col-span-4">
-          <div className="bg-white rounded-2xl shadow-sm border-0 sticky" style={{ top: '80px' }}>
-            <div className="px-6 py-4 border-b border-gray-100">
-              <h5 className="text-base font-bold text-gray-900 mb-0">
+          <div className="na-card sticky" style={{ top: '80px' }}>
+            <div className="px-6 py-4 border-b border-[#E6EBF1] dark:border-[#27303E]">
+              <h5 className="text-base font-bold text-[#111928] dark:text-white mb-0">
                 {editingId ? 'Chỉnh sửa danh mục' : 'Thêm danh mục mới'}
               </h5>
             </div>
@@ -233,7 +233,7 @@ function AdminBlogCategories() {
 
         {/* Danh sách danh mục (bên phải) */}
         <div className="lg:col-span-8">
-          <div className="bg-white rounded-2xl shadow-sm border-0 overflow-hidden">
+          <div className="na-card overflow-hidden">
             {loading ? (
               <div className="py-12 text-center">
                 <Loading message="Đang tải danh mục blog..." />
@@ -322,7 +322,7 @@ function AdminBlogCategories() {
         onConfirm={handleDeleteConfirm}
         onClose={() => setCategoryToDelete(null)}
       />
-    </main>
+    </div>
   );
 }
 

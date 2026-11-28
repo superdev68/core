@@ -22,7 +22,6 @@ function AdminProducts() {
     getProducts()
       .then((response) => {
         const list = Array.isArray(response.data) ? response.data : [];
-        // Đảm bảo sản phẩm mới tạo luôn hiển thị ở đầu danh sách
         list.sort((a, b) => {
           const dateA = new Date(a.createdDate || a.registerDate || 0).getTime();
           const dateB = new Date(b.createdDate || b.registerDate || 0).getTime();
@@ -40,7 +39,6 @@ function AdminProducts() {
     loadProducts();
   }, []);
 
-  // Hiển thị thông báo điều hướng từ AddProduct hoặc EditProduct nếu có
   useEffect(() => {
     if (location.state?.notify) {
       showNotify(location.state.notify.message, location.state.notify.type || 'success');
@@ -99,175 +97,238 @@ function AdminProducts() {
   }, [totalPages, currentPage]);
 
   return (
-    <main className="container py-10">
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+    <div className="space-y-6">
+      {/* Page Header & Breadcrumb */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="section-title text-3xl mb-1">Product Management</h1>
-          <p className="text-gray-500 mb-0">Quản lý danh sách và thông tin chi tiết sản phẩm.</p>
+          <nav className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+            <Link to="/admin" className="hover:text-primary">Dashboard</Link>
+            <span>/</span>
+            <span className="text-primary font-semibold">Products</span>
+          </nav>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Product Management</h2>
         </div>
-        <div className="flex gap-2">
-          <Link
-            to="/products"
-            className="px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
-          >
-            ← Danh sách Product
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link to="/products" className="na-btn-outline">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            Store Catalog
           </Link>
-          <Link
-            to="/admin/products/add"
-            className="px-4 py-2 rounded-xl font-medium bg-primary hover:bg-primary-hover text-white transition-colors"
-          >
-            + Add Product
+          <Link to="/admin/products/add" className="na-btn-primary">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Product
           </Link>
         </div>
       </div>
 
       <ToastNotify notify={notify} onClose={closeNotify} />
 
-      <div className="bg-white rounded-2xl border-0 shadow-sm mb-6">
-        <div className="p-5">
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Search products</label>
-          <input
-            className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
-            value={keyword}
-            onChange={(e) => {
-              setKeyword(e.target.value);
-              setCurrentPage(1);
-            }}
-            placeholder="Tìm theo tên sản phẩm, thương hiệu hoặc danh mục..."
-          />
-        </div>
-      </div>
-
-      {loading ? (
-        <Loading />
-      ) : (
-        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto custom-brand-scrollbar">
-            <table className="w-full min-w-[900px] text-sm text-left align-middle">
-              <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 whitespace-nowrap">
-                <tr>
-                  <th style={{ width: '45px' }} className="px-3 py-3 text-center font-semibold">#</th>
-                  <th style={{ width: '68px' }} className="px-3 py-3 font-semibold">Image</th>
-                  <th className="px-3 py-3 font-semibold min-w-[180px] max-w-[260px]">Product</th>
-                  <th className="px-3 py-3 font-semibold">Brand</th>
-                  <th className="px-3 py-3 font-semibold">Category</th>
-                  <th className="px-3 py-3 font-semibold">Price / Discount</th>
-                  <th className="px-3 py-3 font-semibold">Stock</th>
-                  <th
-                    style={{ width: '180px' }}
-                    className="px-3 py-3 font-semibold text-right whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]"
-                  >
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {paginatedProducts.map((product, idx) => (
-                  <tr key={product.id} className="hover:bg-gray-50/80 transition-colors group">
-                    <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
-                      {startIndex + idx + 1}
-                    </td>
-                    <td className="px-3 py-3 whitespace-nowrap">
-                      <img
-                        className="admin-thumb"
-                        src={resolveImageUrl(product.imageUrl)}
-                        alt={product.name}
-                        onError={(e: any) => {
-                          e.target.onerror = null;
-                          e.target.src = 'https://placehold.co/60x60?text=No+Img';
-                        }}
-                      />
-                    </td>
-                    <td className="px-3 py-3 min-w-[180px] max-w-[260px]">
-                      <div className="font-semibold text-gray-900 line-clamp-1 break-words" title={product.name}>
-                        {product.name}
-                      </div>
-                      <div className="text-xs text-gray-500 truncate max-w-full" title={product.slug}>
-                        Slug: {product.slug || '—'}{' '}
-                        {product.isOffer && (
-                          <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-red-600 text-white ml-1">
-                            Hot Deal
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-3 py-3 whitespace-nowrap">
-                      {product.brand?.name ? (
-                        <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
-                          {product.brand.name}
-                        </span>
-                      ) : (
-                        <span className="text-gray-400">—</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-3 text-gray-700 whitespace-nowrap">{product.category?.name || '—'}</td>
-                    <td className="px-3 py-3 whitespace-nowrap">
-                      <div className="font-semibold text-gray-900">
-                        ₫{Number(product.price).toLocaleString('vi-VN')}
-                      </div>
-                      {product.discount > 0 && (
-                        <div className="text-xs text-red-600">
-                          Giảm: ₫{Number(product.discount).toLocaleString('vi-VN')}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-3 py-3 whitespace-nowrap">
-                      <span className={product.stock <= 0 ? 'text-red-600 font-bold' : 'text-gray-800'}>
-                        {product.stock}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
-                      <div className="inline-flex gap-2">
-                        <Link
-                          className="px-3 py-1.5 text-xs font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
-                          to={`/products/${product.id}`}
-                        >
-                          View
-                        </Link>
-                        <Link
-                          className="px-3 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
-                          to={`/admin/products/edit/${product.id}`}
-                        >
-                          Edit
-                        </Link>
-                        <button
-                          className="px-3 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
-                          onClick={() => setProductToDelete(product)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {filtered.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="text-center py-8 text-gray-500">
-                      Không tìm thấy sản phẩm nào.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+      {/* Main NextAdmin Card Container */}
+      <div className="na-card overflow-hidden">
+        {/* Card Header: Search & Counter */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 md:px-6 border-b border-[#E6EBF1] dark:border-[#27303E]">
+          <div>
+            <h3 className="text-base font-bold text-[#111928] dark:text-white mb-0.5">
+              All Products ({filtered.length})
+            </h3>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-0">
+              Quản lý danh sách, giá bán, tồn kho và thông số kỹ thuật sản phẩm.
+            </p>
           </div>
-          {filtered.length > 0 && (
-            <div className="border-t border-gray-100 p-4 bg-white">
-              <Pagination
-                currentPage={validCurrentPage}
-                totalItems={filtered.length}
-                pageSize={pageSize}
-                onPageChange={(p) => setCurrentPage(p)}
-                onPageSizeChange={(newSize) => {
-                  setPageSize(newSize);
-                  setCurrentPage(1);
-                }}
-                pageSizeOptions={[5, 10, 20, 50, 100]}
-                itemLabel="sản phẩm"
-              />
-            </div>
-          )}
+
+          <div className="relative w-full sm:w-80">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <circle cx="11" cy="11" r="8" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-4.35-4.35" />
+              </svg>
+            </span>
+            <input
+              className="na-input pl-10 py-2"
+              value={keyword}
+              onChange={(e) => {
+                setKeyword(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Tìm tên sản phẩm, thương hiệu, danh mục..."
+            />
+          </div>
         </div>
-      )}
+
+        {loading ? (
+          <Loading />
+        ) : (
+          <>
+            <div className="overflow-x-auto custom-brand-scrollbar">
+              <table className="w-full min-w-[900px] text-sm text-left align-middle border-collapse">
+                <thead>
+                  <tr>
+                    <th style={{ width: '50px' }} className="na-table-th text-center">#</th>
+                    <th className="na-table-th min-w-[240px]">Product</th>
+                    <th className="na-table-th">Brand</th>
+                    <th className="na-table-th">Category</th>
+                    <th className="na-table-th">Price / Discount</th>
+                    <th className="na-table-th">Stock</th>
+                    <th
+                      style={{ width: '165px' }}
+                      className="na-table-th text-right pr-6 sticky right-0 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]"
+                    >
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E6EBF1] dark:divide-[#27303E]">
+                  {paginatedProducts.map((product, idx) => (
+                    <tr
+                      key={product.id}
+                      className="hover:bg-[#F7F9FC]/80 dark:hover:bg-[#1F2A37]/50 transition-colors group"
+                    >
+                      <td className="px-3 py-3.5 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
+                        {startIndex + idx + 1}
+                      </td>
+                      <td className="px-4 py-3.5 min-w-[240px] max-w-[320px]">
+                        <div className="flex items-center gap-3.5">
+                          <img
+                            className="admin-thumb border border-[#E6EBF1] dark:border-[#27303E] shrink-0 bg-white"
+                            src={resolveImageUrl(product.imageUrl)}
+                            alt={product.name}
+                            onError={(e: any) => {
+                              e.target.onerror = null;
+                              e.target.src = 'https://placehold.co/60x60?text=No+Img';
+                            }}
+                          />
+                          <div className="min-w-0">
+                            <div
+                              className="font-semibold text-[#111928] dark:text-white line-clamp-1 break-words"
+                              title={product.name}
+                            >
+                              {product.name}
+                            </div>
+                            <div className="flex items-center gap-1.5 mt-0.5 text-xs text-gray-500 dark:text-gray-400 truncate">
+                              <span className="truncate">/{product.slug || '—'}</span>
+                              {product.isOffer && (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F23030]/10 text-[#F23030] shrink-0">
+                                  Hot Deal
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        {product.brand?.name ? (
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-[6px] text-xs font-semibold bg-[#F7F9FC] dark:bg-[#1F2A37] text-[#111928] dark:text-gray-200 border border-[#E6EBF1] dark:border-[#27303E]">
+                            {product.brand.name}
+                          </span>
+                        ) : (
+                          <span className="text-gray-400">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5 text-gray-600 dark:text-gray-300 font-medium whitespace-nowrap">
+                        {product.category?.name || '—'}
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <div className="font-bold text-[#111928] dark:text-white">
+                          ₫{Number(product.price).toLocaleString('vi-VN')}
+                        </div>
+                        {product.discount > 0 && (
+                          <div className="text-xs font-medium text-[#F23030]">
+                            -₫{Number(product.discount).toLocaleString('vi-VN')}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            product.stock <= 0
+                              ? 'bg-[#F23030]/10 text-[#F23030]'
+                              : product.stock <= 5
+                              ? 'bg-amber-500/10 text-amber-600'
+                              : 'bg-[#22AD5C]/10 text-[#22AD5C]'
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              product.stock <= 0
+                                ? 'bg-[#F23030]'
+                                : product.stock <= 5
+                                ? 'bg-amber-500'
+                                : 'bg-[#22AD5C]'
+                            }`}
+                          />
+                          {product.stock}
+                        </span>
+                      </td>
+                      <td className="py-3.5 pl-3 pr-6 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#F7F9FC] dark:group-hover:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
+                        <div className="inline-flex items-center gap-1.5">
+                          <Link
+                            className="p-2 rounded-[7px] text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-3 hover:text-[#111928] dark:hover:text-white transition-colors"
+                            to={`/products/${product.id}`}
+                            title="View in Storefront"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                          </Link>
+                          <Link
+                            className="p-2 rounded-[7px] text-primary hover:bg-primary/10 transition-colors"
+                            to={`/admin/products/edit/${product.id}`}
+                            title="Edit Product"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                          </Link>
+                          <button
+                            type="button"
+                            className="p-2 rounded-[7px] text-[#F23030] hover:bg-[#F23030]/10 transition-colors"
+                            onClick={() => setProductToDelete(product)}
+                            title="Delete Product"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filtered.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="text-center py-12 text-gray-500 dark:text-gray-400">
+                        Không tìm thấy sản phẩm nào phù hợp.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {filtered.length > 0 && (
+              <div className="border-t border-[#E6EBF1] dark:border-[#27303E] p-4 md:px-6 bg-white dark:bg-[#122031]">
+                <Pagination
+                  currentPage={validCurrentPage}
+                  totalItems={filtered.length}
+                  pageSize={pageSize}
+                  onPageChange={(p) => setCurrentPage(p)}
+                  onPageSizeChange={(newSize) => {
+                    setPageSize(newSize);
+                    setCurrentPage(1);
+                  }}
+                  pageSizeOptions={[5, 10, 20, 50, 100]}
+                  itemLabel="sản phẩm"
+                />
+              </div>
+            )}
+          </>
+        )}
+      </div>
 
       <ConfirmModal
         isOpen={Boolean(productToDelete)}
@@ -278,7 +339,7 @@ function AdminProducts() {
         onClose={() => setProductToDelete(null)}
         onConfirm={confirmDelete}
       />
-    </main>
+    </div>
   );
 }
 

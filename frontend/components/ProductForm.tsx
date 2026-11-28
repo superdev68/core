@@ -94,10 +94,10 @@ const SPEC_TEMPLATES = {
 };
 
 const inputCls =
-  'w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors';
+  'na-input';
 const inputSmCls =
-  'w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors';
-const labelCls = 'block text-sm font-semibold text-gray-700 mb-1.5';
+  'w-full px-3 py-2 text-sm border-[1.5px] border-[#E6EBF1] dark:border-[#27303E] rounded-[7px] bg-white dark:bg-[#122031] text-[#111928] dark:text-white focus:outline-none focus:border-primary transition-colors';
+const labelCls = 'na-label';
 
 function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, submitLabel }: any) {
   const [form, setForm] = useState(emptyForm);
@@ -470,7 +470,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
     <>
       <ToastNotify notify={notify} onClose={closeNotify} />
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 shadow-sm">
+      <form onSubmit={handleSubmit} className="na-card p-6 md:p-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
           <div className="md:col-span-6">
             <label className={labelCls}>Product Name *</label>

@@ -50,7 +50,7 @@ function AdminOrders() {
 
   const filtered = useMemo(() => {
     const kw = keyword.toLowerCase().trim();
-    return orders.filter((order) => {
+    return orders.filter((order: any) => {
       const matchKeyword =
         !kw ||
         String(order.id).includes(kw) ||
@@ -74,23 +74,44 @@ function AdminOrders() {
     }
   }, [totalPages, currentPage]);
 
+  const getOrderBadgeColor = (status: string) => {
+    switch (status) {
+      case 'DELIVERED':
+        return 'bg-[#22AD5C]/10 text-[#22AD5C] border-[#22AD5C]/25';
+      case 'CONFIRMED':
+      case 'SHIPPED':
+        return 'bg-primary/10 text-primary border-primary/25';
+      case 'PENDING':
+        return 'bg-amber-500/10 text-amber-600 border-amber-500/25';
+      case 'CANCELLED':
+      default:
+        return 'bg-[#F23030]/10 text-[#F23030] border-[#F23030]/25';
+    }
+  };
+
   return (
-    <main className="container py-10">
-      <div className="mb-6">
-        <h1 className="section-title text-3xl mb-1">Order Management</h1>
-        <p className="text-gray-500 mb-0">Xem và quản lý trạng thái các đơn hàng.</p>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <nav className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+            <Link to="/admin" className="hover:text-primary">Dashboard</Link>
+            <span>/</span>
+            <span className="text-primary font-semibold">Orders</span>
+          </nav>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Order Management</h2>
+        </div>
       </div>
 
       <ErrorMessage message={error} />
 
-      {/* Bộ lọc tìm kiếm & Trạng thái */}
-      <div className="bg-white rounded-2xl border-0 shadow-sm mb-6">
-        <div className="p-5">
+      <div className="na-card overflow-hidden">
+        {/* Filter Header */}
+        <div className="p-5 md:px-6 border-b border-[#E6EBF1] dark:border-[#27303E]">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             <div className="md:col-span-8">
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">Tìm kiếm đơn hàng</label>
+              <label className="na-label text-xs text-gray-500 dark:text-gray-400">Tìm kiếm đơn hàng</label>
               <input
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                className="na-input py-2"
                 value={keyword}
                 onChange={(e) => {
                   setKeyword(e.target.value);
@@ -100,16 +121,16 @@ function AdminOrders() {
               />
             </div>
             <div className="md:col-span-4">
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">Lọc theo trạng thái</label>
+              <label className="na-label text-xs text-gray-500 dark:text-gray-400">Lọc theo trạng thái</label>
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                className="na-select py-2"
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setCurrentPage(1);
                 }}
               >
-                <option value="ALL">Tất cả trạng thái</option>
+                <option value="ALL">Tất cả trạng thái ({orders.length})</option>
                 {statuses.map((status) => (
                   <option key={status} value={status}>
                     {status}
@@ -119,103 +140,115 @@ function AdminOrders() {
             </div>
           </div>
         </div>
-      </div>
 
-      {loading ? (
-        <Loading />
-      ) : (
-        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto custom-brand-scrollbar">
-            <table className="w-full min-w-[760px] text-sm text-left align-middle">
-              <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 whitespace-nowrap">
-                <tr>
-                  <th style={{ width: '80px' }} className="px-4 py-3 font-semibold">Order</th>
-                  <th className="px-4 py-3 font-semibold min-w-[150px] max-w-[220px]">Customer</th>
-                  <th className="px-4 py-3 font-semibold">Date</th>
-                  <th className="px-4 py-3 font-semibold">Total</th>
-                  <th style={{ width: '170px' }} className="px-4 py-3 font-semibold">Status</th>
-                  <th
-                    style={{ width: '90px' }}
-                    className="px-4 py-3 font-semibold text-center whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]"
-                  >
-                    Details
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {paginatedOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-gray-50/80 transition-colors group">
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <span className="font-bold text-gray-900">#{order.id}</span>
-                    </td>
-                    <td className="px-4 py-3 min-w-[150px] max-w-[220px]">
-                      <div className="font-semibold text-gray-900 truncate" title={order.customerName}>
-                        {order.customerName}
-                      </div>
-                      <div className="text-xs text-gray-500 truncate" title={order.email}>
-                        {order.email}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-gray-700 whitespace-nowrap">
-                      {new Date(order.orderDate).toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3 font-semibold text-primary whitespace-nowrap">
-                      ₫{Number(order.totalAmount).toLocaleString('vi-VN')}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <select
-                        className="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary disabled:bg-gray-100 disabled:text-gray-400"
-                        value={order.status}
-                        onChange={(e) => handleStatusChange(order, e.target.value)}
-                        disabled={order.status === 'CANCELLED'}
-                      >
-                        {statuses.map((status) => (
-                          <option key={status} value={status}>
-                            {status}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="px-4 py-3 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
-                      <Link
-                        className="inline-block px-3 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
-                        to={`/admin/orders/${order.id}`}
-                      >
-                        View
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-                {filtered.length === 0 && (
+        {loading ? (
+          <Loading />
+        ) : (
+          <>
+            <div className="overflow-x-auto custom-brand-scrollbar">
+              <table className="w-full min-w-[760px] text-sm text-left align-middle border-collapse">
+                <thead>
                   <tr>
-                    <td colSpan={6} className="text-center py-8 text-gray-500">
-                      Không tìm thấy đơn hàng nào.
-                    </td>
+                    <th style={{ width: '90px' }} className="na-table-th pl-6">Order ID</th>
+                    <th className="na-table-th min-w-[170px]">Customer</th>
+                    <th className="na-table-th">Order Date</th>
+                    <th className="na-table-th">Total Amount</th>
+                    <th style={{ width: '175px' }} className="na-table-th">Status</th>
+                    <th
+                      style={{ width: '100px' }}
+                      className="na-table-th text-right pr-6 sticky right-0 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]"
+                    >
+                      Action
+                    </th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {filtered.length > 0 && (
-            <div className="border-t border-gray-100 p-4 bg-white">
-              <Pagination
-                currentPage={validCurrentPage}
-                totalItems={filtered.length}
-                pageSize={pageSize}
-                onPageChange={(p) => setCurrentPage(p)}
-                onPageSizeChange={(newSize) => {
-                  setPageSize(newSize);
-                  setCurrentPage(1);
-                }}
-                pageSizeOptions={[5, 10, 20, 50, 100]}
-                itemLabel="đơn hàng"
-              />
+                </thead>
+                <tbody className="divide-y divide-[#E6EBF1] dark:divide-[#27303E]">
+                  {paginatedOrders.map((order: any) => (
+                    <tr
+                      key={order.id}
+                      className="hover:bg-[#F7F9FC]/80 dark:hover:bg-[#1F2A37]/50 transition-colors group"
+                    >
+                      <td className="py-3.5 pl-6 pr-4 whitespace-nowrap">
+                        <span className="font-bold text-[#111928] dark:text-white">#{order.id}</span>
+                      </td>
+                      <td className="px-4 py-3.5 min-w-[170px] max-w-[240px]">
+                        <div
+                          className="font-semibold text-[#111928] dark:text-white truncate"
+                          title={order.customerName}
+                        >
+                          {order.customerName}
+                        </div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400 truncate" title={order.email}>
+                          {order.email}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-gray-600 dark:text-gray-300 whitespace-nowrap">
+                        {new Date(order.orderDate).toLocaleString('vi-VN')}
+                      </td>
+                      <td className="px-4 py-3.5 font-bold text-[#22AD5C] whitespace-nowrap">
+                        ₫{Number(order.totalAmount).toLocaleString('vi-VN')}
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <select
+                          className={`w-full px-3 py-1.5 text-xs font-semibold border rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60 cursor-pointer ${getOrderBadgeColor(
+                            order.status
+                          )}`}
+                          value={order.status}
+                          onChange={(e) => handleStatusChange(order, e.target.value)}
+                          disabled={order.status === 'CANCELLED'}
+                        >
+                          {statuses.map((status) => (
+                            <option
+                              key={status}
+                              value={status}
+                              className="bg-white dark:bg-[#122031] text-[#111928] dark:text-white"
+                            >
+                              {status}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="py-3.5 pl-3 pr-6 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#F7F9FC] dark:group-hover:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
+                        <Link
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-[7px] bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors"
+                          to={`/admin/orders/${order.id}`}
+                        >
+                          Details
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                  {filtered.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="text-center py-12 text-gray-500 dark:text-gray-400">
+                        Không tìm thấy đơn hàng nào.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
-          )}
-        </div>
-      )}
-    </main>
+
+            {filtered.length > 0 && (
+              <div className="border-t border-[#E6EBF1] dark:border-[#27303E] p-4 md:px-6 bg-white dark:bg-[#122031]">
+                <Pagination
+                  currentPage={validCurrentPage}
+                  totalItems={filtered.length}
+                  pageSize={pageSize}
+                  onPageChange={(p) => setCurrentPage(p)}
+                  onPageSizeChange={(newSize) => {
+                    setPageSize(newSize);
+                    setCurrentPage(1);
+                  }}
+                  pageSizeOptions={[5, 10, 20, 50, 100]}
+                  itemLabel="đơn hàng"
+                />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 

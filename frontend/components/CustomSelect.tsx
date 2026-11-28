@@ -1,10 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 
-/**
- * CustomSelect Component
- * Tự động scroll khi danh sách có từ 10 mục trở lên (hoặc vượt quá maxHeight)
- * Hỗ trợ tìm kiếm nhanh khi có nhiều danh mục
- */
 function CustomSelect({
   value,
   onChange,
@@ -15,13 +10,12 @@ function CustomSelect({
   searchable = true,
   className = '',
   size = 'normal'
-}) {
+}: any) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const dropdownRef = useRef(null);
-  const searchInputRef = useRef(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Đóng dropdown khi click ra ngoài
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -32,7 +26,6 @@ function CustomSelect({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Tự động focus vào input search khi mở dropdown
   useEffect(() => {
     if (isOpen && searchable && searchInputRef.current) {
       setTimeout(() => searchInputRef.current?.focus(), 50);
@@ -42,14 +35,12 @@ function CustomSelect({
     }
   }, [isOpen, searchable]);
 
-  // Lọc options theo từ khóa tìm kiếm
   const filteredOptions = useMemo(() => {
     if (!searchTerm.trim()) return options;
     const term = searchTerm.toLowerCase();
     return options.filter((opt) => opt.label.toLowerCase().includes(term));
   }, [options, searchTerm]);
 
-  // Tìm label của item đang được chọn
   const selectedOption = useMemo(() => {
     return options.find((opt) => String(opt.value) === String(value));
   }, [options, value]);
@@ -63,20 +54,21 @@ function CustomSelect({
   const isSmall = size === 'sm';
 
   return (
-    <div
-      ref={dropdownRef}
-      className={`relative w-full select-none ${className}`}
-    >
-      {/* Nút bấm hiển thị giống select */}
+    <div ref={dropdownRef} className={`relative w-full select-none ${className}`}>
       <div
-        className={`flex items-center justify-between border rounded-xl ${
-          isSmall ? 'py-1.5 px-2.5' : 'py-2 px-3'
-        } ${disabled ? 'bg-gray-100 text-gray-400 opacity-75 cursor-not-allowed' : 'bg-white text-gray-900 cursor-pointer'}`}
+        className={`flex items-center justify-between rounded-[7px] border-[1.5px] transition-colors ${
+          isSmall ? 'py-2 px-3' : 'py-2.5 px-4'
+        } ${
+          isOpen
+            ? 'border-primary ring-2 ring-primary/15'
+            : 'border-[#E6EBF1] dark:border-[#27303E]'
+        } ${
+          disabled
+            ? 'bg-gray-100 dark:bg-dark-2 text-gray-400 opacity-75 cursor-not-allowed'
+            : 'bg-white dark:bg-[#122031] text-[#111928] dark:text-white cursor-pointer'
+        }`}
         style={{
-          borderColor: isOpen ? '#86b7fe' : '#dee2e6',
-          boxShadow: isOpen ? '0 0 0 0.25rem rgba(13, 110, 253, 0.25)' : 'none',
-          transition: 'border-color .15s ease-in-out, box-shadow .15s ease-in-out',
-          minHeight: isSmall ? '34px' : '42px'
+          minHeight: isSmall ? '36px' : '42px'
         }}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         role="button"
@@ -91,20 +83,21 @@ function CustomSelect({
         }}
       >
         <span
-          className={`truncate ${
-            !selectedOption || selectedOption.value === '' ? 'text-gray-500' : 'font-medium'
+          className={`truncate text-sm ${
+            !selectedOption || selectedOption.value === ''
+              ? 'text-gray-400 dark:text-gray-500'
+              : 'font-medium text-[#111928] dark:text-white'
           }`}
-          style={{ fontSize: isSmall ? '0.875rem' : '0.95rem' }}
         >
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <svg
-          width="12"
-          height="12"
+          width="14"
+          height="14"
           viewBox="0 0 16 16"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="ml-2 shrink-0"
+          className="ml-2 shrink-0 text-gray-400"
           style={{
             transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
             transition: 'transform 0.2s ease'
@@ -112,7 +105,7 @@ function CustomSelect({
         >
           <path
             d="M3 6L8 11L13 6"
-            stroke="#6c757d"
+            stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -120,26 +113,24 @@ function CustomSelect({
         </svg>
       </div>
 
-      {/* Menu dropdown dạng floating card */}
       {isOpen && (
         <div
-          className="absolute bg-white rounded-xl shadow-lg border border-gray-200 p-1"
+          className="absolute bg-white dark:bg-[#122031] rounded-[10px] shadow-dropdown border border-[#E6EBF1] dark:border-[#27303E] p-1.5"
           style={{
-            top: 'calc(100% + 4px)',
+            top: 'calc(100% + 6px)',
             left: 0,
             right: 0,
             zIndex: 1060,
             minWidth: '220px'
           }}
         >
-          {/* Ô tìm kiếm nhanh nếu có trên 6 options */}
           {searchable && options.length > 6 && (
-            <div className="p-2 border-b border-gray-100 mb-1">
+            <div className="p-1.5 border-b border-[#E6EBF1] dark:border-[#27303E] mb-1">
               <input
                 ref={searchInputRef}
                 type="text"
-                className="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
-                placeholder="🔍 Tìm kiếm danh mục..."
+                className="w-full px-3 py-1.5 text-xs border border-[#E6EBF1] dark:border-[#27303E] bg-[#F7F9FC] dark:bg-[#1F2A37] text-[#111928] dark:text-white rounded-[6px] focus:outline-none focus:border-primary"
+                placeholder="Tìm kiếm..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onClick={(e) => e.stopPropagation()}
@@ -147,7 +138,6 @@ function CustomSelect({
             </div>
           )}
 
-          {/* Danh sách options có scroll khi nhiều hơn ~8-10 items */}
           <div
             className="custom-brand-scrollbar"
             style={{
@@ -156,25 +146,22 @@ function CustomSelect({
             }}
           >
             {filteredOptions.length === 0 ? (
-              <div className="p-3 text-center text-gray-400 text-sm">Không tìm thấy danh mục nào</div>
+              <div className="p-3 text-center text-gray-400 text-xs">Không tìm thấy mục nào</div>
             ) : (
               filteredOptions.map((opt) => {
                 const isSelected = String(opt.value) === String(value);
                 return (
                   <div
                     key={String(opt.value)}
-                    className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors ${
+                    className={`flex items-center justify-between px-3 py-2 rounded-[6px] cursor-pointer text-sm transition-colors ${
                       isSelected
                         ? 'bg-primary text-white font-semibold'
-                        : 'text-gray-800 hover:bg-slate-100'
+                        : 'text-[#111928] dark:text-gray-200 hover:bg-[#F7F9FC] dark:hover:bg-[#1F2A37]'
                     }`}
-                    style={{
-                      fontSize: isSmall ? '0.85rem' : '0.9rem'
-                    }}
                     onClick={() => handleSelect(opt.value)}
                   >
                     <span className="truncate">{opt.label}</span>
-                    {isSelected && <span className="ml-2">✓</span>}
+                    {isSelected && <span className="ml-2 text-xs">✓</span>}
                   </div>
                 );
               })

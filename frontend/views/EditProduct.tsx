@@ -43,11 +43,23 @@ function EditProduct() {
   };
 
   return (
-    <main className="container py-10">
-      <Link to="/admin/products" className="text-primary hover:underline inline-block">
-        ← Back to products
-      </Link>
-      <h1 className="section-title text-3xl mt-3 mb-6">Edit Product</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <nav className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+            <Link to="/admin" className="hover:text-primary">Dashboard</Link>
+            <span>/</span>
+            <Link to="/admin/products" className="hover:text-primary">Products</Link>
+            <span>/</span>
+            <span className="text-primary font-semibold">Edit Product</span>
+          </nav>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Edit Product</h2>
+        </div>
+
+        <Link to="/admin/products" className="na-btn-outline self-start sm:self-auto">
+          ← Back to Products
+        </Link>
+      </div>
 
       <ToastNotify notify={notify} onClose={closeNotify} />
 
@@ -62,7 +74,7 @@ function EditProduct() {
           submitLabel="Update Product"
         />
       ) : null}
-    </main>
+    </div>
   );
 }
 

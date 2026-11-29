@@ -139,12 +139,12 @@ function AdminBlogCategories() {
             <div className="p-6">
               <form onSubmit={handleSubmit}>
                 <div className="mb-4">
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                     Tên danh mục <span className="text-red-600">*</span>
                   </label>
                   <input
                     type="text"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
                     placeholder="VD: Tin tức công nghệ..."
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -153,12 +153,12 @@ function AdminBlogCategories() {
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                     Đường dẫn tĩnh (Slug)
                   </label>
                   <input
                     type="text"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
                     placeholder="Tự động tạo nếu để trống"
                     value={form.slug}
                     onChange={(e) => setForm({ ...form, slug: e.target.value })}
@@ -166,9 +166,9 @@ function AdminBlogCategories() {
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Danh mục cha</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">Danh mục cha</label>
                   <select
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                     value={form.parentId}
                     onChange={(e) => setForm({ ...form, parentId: e.target.value })}
                   >
@@ -184,23 +184,23 @@ function AdminBlogCategories() {
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                     Thứ tự hiển thị
                   </label>
                   <input
                     type="number"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                     value={form.sortOrder}
                     onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
                   />
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                     Mô tả danh mục
                   </label>
                   <textarea
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
                     rows={3}
                     placeholder="Mô tả ngắn gọn về chủ đề bài viết trong danh mục này..."
                     value={form.description}
@@ -219,7 +219,7 @@ function AdminBlogCategories() {
                   {editingId && (
                     <button
                       type="button"
-                      className="px-4 py-2 rounded-xl text-sm font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                      className="px-4 py-2 rounded-xl text-sm font-medium border border-gray-300 dark:border-[#27303E] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37] transition-colors"
                       onClick={handleCancel}
                     >
                       Hủy
@@ -239,14 +239,14 @@ function AdminBlogCategories() {
                 <Loading message="Đang tải danh mục blog..." />
               </div>
             ) : categories.length === 0 ? (
-              <div className="py-12 text-center text-gray-400">
-                <h5 className="text-lg font-semibold text-gray-700">Chưa có danh mục blog nào</h5>
+              <div className="py-12 text-center text-gray-400 dark:text-gray-500">
+                <h5 className="text-lg font-semibold text-gray-700 dark:text-gray-300">Chưa có danh mục blog nào</h5>
                 <p className="text-xs">Vui lòng điền form bên trái để tạo danh mục đầu tiên.</p>
               </div>
             ) : (
               <div className="overflow-x-auto custom-brand-scrollbar">
                 <table className="w-full min-w-[580px] text-sm text-left align-middle">
-                  <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 whitespace-nowrap">
+                  <thead className="bg-[#F7F9FC] dark:bg-[#1F2A37] text-gray-600 dark:text-gray-300 border-b border-[#E6EBF1] dark:border-[#27303E] whitespace-nowrap">
                     <tr>
                       <th style={{ width: '45px' }} className="px-3 py-3 text-center font-semibold">
                         #
@@ -256,35 +256,35 @@ function AdminBlogCategories() {
                       <th className="px-3 py-3 font-semibold">Mô tả</th>
                       <th
                         style={{ width: '150px' }}
-                        className="py-3 pl-2 pr-5 font-semibold text-right whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                        className="py-3 pl-2 pr-5 font-semibold text-right whitespace-nowrap sticky right-0 bg-[#F7F9FC] dark:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]"
                       >
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-gray-100 dark:divide-[#27303E]">
                     {categories.map((cat, idx) => (
-                      <tr key={cat.id} className="hover:bg-gray-50/80 transition-colors group">
+                      <tr key={cat.id} className="hover:bg-gray-50/80 dark:hover:bg-[#1F2A37]/50 transition-colors group">
                         <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
                           {idx + 1}
                         </td>
                         <td className="px-3 py-3">
-                          <div className="font-semibold text-gray-900">{cat.name}</div>
+                          <div className="font-semibold text-gray-900 dark:text-white">{cat.name}</div>
                           {cat.parent && (
-                            <div className="text-xs text-gray-400">
+                            <div className="text-xs text-gray-400 dark:text-gray-400">
                               ↳ Danh mục cha: {cat.parent.name}
                             </div>
                           )}
                         </td>
                         <td className="px-3 py-3 whitespace-nowrap">
-                          <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                          <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 dark:bg-[#1F2A37] text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-[#27303E]">
                             /{cat.slug}
                           </span>
                         </td>
-                        <td className="px-3 py-3 text-xs text-gray-500 max-w-[200px] truncate" title={cat.description}>
+                        <td className="px-3 py-3 text-xs text-gray-500 dark:text-gray-400 max-w-[200px] truncate" title={cat.description}>
                           {cat.description || '—'}
                         </td>
-                        <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                        <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#f9fafb] dark:group-hover:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]">
                           <div className="inline-flex gap-2">
                             <button
                               type="button"

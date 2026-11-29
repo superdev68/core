@@ -260,6 +260,72 @@ export default function RichTextEditor({
           height: auto;
           border-radius: 8px;
         }
+
+        /* Dark Mode support for CKEditor 5 */
+        .dark .custom-ckeditor-wrapper {
+          --ck-color-base-background: #122031;
+          --ck-color-base-border: #27303E;
+          --ck-color-toolbar-background: #1a2634;
+          --ck-color-toolbar-border: #27303E;
+          --ck-color-text: #f3f4f6;
+          --ck-color-button-default-hover-background: #27303E;
+          --ck-color-button-default-active-background: #374151;
+          --ck-color-button-on-background: #27303E;
+          --ck-color-button-on-hover-background: #374151;
+          --ck-color-list-background: #1a2634;
+          --ck-color-list-button-hover-background: #27303E;
+          --ck-color-panel-background: #1a2634;
+          --ck-color-panel-border: #27303E;
+          --ck-color-dropdown-panel-background: #1a2634;
+          --ck-color-dropdown-panel-border: #27303E;
+          --ck-color-input-background: #122031;
+          --ck-color-input-border: #27303E;
+          --ck-color-input-text: #f3f4f6;
+        }
+        .dark .custom-ckeditor-wrapper .ck.ck-editor__top .ck-sticky-panel .ck-toolbar {
+          background-color: #1a2634;
+          border-color: #27303E;
+        }
+        .dark .custom-ckeditor-wrapper .ck.ck-content {
+          background-color: #122031;
+          border-color: #27303E;
+          color: #f3f4f6;
+        }
+        .dark .custom-ckeditor-wrapper .ck.ck-toolbar {
+          background-color: #1a2634;
+          border-color: #27303E;
+        }
+        .dark .custom-ckeditor-wrapper .ck .ck-button {
+          color: #d1d5db;
+        }
+        .dark .custom-ckeditor-wrapper .ck .ck-button:hover {
+          background-color: #27303E;
+          color: #ffffff;
+        }
+        .dark .custom-ckeditor-wrapper .ck .ck-button.ck-on {
+          background-color: #27303E;
+          color: #5750F1;
+        }
+        .dark .custom-ckeditor-wrapper .ck .ck-dropdown__panel {
+          background-color: #1a2634;
+          border-color: #27303E;
+        }
+        .dark .custom-ckeditor-wrapper .ck .ck-list__item .ck-button {
+          color: #d1d5db;
+        }
+        .dark .custom-ckeditor-wrapper .ck .ck-list__item .ck-button:hover:not(.ck-disabled) {
+          background-color: #27303E;
+          color: #ffffff;
+        }
+        .dark .custom-ckeditor-wrapper .ck.ck-editor__editable.ck-focused:not(.ck-editor__nested-editable) {
+          border-color: #5750F1;
+          box-shadow: 0 0 0 2px rgba(87, 80, 241, 0.25);
+        }
+        .dark .custom-ckeditor-wrapper .ck .ck-source-editing-area textarea {
+          background-color: #122031;
+          color: #f3f4f6;
+          border-color: #27303E;
+        }
       `}</style>
       <CKEditor
         editor={ClassicEditor}

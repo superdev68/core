@@ -145,12 +145,12 @@ function AdminBlogAuthors() {
             <div className="p-6">
               <form onSubmit={handleSubmit}>
                 <div className="mb-4">
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                     Họ và tên tác giả <span className="text-red-600">*</span>
                   </label>
                   <input
                     type="text"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
                     placeholder="VD: Nguyễn Văn A..."
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -159,18 +159,18 @@ function AdminBlogAuthors() {
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                     Ảnh đại diện (Avatar)
                   </label>
-                  <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white mb-2 focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
+                  <div className="flex items-center border border-gray-300 dark:border-[#27303E] rounded-xl overflow-hidden bg-white dark:bg-[#122031] mb-2 focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
                     <input
                       type="text"
-                      className="w-full px-3 py-2 bg-white text-gray-900 focus:outline-none text-sm"
+                      className="w-full px-3 py-2 bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
                       placeholder="Dán link ảnh hoặc tải lên..."
                       value={form.avatarUrl}
                       onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
                     />
-                    <label className="px-3.5 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm font-medium border-l border-gray-300 cursor-pointer whitespace-nowrap mb-0">
+                    <label className="px-3.5 py-2 bg-gray-50 hover:bg-gray-100 dark:bg-[#1F2A37] dark:hover:bg-[#27303E] text-gray-700 dark:text-gray-300 text-sm font-medium border-l border-gray-300 dark:border-[#27303E] cursor-pointer whitespace-nowrap mb-0">
                       {uploading ? 'Đang tải...' : 'Tải lên'}
                       <input
                         type="file"
@@ -182,14 +182,14 @@ function AdminBlogAuthors() {
                     </label>
                   </div>
                   {form.avatarUrl && (
-                    <div className="flex items-center gap-2.5 p-2 bg-gray-50 rounded-xl">
+                    <div className="flex items-center gap-2.5 p-2 bg-gray-50 dark:bg-[#1F2A37] rounded-xl">
                       <img
                         src={resolveImageUrl(form.avatarUrl)}
                         alt="Avatar preview"
-                        className="rounded-full object-cover"
+                        className="rounded-full object-cover border border-gray-200 dark:border-[#27303E]"
                         style={{ width: '44px', height: '44px' }}
                       />
-                      <span className="text-xs text-gray-500">Xem trước ảnh đại diện</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">Xem trước ảnh đại diện</span>
                     </div>
                   )}
                 </div>
@@ -205,7 +205,7 @@ function AdminBlogAuthors() {
                   {editingId && (
                     <button
                       type="button"
-                      className="px-4 py-2 rounded-xl text-sm font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                      className="px-4 py-2 rounded-xl text-sm font-medium border border-gray-300 dark:border-[#27303E] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37] transition-colors"
                       onClick={handleCancel}
                     >
                       Hủy
@@ -225,14 +225,14 @@ function AdminBlogAuthors() {
                 <Loading message="Đang tải danh sách tác giả..." />
               </div>
             ) : authors.length === 0 ? (
-              <div className="py-12 text-center text-gray-400">
-                <h5 className="text-lg font-semibold text-gray-700">Chưa có tác giả nào</h5>
+              <div className="py-12 text-center text-gray-400 dark:text-gray-500">
+                <h5 className="text-lg font-semibold text-gray-700 dark:text-gray-300">Chưa có tác giả nào</h5>
                 <p className="text-xs">Vui lòng tạo tác giả đầu tiên bằng form bên trái.</p>
               </div>
             ) : (
               <div className="overflow-x-auto custom-brand-scrollbar">
                 <table className="w-full min-w-[500px] text-sm text-left align-middle">
-                  <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 whitespace-nowrap">
+                  <thead className="bg-[#F7F9FC] dark:bg-[#1F2A37] text-gray-600 dark:text-gray-300 border-b border-[#E6EBF1] dark:border-[#27303E] whitespace-nowrap">
                     <tr>
                       <th style={{ width: '45px' }} className="px-3 py-3 text-center font-semibold">
                         #
@@ -244,15 +244,15 @@ function AdminBlogAuthors() {
                       <th className="px-3 py-3 font-semibold">Ngày tạo</th>
                       <th
                         style={{ width: '150px' }}
-                        className="py-3 pl-2 pr-5 font-semibold text-right whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                        className="py-3 pl-2 pr-5 font-semibold text-right whitespace-nowrap sticky right-0 bg-[#F7F9FC] dark:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]"
                       >
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-gray-100 dark:divide-[#27303E]">
                     {authors.map((a, idx) => (
-                      <tr key={a.id} className="hover:bg-gray-50/80 transition-colors group">
+                      <tr key={a.id} className="hover:bg-gray-50/80 dark:hover:bg-[#1F2A37]/50 transition-colors group">
                         <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
                           {idx + 1}
                         </td>
@@ -261,23 +261,23 @@ function AdminBlogAuthors() {
                             <img
                               src={resolveImageUrl(a.avatarUrl)}
                               alt={a.name}
-                              className="rounded-full object-cover border border-gray-200"
+                              className="rounded-full object-cover border border-gray-200 dark:border-[#27303E]"
                               style={{ width: '36px', height: '36px' }}
                             />
                           ) : (
                             <div
-                              className="rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-semibold text-xs border border-gray-300"
+                              className="rounded-full bg-gray-200 dark:bg-[#1F2A37] flex items-center justify-center text-gray-600 dark:text-gray-300 font-semibold text-xs border border-gray-300 dark:border-[#27303E]"
                               style={{ width: '36px', height: '36px' }}
                             >
                               {a.name?.charAt(0)?.toUpperCase() || '?'}
                             </div>
                           )}
                         </td>
-                        <td className="px-3 py-3 font-semibold text-gray-900 min-w-[120px]">{a.name}</td>
-                        <td className="px-3 py-3 text-xs text-gray-500 whitespace-nowrap">
+                        <td className="px-3 py-3 font-semibold text-gray-900 dark:text-white min-w-[120px]">{a.name}</td>
+                        <td className="px-3 py-3 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                           {a.createdAt ? new Date(a.createdAt).toLocaleDateString('vi-VN') : '—'}
                         </td>
-                        <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                        <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#f9fafb] dark:group-hover:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]">
                           <div className="inline-flex gap-2">
                             <button
                               type="button"

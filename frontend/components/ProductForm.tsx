@@ -531,14 +531,14 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
           <div className="md:col-span-12">
             <label className="inline-flex items-center gap-2.5 cursor-pointer">
               <input
-                className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
+                className="w-4 h-4 text-primary border-gray-300 dark:border-[#27303E] dark:bg-[#122031] rounded focus:ring-primary"
                 type="checkbox"
                 id="isOfferCheck"
                 name="isOffer"
                 checked={form.isOffer}
                 onChange={handleChange}
               />
-              <span className="text-sm font-semibold text-gray-700">Special Offer / Hot Deal</span>
+              <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Special Offer / Hot Deal</span>
             </label>
           </div>
 
@@ -548,7 +548,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
             <div className="mb-2">
               <input
                 type="file"
-                className="block w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 border border-gray-300 rounded-xl p-1"
+                className="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 dark:file:bg-[#1F2A37] file:text-gray-700 dark:file:text-gray-200 hover:file:bg-gray-200 dark:hover:file:bg-[#27303E] border border-gray-300 dark:border-[#27303E] rounded-xl p-1 bg-white dark:bg-[#122031]"
                 accept="image/*"
                 onChange={handleFileChange}
                 disabled={uploading}
@@ -574,7 +574,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                 <img
                   src={resolveImageUrl(form.imageUrl)}
                   alt="Product preview"
-                  className="p-1 bg-white border border-gray-200 rounded-xl"
+                  className="p-1 bg-white dark:bg-[#1A2634] border border-gray-200 dark:border-[#27303E] rounded-xl"
                   style={{ width: '130px', height: '130px', objectFit: 'cover' }}
                   onError={(e: any) => {
                     e.target.onerror = null;
@@ -600,7 +600,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
             <div className="mb-2">
               <input
                 type="file"
-                className="block w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 border border-gray-300 rounded-xl p-1"
+                className="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 dark:file:bg-[#1F2A37] file:text-gray-700 dark:file:text-gray-200 hover:file:bg-gray-200 dark:hover:file:bg-[#27303E] border border-gray-300 dark:border-[#27303E] rounded-xl p-1 bg-white dark:bg-[#122031]"
                 accept="image/*"
                 multiple
                 onChange={handleGalleryFilesChange}
@@ -615,7 +615,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
             )}
 
             {uploadError && (
-              <div className="text-red-600 text-sm mb-2">{uploadError}</div>
+              <div className="text-red-600 dark:text-red-400 text-sm mb-2">{uploadError}</div>
             )}
 
             <div className="flex flex-wrap gap-2 mt-2">
@@ -624,7 +624,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                   <img
                     src={resolveImageUrl(img.url)}
                     alt={`Gallery ${idx + 1}`}
-                    className="p-0.5 bg-white border border-gray-200 rounded-lg"
+                    className="p-0.5 bg-white dark:bg-[#1A2634] border border-gray-200 dark:border-[#27303E] rounded-lg"
                     style={{ width: '65px', height: '65px', objectFit: 'cover' }}
                     onError={(e: any) => {
                       e.target.onerror = null;
@@ -649,13 +649,13 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
           {/* PHẦN THÔNG SỐ KỸ THUẬT (SPECIFICATIONS / DETAILS)         */}
           {/* ======================================================== */}
           <div className="md:col-span-12">
-            <div className="border border-gray-200 rounded-xl p-4 bg-slate-50/70">
+            <div className="border border-gray-200 dark:border-[#27303E] rounded-xl p-4 bg-slate-50/70 dark:bg-[#1A2634]">
               <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
                 <div>
                   <h5 className="mb-0 font-bold text-primary flex items-center gap-2 text-lg">
                     <span>⚙️</span> Thông số kỹ thuật (Specifications)
                   </h5>
-                  <small className="text-gray-500 text-xs">
+                  <small className="text-gray-500 dark:text-gray-400 text-xs">
                     Các thông số này sẽ hiển thị trực tiếp ở mục &quot;Chi tiết sản phẩm&quot; phía khách hàng.
                   </small>
                 </div>
@@ -664,7 +664,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                   <div className="relative" ref={templateMenuRef}>
                     <button
                       type="button"
-                      className="px-3 py-1.5 text-sm font-medium rounded-xl border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 inline-flex items-center gap-1"
+                      className="px-3 py-1.5 text-sm font-medium rounded-xl border border-gray-300 dark:border-[#27303E] bg-white dark:bg-[#122031] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#1F2A37] inline-flex items-center gap-1"
                       onClick={() => setShowTemplateMenu((prev) => !prev)}
                     >
                       ⚡ Mẫu thông số có sẵn
@@ -673,12 +673,12 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                       </svg>
                     </button>
                     {showTemplateMenu && (
-                      <ul className="absolute right-0 mt-1 w-56 bg-white rounded-xl shadow-lg border border-gray-200 py-1 z-30 list-none m-0">
+                      <ul className="absolute right-0 mt-1 w-56 bg-white dark:bg-[#122031] rounded-xl shadow-lg border border-gray-200 dark:border-[#27303E] py-1 z-30 list-none m-0">
                         {Object.entries(SPEC_TEMPLATES).map(([key, tpl]) => (
                           <li key={key}>
                             <button
                               type="button"
-                              className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                              className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1F2A37]"
                               onClick={() => handleApplyTemplate(key)}
                             >
                               {tpl.label}
@@ -691,7 +691,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
 
                   <button
                     type="button"
-                    className="px-3 py-1.5 text-sm font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                    className="px-3 py-1.5 text-sm font-medium rounded-xl border border-primary text-primary bg-white dark:bg-[#122031] hover:bg-primary hover:text-white transition-colors"
                     onClick={handleToggleJsonMode}
                   >
                     {jsonMode ? '📝 Quay lại giao diện bảng' : '💻 Chế độ JSON'}
@@ -710,7 +710,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                   {specs.length > 0 && !jsonMode && (
                     <button
                       type="button"
-                      className="px-3 py-1.5 text-sm font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-50 transition-colors"
+                      className="px-3 py-1.5 text-sm font-medium rounded-xl border border-red-500 text-red-600 dark:text-red-400 bg-white dark:bg-[#122031] hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                       onClick={handleClearAllSpecs}
                       title="Xóa toàn bộ thông số"
                     >
@@ -722,7 +722,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
 
               {jsonMode ? (
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">
                     Dán hoặc chỉnh sửa mã JSON thông số kỹ thuật (dạng key - value):
                   </label>
                   <textarea
@@ -735,15 +735,15 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                     }}
                     placeholder={'{\n  "cpu": "Apple M3 Pro",\n  "ram": "18 GB",\n  "ssd": "512 GB"\n}'}
                   />
-                  {jsonError && <div className="text-red-600 text-xs mt-1">{jsonError}</div>}
-                  <div className="text-xs text-gray-500 mt-1.5">
-                    Mẹo: Các khóa chuẩn tương thích bộ dịch tự động gồm: <code className="bg-gray-100 px-1 rounded">cpu</code>, <code className="bg-gray-100 px-1 rounded">ram</code>, <code className="bg-gray-100 px-1 rounded">ssd</code>, <code className="bg-gray-100 px-1 rounded">screen</code>, <code className="bg-gray-100 px-1 rounded">resolution</code>, <code className="bg-gray-100 px-1 rounded">refresh_rate</code>, <code className="bg-gray-100 px-1 rounded">graphic</code>, <code className="bg-gray-100 px-1 rounded">battery</code>, <code className="bg-gray-100 px-1 rounded">operating_system</code>, <code className="bg-gray-100 px-1 rounded">ports</code>, <code className="bg-gray-100 px-1 rounded">connectionType</code>, <code className="bg-gray-100 px-1 rounded">warranty</code>, <code className="bg-gray-100 px-1 rounded">color</code>, <code className="bg-gray-100 px-1 rounded">mechanical_keys</code>, <code className="bg-gray-100 px-1 rounded">backlit_keys</code>, <code className="bg-gray-100 px-1 rounded">designed_for_gaming</code>.
+                  {jsonError && <div className="text-red-600 dark:text-red-400 text-xs mt-1">{jsonError}</div>}
+                  <div className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">
+                    Mẹo: Các khóa chuẩn tương thích bộ dịch tự động gồm: <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">cpu</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">ram</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">ssd</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">screen</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">resolution</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">refresh_rate</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">graphic</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">battery</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">operating_system</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">ports</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">connectionType</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">warranty</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">color</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">mechanical_keys</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">backlit_keys</code>, <code className="bg-gray-100 dark:bg-[#122031] dark:text-gray-300 px-1 rounded">designed_for_gaming</code>.
                   </div>
                 </div>
               ) : (
                 <div>
                   {specs.length === 0 ? (
-                    <div className="text-center py-6 border border-dashed border-gray-300 rounded-xl bg-white text-gray-500">
+                    <div className="text-center py-6 border border-dashed border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-500 dark:text-gray-400">
                       <p className="mb-3 text-sm">Chưa có thông số kỹ thuật nào được thiết lập.</p>
                       <div className="flex justify-center gap-2">
                         <button
@@ -755,7 +755,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                         </button>
                         <button
                           type="button"
-                          className="px-3 py-1.5 text-sm font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                          className="px-3 py-1.5 text-sm font-medium rounded-xl border border-primary text-primary bg-transparent hover:bg-primary hover:text-white transition-colors"
                           onClick={() => handleApplyTemplate('macbook')}
                         >
                           Áp dụng mẫu MacBook
@@ -763,9 +763,9 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                       </div>
                     </div>
                   ) : (
-                    <div className="overflow-x-auto bg-white rounded-xl border border-gray-200">
+                    <div className="overflow-x-auto bg-white dark:bg-[#122031] rounded-xl border border-gray-200 dark:border-[#27303E]">
                       <table className="w-full text-sm text-left align-middle">
-                        <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
+                        <thead className="bg-gray-50 dark:bg-[#1F2A37] text-gray-700 dark:text-gray-200 border-b border-gray-200 dark:border-[#27303E]">
                           <tr>
                             <th className="px-3 py-2.5 font-semibold" style={{ width: '32%' }}>Tên thông số (Key)</th>
                             <th className="px-3 py-2.5 font-semibold" style={{ width: '20%' }}>Loại dữ liệu</th>
@@ -773,7 +773,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                             <th className="px-3 py-2.5 font-semibold text-center" style={{ width: '8%' }}>Xóa</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-100 dark:divide-[#27303E]">
                           {specs.map((item, index) => {
                             const isCustomKey = !COMMON_SPEC_SUGGESTIONS.some((s) => s.key === item.key);
                             const matchedSuggestion = COMMON_SPEC_SUGGESTIONS.find((s) => s.key === item.key);
@@ -848,7 +848,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                                 <td className="p-2 text-center">
                                   <button
                                     type="button"
-                                    className="px-2 py-1 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                    className="px-2 py-1 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
                                     onClick={() => handleRemoveSpec(index)}
                                     title="Xóa thông số này"
                                   >
@@ -866,13 +866,13 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                   <div className="flex justify-between items-center mt-3">
                     <button
                       type="button"
-                      className="px-3 py-1.5 text-sm font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                      className="px-3 py-1.5 text-sm font-medium rounded-xl border border-primary text-primary bg-white dark:bg-[#122031] hover:bg-primary hover:text-white transition-colors"
                       onClick={() => handleAddSpec()}
                     >
                       + Thêm thông số mới
                     </button>
 
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-gray-500 dark:text-gray-400">
                       Đã cấu hình <strong>{specs.filter((s) => s.key?.trim()).length}</strong> thông số.
                     </div>
                   </div>

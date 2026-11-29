@@ -40,6 +40,17 @@ const STATUS_CONFIG = {
   }
 };
 
+const normalizeContactStatus = (status) => {
+  if (!status) return 'NEW';
+  const s = String(status).toUpperCase().trim();
+  if (s === 'CANCELED') return 'CANCELLED';
+  if (s === 'PENDING') return 'PROCESSING';
+  if (s === 'OPEN') return 'NEW';
+  if (s === 'DONE' || s === 'COMPLETED') return 'RESOLVED';
+  if (STATUS_CONFIG[s]) return s;
+  return 'NEW';
+};
+
 const initialAddForm = {
   name: '',
   email: '',
@@ -151,8 +162,9 @@ function AdminContacts() {
       CANCELLED: 0
     };
     contacts.forEach((c) => {
-      if (res[c.status] !== undefined) {
-        res[c.status]++;
+      const normalized = normalizeContactStatus(c.status);
+      if (res[normalized] !== undefined) {
+        res[normalized]++;
       }
     });
     return res;
@@ -167,7 +179,8 @@ function AdminContacts() {
         (contact.email && contact.email.toLowerCase().includes(kw)) ||
         (contact.phone && contact.phone.toLowerCase().includes(kw)) ||
         (contact.message && contact.message.toLowerCase().includes(kw));
-      const matchStatus = statusFilter === 'ALL' || contact.status === statusFilter;
+      const normalized = normalizeContactStatus(contact.status);
+      const matchStatus = statusFilter === 'ALL' || normalized === statusFilter;
       return matchKeyword && matchStatus;
     });
   }, [contacts, keyword, statusFilter]);
@@ -238,8 +251,8 @@ function AdminContacts() {
         <div
           className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
             statusFilter === 'ALL'
-              ? 'border-primary bg-blue-50'
-              : 'border-transparent bg-white hover:shadow-md'
+              ? 'border-primary bg-blue-50 dark:bg-primary/15'
+              : 'border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md'
           }`}
           onClick={() => {
             setStatusFilter('ALL');
@@ -247,19 +260,19 @@ function AdminContacts() {
           }}
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-gray-500 font-semibold">Tất cả liên hệ</span>
-            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-600 text-white">
+            <span className="text-xs text-gray-500 dark:text-gray-400 font-semibold">Tất cả liên hệ</span>
+            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-600 dark:bg-gray-500 text-white">
               {counts.ALL}
             </span>
           </div>
-          <div className="text-2xl font-bold text-gray-900">{counts.ALL}</div>
+          <div className="text-2xl font-bold text-gray-900 dark:text-white">{counts.ALL}</div>
         </div>
 
         <div
           className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
             statusFilter === 'NEW'
-              ? 'border-red-500 bg-red-50'
-              : 'border-transparent bg-white hover:shadow-md'
+              ? 'border-red-500 bg-red-50 dark:bg-red-500/15'
+              : 'border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md'
           }`}
           onClick={() => {
             setStatusFilter('NEW');
@@ -267,17 +280,17 @@ function AdminContacts() {
           }}
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-red-600 font-semibold">Mới nhận</span>
+            <span className="text-xs text-red-600 dark:text-red-400 font-semibold">Mới nhận</span>
             <span className="status-dot bg-red-500" />
           </div>
-          <div className="text-2xl font-bold text-red-600">{counts.NEW}</div>
+          <div className="text-2xl font-bold text-red-600 dark:text-red-400">{counts.NEW}</div>
         </div>
 
         <div
           className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
             statusFilter === 'PROCESSING'
-              ? 'border-amber-500 bg-amber-50'
-              : 'border-transparent bg-white hover:shadow-md'
+              ? 'border-amber-500 bg-amber-50 dark:bg-amber-500/15'
+              : 'border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md'
           }`}
           onClick={() => {
             setStatusFilter('PROCESSING');
@@ -285,17 +298,17 @@ function AdminContacts() {
           }}
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-amber-700 font-semibold">Đang xử lý</span>
+            <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold">Đang xử lý</span>
             <span className="status-dot bg-amber-500" />
           </div>
-          <div className="text-2xl font-bold text-amber-700">{counts.PROCESSING}</div>
+          <div className="text-2xl font-bold text-amber-700 dark:text-amber-400">{counts.PROCESSING}</div>
         </div>
 
         <div
           className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
             statusFilter === 'RESOLVED'
-              ? 'border-emerald-500 bg-emerald-50'
-              : 'border-transparent bg-white hover:shadow-md'
+              ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15'
+              : 'border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md'
           }`}
           onClick={() => {
             setStatusFilter('RESOLVED');
@@ -303,17 +316,17 @@ function AdminContacts() {
           }}
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-emerald-700 font-semibold">Đã giải quyết</span>
+            <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Đã giải quyết</span>
             <span className="status-dot bg-emerald-500" />
           </div>
-          <div className="text-2xl font-bold text-emerald-700">{counts.RESOLVED}</div>
+          <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">{counts.RESOLVED}</div>
         </div>
 
         <div
           className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
             statusFilter === 'CANCELLED'
-              ? 'border-gray-400 bg-gray-100'
-              : 'border-transparent bg-white hover:shadow-md'
+              ? 'border-gray-400 bg-gray-100 dark:bg-gray-500/15 dark:border-gray-500'
+              : 'border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md'
           }`}
           onClick={() => {
             setStatusFilter('CANCELLED');
@@ -321,10 +334,10 @@ function AdminContacts() {
           }}
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-gray-600 font-semibold">Đã hủy</span>
+            <span className="text-xs text-gray-600 dark:text-gray-400 font-semibold">Đã hủy</span>
             <span className="status-dot bg-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-gray-600">{counts.CANCELLED}</div>
+          <div className="text-2xl font-bold text-gray-600 dark:text-gray-400">{counts.CANCELLED}</div>
         </div>
       </div>
 
@@ -353,7 +366,7 @@ function AdminContacts() {
                   </svg>
                 </span>
                 <input
-                  className="w-full pl-10 pr-9 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                  className="w-full pl-10 pr-9 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                   value={keyword}
                   onChange={(e) => {
                     setKeyword(e.target.value);
@@ -364,7 +377,7 @@ function AdminContacts() {
                 {keyword && (
                   <button
                     type="button"
-                    className="absolute top-1/2 right-0 -translate-y-1/2 mr-2 text-gray-400 hover:text-gray-600 p-1"
+                    className="absolute top-1/2 right-0 -translate-y-1/2 mr-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1"
                     onClick={() => {
                       setKeyword('');
                       setCurrentPage(1);
@@ -378,7 +391,7 @@ function AdminContacts() {
             </div>
             <div className="md:col-span-5 lg:col-span-4 flex gap-2">
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
@@ -395,7 +408,7 @@ function AdminContacts() {
               {(keyword || statusFilter !== 'ALL') && (
                 <button
                   type="button"
-                  className="px-3 py-2 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 whitespace-nowrap text-sm font-medium transition-colors"
+                  className="px-3 py-2 rounded-xl border border-gray-300 dark:border-[#27303E] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37] whitespace-nowrap text-sm font-medium transition-colors"
                   onClick={() => {
                     setKeyword('');
                     setStatusFilter('ALL');
@@ -419,41 +432,41 @@ function AdminContacts() {
             <table className="w-full min-w-[900px] text-sm text-left align-middle">
               <thead className="bg-[#F7F9FC] dark:bg-[#1F2A37] border-b border-[#E6EBF1] dark:border-[#27303E]">
                 <tr>
-                  <th style={{ width: '45px' }} className="px-3 py-3 text-center text-gray-500 text-xs font-bold whitespace-nowrap">
+                  <th style={{ width: '45px' }} className="px-3 py-3 text-center text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
                     #
                   </th>
-                  <th className="px-3 py-3 text-gray-500 text-xs font-bold whitespace-nowrap">
+                  <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
                     KHÁCH HÀNG
                   </th>
-                  <th className="px-3 py-3 text-gray-500 text-xs font-bold whitespace-nowrap">
+                  <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
                     EMAIL
                   </th>
-                  <th className="px-3 py-3 text-gray-500 text-xs font-bold whitespace-nowrap">
+                  <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
                     ĐIỆN THOẠI
                   </th>
-                  <th className="px-3 py-3 text-gray-500 text-xs font-bold min-w-[180px]">
+                  <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold min-w-[180px]">
                     NỘI DUNG
                   </th>
-                  <th className="px-3 py-3 text-gray-500 text-xs font-bold whitespace-nowrap">
+                  <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
                     THỜI GIAN
                   </th>
-                  <th className="px-3 py-3 text-gray-500 text-xs font-bold whitespace-nowrap">
+                  <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
                     TRẠNG THÁI
                   </th>
-                  <th className="py-3 pl-3 pr-5 text-right text-gray-500 text-xs font-bold whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                  <th className="py-3 pl-3 pr-5 text-right text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap sticky right-0 bg-[#F7F9FC] dark:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]">
                     THAO TÁC
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-[#27303E]">
                 {paginatedContacts.map((contact, idx) => (
-                  <tr key={contact.id} className="hover:bg-gray-50/80 transition-colors group">
-                    <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
+                  <tr key={contact.id} className="hover:bg-gray-50/80 dark:hover:bg-[#1F2A37]/50 transition-colors group">
+                    <td className="px-3 py-3 text-center text-gray-400 dark:text-gray-500 text-xs font-semibold whitespace-nowrap">
                       {startIndex + idx + 1}
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
-                      <div className="font-bold text-gray-900">{contact.name}</div>
-                      <div className="text-xs text-gray-500">ID: #{contact.id}</div>
+                      <div className="font-bold text-gray-900 dark:text-white">{contact.name}</div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400">ID: #{contact.id}</div>
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
                       <a
@@ -466,14 +479,14 @@ function AdminContacts() {
                     <td className="px-3 py-3 whitespace-nowrap">
                       <a
                         href={`tel:${contact.phone}`}
-                        className="no-underline text-gray-900 hover:underline font-medium text-xs whitespace-nowrap"
+                        className="no-underline text-gray-900 dark:text-gray-200 hover:underline font-medium text-xs whitespace-nowrap"
                       >
                         {contact.phone}
                       </a>
                     </td>
                     <td className="px-3 py-3">
                       <div
-                        className="truncate text-gray-500 text-xs cursor-pointer hover:text-gray-800 max-w-[200px] xl:max-w-xs"
+                        className="truncate text-gray-500 dark:text-gray-400 text-xs cursor-pointer hover:text-gray-800 dark:hover:text-gray-200 max-w-[200px] xl:max-w-xs"
                         title={`${contact.message} (Click để xem chi tiết)`}
                         onClick={() => setSelectedContact(contact)}
                       >
@@ -481,15 +494,15 @@ function AdminContacts() {
                       </div>
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
-                      <span className="text-xs text-gray-500 whitespace-nowrap">
+                      <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                         {formatDate(contact.createdAt)}
                       </span>
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
                       <div className="inline-flex items-center">
                         <select
-                          className={`status-select-pill status-${contact.status}`}
-                          value={contact.status}
+                          className={`status-select-pill status-${normalizeContactStatus(contact.status)}`}
+                          value={normalizeContactStatus(contact.status)}
                           onChange={(e) => handleStatusChange(contact.id, e.target.value)}
                           disabled={updatingId === contact.id}
                           title="Chọn để đổi trạng thái"
@@ -508,7 +521,7 @@ function AdminContacts() {
                         )}
                       </div>
                     </td>
-                    <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                    <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#f9fafb] dark:group-hover:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]">
                       <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                         <button
                           className="px-2.5 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"
@@ -531,7 +544,7 @@ function AdminContacts() {
                           <span>Xem</span>
                         </button>
                         <button
-                          className="px-2.5 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"
+                          className="px-2.5 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white dark:text-red-400 dark:border-red-500/80 dark:hover:bg-red-600 dark:hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                           onClick={() => setContactToDelete(contact)}
                           title="Xóa liên hệ"
                         >
@@ -557,10 +570,10 @@ function AdminContacts() {
                 {filtered.length === 0 && (
                   <tr>
                     <td colSpan={8} className="text-center py-12">
-                      <div className="text-gray-500 py-3">
+                      <div className="text-gray-500 dark:text-gray-400 py-3">
                         <div className="text-4xl mb-2">📭</div>
-                        <div className="font-semibold text-gray-900">Không tìm thấy liên hệ nào.</div>
-                        <div className="text-xs text-gray-400 mt-1">
+                        <div className="font-semibold text-gray-900 dark:text-white">Không tìm thấy liên hệ nào.</div>
+                        <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">
                           Thử tìm kiếm với từ khóa khác hoặc điều chỉnh bộ lọc trạng thái.
                         </div>
                       </div>
@@ -571,7 +584,7 @@ function AdminContacts() {
             </table>
           </div>
           {filtered.length > 0 && (
-            <div className="border-t border-gray-100 p-4 bg-white">
+            <div className="border-t border-[#E6EBF1] dark:border-[#27303E] p-4 bg-white dark:bg-[#122031]">
               <Pagination
                 currentPage={validCurrentPage}
                 totalItems={filtered.length}
@@ -594,28 +607,28 @@ function AdminContacts() {
         <div
           className="fixed inset-0 flex items-center justify-center p-4"
           tabIndex={-1}
-          style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1055 }}
+          style={{ backgroundColor: 'rgba(2, 13, 26, 0.65)', backdropFilter: 'blur(3px)', zIndex: 1055 }}
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedContact(null);
           }}
         >
           <div className="w-full max-w-3xl">
-            <div className="bg-white border-0 rounded-2xl shadow-xl overflow-hidden">
-              <div className="flex items-center justify-between bg-gray-50 border-b border-gray-200 py-3.5 px-6">
+            <div className="bg-white dark:bg-[#122031] border border-[#E6EBF1] dark:border-[#27303E] rounded-2xl shadow-xl overflow-hidden">
+              <div className="flex items-center justify-between bg-gray-50 dark:bg-[#1F2A37] border-b border-gray-200 dark:border-[#27303E] py-3.5 px-6">
                 <div className="flex items-center gap-3">
-                  <h5 className="text-lg font-bold mb-0">
+                  <h5 className="text-lg font-bold text-gray-900 dark:text-white mb-0">
                     Chi tiết liên hệ #{selectedContact.id}
                   </h5>
-                  <span className={`status-pill status-${selectedContact.status}`}>
+                  <span className={`status-pill status-${normalizeContactStatus(selectedContact.status)}`}>
                     <span className="status-dot" />
                     <span>
-                      {STATUS_CONFIG[selectedContact.status]?.label || selectedContact.status}
+                      {STATUS_CONFIG[normalizeContactStatus(selectedContact.status)]?.label || selectedContact.status}
                     </span>
                   </span>
                 </div>
                 <button
                   type="button"
-                  className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-lg"
                   onClick={() => setSelectedContact(null)}
                 >
                   ✕
@@ -625,15 +638,15 @@ function AdminContacts() {
               <div className="p-6 max-h-[80vh] overflow-y-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   <div>
-                    <div className="p-4 bg-gray-50 rounded-xl h-full border border-gray-200">
-                      <div className="text-gray-500 text-xs font-bold uppercase mb-3 flex items-center gap-2">
+                    <div className="p-4 bg-gray-50 dark:bg-[#1A2634] rounded-xl h-full border border-gray-200 dark:border-[#27303E]">
+                      <div className="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase mb-3 flex items-center gap-2">
                         <span>👤</span> THÔNG TIN KHÁCH HÀNG
                       </div>
-                      <div className="text-xl font-bold text-gray-900 mb-3">
+                      <div className="text-xl font-bold text-gray-900 dark:text-white mb-3">
                         {selectedContact.name}
                       </div>
-                      <div className="flex items-center justify-between mb-2 pb-2 border-b border-gray-200">
-                        <span className="text-gray-400 text-xs">Email:</span>
+                      <div className="flex items-center justify-between mb-2 pb-2 border-b border-gray-200 dark:border-[#27303E]">
+                        <span className="text-gray-400 dark:text-gray-400 text-xs">Email:</span>
                         <a
                           href={`mailto:${selectedContact.email}`}
                           className="text-primary hover:underline font-medium text-xs"
@@ -642,10 +655,10 @@ function AdminContacts() {
                         </a>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-gray-400 text-xs">Điện thoại:</span>
+                        <span className="text-gray-400 dark:text-gray-400 text-xs">Điện thoại:</span>
                         <a
                           href={`tel:${selectedContact.phone}`}
-                          className="text-emerald-600 hover:underline font-bold text-xs"
+                          className="text-emerald-600 dark:text-emerald-400 hover:underline font-bold text-xs"
                         >
                           {selectedContact.phone}
                         </a>
@@ -654,18 +667,18 @@ function AdminContacts() {
                   </div>
 
                   <div>
-                    <div className="p-4 bg-gray-50 rounded-xl h-full border border-gray-200">
-                      <div className="text-gray-500 text-xs font-bold uppercase mb-3 flex items-center gap-2">
+                    <div className="p-4 bg-gray-50 dark:bg-[#1A2634] rounded-xl h-full border border-gray-200 dark:border-[#27303E]">
+                      <div className="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase mb-3 flex items-center gap-2">
                         <span>⏱️</span> THỜI GIAN & TRẠNG THÁI
                       </div>
-                      <div className="mb-3 pb-2 border-b border-gray-200">
-                        <span className="text-gray-400 text-xs block">Thời điểm gửi:</span>
-                        <span className="font-semibold text-gray-900 text-sm">
+                      <div className="mb-3 pb-2 border-b border-gray-200 dark:border-[#27303E]">
+                        <span className="text-gray-400 dark:text-gray-400 text-xs block">Thời điểm gửi:</span>
+                        <span className="font-semibold text-gray-900 dark:text-white text-sm">
                           {formatDate(selectedContact.createdAt)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-gray-400 text-xs block mb-2">Chuyển trạng thái:</span>
+                        <span className="text-gray-400 dark:text-gray-400 text-xs block mb-2">Chuyển trạng thái:</span>
                         <div className="flex flex-wrap gap-2">
                           {Object.entries(STATUS_CONFIG).map(([key, config]) => {
                             const isActive = selectedContact.status === key;
@@ -684,7 +697,7 @@ function AdminContacts() {
                                 className={`text-xs rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 font-semibold transition-colors ${
                                   isActive
                                     ? activeCls
-                                    : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-100'
+                                    : 'border border-gray-300 dark:border-[#27303E] bg-white dark:bg-[#122031] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37]'
                                 }`}
                                 disabled={updatingId === selectedContact.id}
                                 onClick={() => handleStatusChange(selectedContact.id, key)}
@@ -713,17 +726,16 @@ function AdminContacts() {
                 </div>
 
                 <div>
-                  <div className="text-gray-500 text-xs font-bold uppercase mb-2 flex items-center gap-2">
+                  <div className="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase mb-2 flex items-center gap-2">
                     <span>💬</span> NỘI DUNG LỜI NHẮN:
                   </div>
                   <div
-                    className="p-4 rounded-xl border border-gray-200 bg-white shadow-sm"
+                    className="p-4 rounded-xl border border-gray-200 dark:border-[#27303E] bg-white dark:bg-[#1A2634] shadow-sm text-gray-900 dark:text-gray-100"
                     style={{
                       whiteSpace: 'pre-wrap',
                       lineHeight: '1.6',
                       minHeight: '110px',
-                      fontSize: '15px',
-                      color: '#212529'
+                      fontSize: '15px'
                     }}
                   >
                     {selectedContact.message}
@@ -731,11 +743,11 @@ function AdminContacts() {
                 </div>
               </div>
 
-              <div className="bg-gray-50 border-t border-gray-200 py-3.5 px-6 flex justify-between items-center">
+              <div className="bg-gray-50 dark:bg-[#1F2A37] border-t border-gray-200 dark:border-[#27303E] py-3.5 px-6 flex justify-between items-center">
                 <div>
                   <button
                     type="button"
-                    className="px-3 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white inline-flex items-center gap-1 transition-colors"
+                    className="px-3 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white dark:text-red-400 dark:border-red-500/80 dark:hover:bg-red-600 dark:hover:text-white inline-flex items-center gap-1 transition-colors"
                     onClick={() => setContactToDelete(selectedContact)}
                   >
                     <svg
@@ -757,7 +769,7 @@ function AdminContacts() {
                 <div className="flex gap-2">
                   <a
                     href={`tel:${selectedContact.phone}`}
-                    className="px-3.5 py-2 text-sm font-medium rounded-xl border border-emerald-600 text-emerald-600 hover:bg-emerald-600 hover:text-white inline-flex items-center gap-1.5 transition-colors"
+                    className="px-3.5 py-2 text-sm font-medium rounded-xl border border-emerald-600 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:text-emerald-400 dark:border-emerald-500/80 dark:hover:bg-emerald-600 dark:hover:text-white inline-flex items-center gap-1.5 transition-colors"
                   >
                     📞 Gọi điện
                   </a>
@@ -786,32 +798,32 @@ function AdminContacts() {
         <div
           className="fixed inset-0 flex items-center justify-center p-4"
           tabIndex={-1}
-          style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1055 }}
+          style={{ backgroundColor: 'rgba(2, 13, 26, 0.65)', backdropFilter: 'blur(3px)', zIndex: 1055 }}
           onClick={(e) => {
             if (e.target === e.currentTarget && !submitting) setShowAddModal(false);
           }}
         >
           <div className="w-full max-w-lg">
-            <div className="bg-white border-0 rounded-2xl shadow-xl overflow-hidden">
-              <div className="flex items-center justify-between bg-gray-50 border-b border-gray-200 py-3.5 px-6">
-                <h5 className="text-lg font-bold mb-0">Thêm liên hệ mới</h5>
+            <div className="bg-white dark:bg-[#122031] border border-[#E6EBF1] dark:border-[#27303E] rounded-2xl shadow-xl overflow-hidden">
+              <div className="flex items-center justify-between bg-gray-50 dark:bg-[#1F2A37] border-b border-gray-200 dark:border-[#27303E] py-3.5 px-6">
+                <h5 className="text-lg font-bold text-gray-900 dark:text-white mb-0">Thêm liên hệ mới</h5>
                 <button
                   type="button"
-                  className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-lg"
                   onClick={() => setShowAddModal(false)}
                 >
                   ✕
                 </button>
               </div>
 
-              <form onSubmit={handleCreateContact}>
+              <form onSubmit={handleCreateContact} autoComplete="off">
                 <div className="p-6">
                   <div className="mb-4">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                       Họ tên khách hàng <span className="text-red-600">*</span>
                     </label>
                     <input
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={addForm.name}
                       onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
                       placeholder="Ví dụ: Nguyễn Văn A"
@@ -820,12 +832,12 @@ function AdminContacts() {
                   </div>
 
                   <div className="mb-4">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                       Email <span className="text-red-600">*</span>
                     </label>
                     <input
                       type="email"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={addForm.email}
                       onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
                       placeholder="example@gmail.com"
@@ -834,12 +846,12 @@ function AdminContacts() {
                   </div>
 
                   <div className="mb-4">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                       Số điện thoại <span className="text-red-600">*</span>
                     </label>
                     <input
                       type="tel"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={addForm.phone}
                       onChange={(e) => setAddForm({ ...addForm, phone: e.target.value })}
                       placeholder="0912345678"
@@ -848,11 +860,11 @@ function AdminContacts() {
                   </div>
 
                   <div className="mb-2">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                       Nội dung liên hệ <span className="text-red-600">*</span>
                     </label>
                     <textarea
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       rows={4}
                       value={addForm.message}
                       onChange={(e) => setAddForm({ ...addForm, message: e.target.value })}
@@ -862,10 +874,10 @@ function AdminContacts() {
                   </div>
                 </div>
 
-                <div className="bg-gray-50 border-t border-gray-200 py-3.5 px-6 flex justify-end gap-2">
+                <div className="bg-gray-50 dark:bg-[#1F2A37] border-t border-gray-200 dark:border-[#27303E] py-3.5 px-6 flex justify-end gap-2">
                   <button
                     type="button"
-                    className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                    className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 dark:border-[#27303E] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37] transition-colors"
                     onClick={() => setShowAddModal(false)}
                     disabled={submitting}
                   >

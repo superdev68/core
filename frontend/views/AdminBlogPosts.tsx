@@ -287,11 +287,11 @@ function AdminBlogPosts() {
     switch (st) {
       case 'published':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
             Đã xuất bản
             {showArrow && (
-              <svg className="w-3 h-3 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
             )}
@@ -299,11 +299,11 @@ function AdminBlogPosts() {
         );
       case 'archived':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-50 text-gray-700 border border-gray-200 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-50 dark:bg-gray-500/10 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-500/20 whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0"></span>
             Lưu trữ
             {showArrow && (
-              <svg className="w-3 h-3 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3 h-3 text-gray-500 dark:text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
             )}
@@ -311,11 +311,11 @@ function AdminBlogPosts() {
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20 whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
             Bản nháp
             {showArrow && (
-              <svg className="w-3 h-3 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
             )}
@@ -384,7 +384,7 @@ function AdminBlogPosts() {
       <div className="na-card mb-6">
         <div className="p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-            <label className="block text-sm font-medium text-gray-700">Search blog posts</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">Search blog posts</label>
             {(keyword || categoryFilter || statusFilter) && (
               <button
                 type="button"
@@ -402,7 +402,7 @@ function AdminBlogPosts() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-6">
               <input
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Tìm theo tiêu đề bài viết, slug hoặc từ khóa..."
@@ -410,7 +410,7 @@ function AdminBlogPosts() {
             </div>
             <div className="md:col-span-3">
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
               >
@@ -424,7 +424,7 @@ function AdminBlogPosts() {
             </div>
             <div className="md:col-span-3">
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
@@ -458,17 +458,17 @@ function AdminBlogPosts() {
                   <th className="px-3 py-3 font-semibold">Status / Date</th>
                   <th
                     style={{ width: '160px' }}
-                    className="py-3 pl-2 pr-5 font-semibold text-right whitespace-nowrap sticky right-0 bg-gray-50 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                    className="py-3 pl-2 pr-5 font-semibold text-right whitespace-nowrap sticky right-0 bg-[#F7F9FC] dark:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]"
                   >
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-[#27303E]">
                 {posts.map((post, idx) => (
-                  <tr key={post.id} className="hover:bg-gray-50/80 transition-colors group">
+                  <tr key={post.id} className="hover:bg-gray-50/80 dark:hover:bg-[#1F2A37]/50 transition-colors group">
                     {/* 1. STT # */}
-                    <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
+                    <td className="px-3 py-3 text-center text-gray-400 dark:text-gray-500 text-xs font-semibold whitespace-nowrap">
                       {currentPage * pageSize + idx + 1}
                     </td>
 
@@ -487,10 +487,10 @@ function AdminBlogPosts() {
 
                     {/* 3. Post Info */}
                     <td className="px-3 py-3 min-w-[180px] max-w-[260px]">
-                      <div className="font-semibold text-gray-900 line-clamp-1 break-words" title={post.title}>
+                      <div className="font-semibold text-gray-900 dark:text-white line-clamp-1 break-words" title={post.title}>
                         {post.title}
                       </div>
-                      <div className="text-xs text-gray-500 truncate max-w-full" title={post.slug}>
+                      <div className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-full" title={post.slug}>
                         Slug: {post.slug || '—'}
                       </div>
                       {post.tags && post.tags.length > 0 && (
@@ -498,13 +498,13 @@ function AdminBlogPosts() {
                           {post.tags.slice(0, 3).map((t: any) => (
                             <span
                               key={t.id}
-                              className="inline-block px-1.5 py-0.2 rounded bg-gray-100 text-gray-600 text-[10px]"
+                              className="inline-block px-1.5 py-0.2 rounded bg-gray-100 dark:bg-[#1F2A37] text-gray-600 dark:text-gray-300 text-[10px]"
                             >
                               #{t.name}
                             </span>
                           ))}
                           {post.tags.length > 3 && (
-                            <span className="text-[10px] text-gray-400">+{post.tags.length - 3}</span>
+                            <span className="text-[10px] text-gray-400 dark:text-gray-500">+{post.tags.length - 3}</span>
                           )}
                         </div>
                       )}
@@ -513,11 +513,11 @@ function AdminBlogPosts() {
                     {/* 4. Category */}
                     <td className="px-3 py-3 whitespace-nowrap">
                       {post.category?.name ? (
-                        <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                        <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-gray-100 dark:bg-[#1F2A37] text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-[#27303E]">
                           {post.category.name}
                         </span>
                       ) : (
-                        <span className="text-gray-400">—</span>
+                        <span className="text-gray-400 dark:text-gray-500">—</span>
                       )}
                     </td>
 
@@ -528,14 +528,14 @@ function AdminBlogPosts() {
                           <img
                             src={resolveImageUrl(post.author.avatarUrl)}
                             alt={post.author.name}
-                            className="w-6 h-6 rounded-full object-cover border border-gray-200 shrink-0"
+                            className="w-6 h-6 rounded-full object-cover border border-gray-200 dark:border-[#27303E] shrink-0"
                           />
                         ) : (
-                          <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-600 font-semibold shrink-0">
+                          <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-[#1F2A37] flex items-center justify-center text-[10px] text-gray-600 dark:text-gray-300 font-semibold border border-gray-300 dark:border-[#27303E] shrink-0">
                             {(post.author?.name || 'A')[0]}
                           </div>
                         )}
-                        <span className="text-xs text-gray-700 font-medium truncate max-w-[110px]">
+                        <span className="text-xs text-gray-700 dark:text-gray-300 font-medium truncate max-w-[110px]">
                           {post.author?.name || 'Admin'}
                         </span>
                       </div>
@@ -543,10 +543,10 @@ function AdminBlogPosts() {
 
                     {/* 6. Views / Shares */}
                     <td className="px-3 py-3 whitespace-nowrap">
-                      <div className="font-semibold text-gray-900 text-xs">
+                      <div className="font-semibold text-gray-900 dark:text-white text-xs">
                         {post.viewCount || 0} views
                       </div>
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-gray-500 dark:text-gray-400">
                         {post.shareCount || 0} shares
                       </div>
                     </td>
@@ -563,11 +563,11 @@ function AdminBlogPosts() {
                             {statusBadge(post.status, true)}
                           </button>
                           {openDropdownId === post.id && (
-                            <ul className="absolute left-0 mt-1 w-44 bg-white rounded-xl shadow-lg border border-gray-200 py-1.5 z-30 list-none m-0">
+                            <ul className="absolute left-0 mt-1 w-44 bg-white dark:bg-[#122031] rounded-xl shadow-lg border border-gray-200 dark:border-[#27303E] py-1.5 z-30 list-none m-0">
                               <li>
                                 <button
                                   type="button"
-                                  className="w-full text-left px-3.5 py-1.5 text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                                  className="w-full text-left px-3.5 py-1.5 text-xs text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1F2A37] flex items-center gap-2"
                                   onClick={() => handleQuickStatusChange(post, 'published')}
                                 >
                                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -577,7 +577,7 @@ function AdminBlogPosts() {
                               <li>
                                 <button
                                   type="button"
-                                  className="w-full text-left px-3.5 py-1.5 text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                                  className="w-full text-left px-3.5 py-1.5 text-xs text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1F2A37] flex items-center gap-2"
                                   onClick={() => handleQuickStatusChange(post, 'draft')}
                                 >
                                   <span className="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -587,7 +587,7 @@ function AdminBlogPosts() {
                               <li>
                                 <button
                                   type="button"
-                                  className="w-full text-left px-3.5 py-1.5 text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                                  className="w-full text-left px-3.5 py-1.5 text-xs text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1F2A37] flex items-center gap-2"
                                   onClick={() => handleQuickStatusChange(post, 'archived')}
                                 >
                                   <span className="w-2 h-2 rounded-full bg-gray-400"></span>
@@ -597,18 +597,18 @@ function AdminBlogPosts() {
                             </ul>
                           )}
                         </div>
-                        <span className="text-[11px] text-gray-500 whitespace-nowrap pl-0.5">
+                        <span className="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap pl-0.5">
                           {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('vi-VN') : '—'}
                         </span>
                       </div>
                     </td>
 
                     {/* 8. Actions chuẩn View, Edit, Delete như Product - Cố định sticky bên phải */}
-                    <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f9fafb] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                    <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#f9fafb] dark:group-hover:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]">
                       <div className="inline-flex gap-1.5">
                         <button
                           type="button"
-                          className="px-2.5 py-1 text-xs font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                          className="px-2.5 py-1 text-xs font-medium rounded-xl border border-gray-300 dark:border-[#27303E] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37] transition-colors"
                           onClick={() => handlePreviewPost(post)}
                         >
                           View
@@ -622,7 +622,7 @@ function AdminBlogPosts() {
                         </button>
                         <button
                           type="button"
-                          className="px-2.5 py-1 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
+                          className="px-2.5 py-1 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white dark:text-red-400 dark:border-red-500/80 transition-colors"
                           onClick={() => setPostToDelete(post)}
                         >
                           Delete
@@ -633,7 +633,7 @@ function AdminBlogPosts() {
                 ))}
                 {posts.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="text-center py-10 text-gray-500">
+                    <td colSpan={8} className="text-center py-10 text-gray-500 dark:text-gray-400">
                       Không tìm thấy bài viết nào phù hợp.
                     </td>
                   </tr>
@@ -643,7 +643,7 @@ function AdminBlogPosts() {
           </div>
 
           {totalElements > 0 && (
-            <div className="border-t border-gray-100 p-4 bg-white">
+            <div className="border-t border-[#E6EBF1] dark:border-[#27303E] p-4 bg-white dark:bg-[#122031]">
               <Pagination
                 currentPage={currentPage + 1}
                 totalItems={totalElements}
@@ -667,21 +667,21 @@ function AdminBlogPosts() {
         <div
           className="fixed inset-0 flex items-center justify-center p-3 md:p-6"
           tabIndex={-1}
-          style={{ backgroundColor: 'rgba(0,0,0,0.5)', overflowY: 'auto', zIndex: 1055 }}
+          style={{ backgroundColor: 'rgba(2, 13, 26, 0.65)', backdropFilter: 'blur(3px)', overflowY: 'auto', zIndex: 1055 }}
         >
           <div className="w-full max-w-4xl my-auto">
             <div
-              className="bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+              className="bg-white dark:bg-[#122031] border border-[#E6EBF1] dark:border-[#27303E] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
               style={{ maxHeight: 'calc(100vh - 4rem)' }}
             >
-              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-[#27303E] shrink-0">
                 <div className="flex items-center gap-3">
-                  <h5 className="text-lg font-bold text-gray-900 mb-0">Xem trước bài viết</h5>
+                  <h5 className="text-lg font-bold text-gray-900 dark:text-white mb-0">Xem trước bài viết</h5>
                   {statusBadge(previewPost.status)}
                 </div>
                 <button
                   type="button"
-                  className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-lg"
                   onClick={() => setPreviewPost(null)}
                 >
                   ✕
@@ -699,12 +699,12 @@ function AdminBlogPosts() {
                     <div>
                       <div className="flex items-center gap-2 mb-2">
                         {previewPost.category && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700">
+                          <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 dark:bg-primary/20 text-blue-700 dark:text-primary-light">
                             {previewPost.category.name}
                           </span>
                         )}
                         <span className="text-xs text-gray-400">•</span>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
                           {previewPost.publishedAt
                             ? new Date(previewPost.publishedAt).toLocaleDateString('vi-VN', {
                                 year: 'numeric',
@@ -714,30 +714,30 @@ function AdminBlogPosts() {
                             : 'Chưa xuất bản'}
                         </span>
                         <span className="text-xs text-gray-400">•</span>
-                        <span className="text-xs text-gray-500">{previewPost.readMinutes || 5} phút đọc</span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">{previewPost.readMinutes || 5} phút đọc</span>
                       </div>
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">{previewPost.title}</h2>
+                      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{previewPost.title}</h2>
                       <div className="text-xs text-gray-400">Đường dẫn: /{previewPost.slug}</div>
                     </div>
 
                     {/* Author bar */}
-                    <div className="flex items-center gap-3 py-3 border-y border-gray-100">
+                    <div className="flex items-center gap-3 py-3 border-y border-gray-100 dark:border-[#27303E]">
                       {previewPost.author?.avatarUrl ? (
                         <img
                           src={resolveImageUrl(previewPost.author.avatarUrl)}
                           alt={previewPost.author.name}
-                          className="w-10 h-10 rounded-full object-cover border border-gray-200"
+                          className="w-10 h-10 rounded-full object-cover border border-gray-200 dark:border-[#27303E]"
                         />
                       ) : (
-                        <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-sm font-semibold text-gray-600">
+                        <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-[#1F2A37] flex items-center justify-center text-sm font-semibold text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-[#27303E]">
                           {(previewPost.author?.name || 'A')[0]}
                         </div>
                       )}
                       <div>
-                        <div className="text-sm font-semibold text-gray-800">
+                        <div className="text-sm font-semibold text-gray-800 dark:text-gray-200">
                           {previewPost.author?.name || 'Admin'}
                         </div>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
                           {previewPost.viewCount || 0} lượt xem • {previewPost.shareCount || 0} chia sẻ
                         </div>
                       </div>
@@ -745,14 +745,14 @@ function AdminBlogPosts() {
 
                     {/* Excerpt */}
                     {previewPost.excerpt && (
-                      <div className="p-4 bg-gray-50 rounded-xl text-gray-700 italic border-l-4 border-primary text-sm">
+                      <div className="p-4 bg-gray-50 dark:bg-[#1F2A37] rounded-xl text-gray-700 dark:text-gray-200 italic border-l-4 border-primary text-sm">
                         {previewPost.excerpt}
                       </div>
                     )}
 
                     {/* Thumbnail */}
                     {previewPost.thumbnailUrl && (
-                      <div className="rounded-xl overflow-hidden border border-gray-100">
+                      <div className="rounded-xl overflow-hidden border border-gray-100 dark:border-[#27303E]">
                         <img
                           src={resolveImageUrl(previewPost.thumbnailUrl)}
                           alt={previewPost.title}
@@ -763,17 +763,17 @@ function AdminBlogPosts() {
 
                     {/* Content */}
                     <div
-                      className="blog-content-preview prose max-w-none text-gray-800 pt-2"
+                      className="blog-content-preview text-gray-800 dark:text-gray-200 pt-2"
                       dangerouslySetInnerHTML={{ __html: previewPost.content || '' }}
                     />
 
                     {/* Tags */}
                     {previewPost.tags && previewPost.tags.length > 0 && (
-                      <div className="pt-4 border-t border-gray-100 flex flex-wrap gap-2">
+                      <div className="pt-4 border-t border-gray-100 dark:border-[#27303E] flex flex-wrap gap-2">
                         {previewPost.tags.map((t: any) => (
                           <span
                             key={t.id}
-                            className="px-2.5 py-1 rounded-lg text-xs font-medium bg-gray-100 text-gray-700"
+                            className="px-2.5 py-1 rounded-lg text-xs font-medium bg-gray-100 dark:bg-[#1F2A37] text-gray-700 dark:text-gray-300"
                           >
                             #{t.name}
                           </span>
@@ -784,10 +784,10 @@ function AdminBlogPosts() {
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-200 shrink-0 bg-white">
+              <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-200 dark:border-[#27303E] shrink-0 bg-white dark:bg-[#122031]">
                 <button
                   type="button"
-                  className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                  className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 dark:border-[#27303E] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37] transition-colors"
                   onClick={() => setPreviewPost(null)}
                 >
                   Đóng
@@ -814,21 +814,21 @@ function AdminBlogPosts() {
         <div
           className="fixed inset-0 flex items-center justify-center p-3 md:p-4"
           tabIndex={-1}
-          style={{ backgroundColor: 'rgba(0,0,0,0.5)', overflowY: 'auto', zIndex: 1055 }}
+          style={{ backgroundColor: 'rgba(2, 13, 26, 0.65)', backdropFilter: 'blur(3px)', overflowY: 'auto', zIndex: 1055 }}
         >
           <div className="w-full max-w-6xl my-3 md:my-4">
             <form
-              className="bg-white rounded-2xl shadow-xl flex flex-col overflow-hidden"
+              className="bg-white dark:bg-[#122031] border border-[#E6EBF1] dark:border-[#27303E] rounded-2xl shadow-xl flex flex-col overflow-hidden"
               onSubmit={handleSubmitForm}
               style={{ maxHeight: 'calc(100vh - 3rem)' }}
             >
-              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
-                <h5 className="text-lg font-bold text-gray-900 mb-0">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-[#27303E] shrink-0">
+                <h5 className="text-lg font-bold text-gray-900 dark:text-white mb-0">
                   {editingId ? 'Chỉnh sửa bài viết' : 'Thêm bài viết mới'}
                 </h5>
                 <button
                   type="button"
-                  className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-lg"
                   onClick={() => setShowModal(false)}
                   disabled={saving}
                 >
@@ -840,12 +840,12 @@ function AdminBlogPosts() {
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                   {/* Tiêu đề & Slug */}
                   <div className="md:col-span-8">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                       Tiêu đề bài viết <span className="text-red-600">*</span>
                     </label>
                     <input
                       type="text"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
                       placeholder="VD: Đánh giá chi tiết MacBook Pro M3..."
                       value={form.title}
                       onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -853,12 +853,12 @@ function AdminBlogPosts() {
                     />
                   </div>
                   <div className="md:col-span-4">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                       Đường dẫn tĩnh (Slug)
                     </label>
                     <input
                       type="text"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
                       placeholder="Tự động tạo nếu để trống"
                       value={form.slug}
                       onChange={(e) => setForm({ ...form, slug: e.target.value })}
@@ -867,11 +867,11 @@ function AdminBlogPosts() {
 
                   {/* Danh mục & Tác giả */}
                   <div className="md:col-span-4">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                       Danh mục <span className="text-red-600">*</span>
                     </label>
                     <select
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={form.categoryId}
                       onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
                       required
@@ -886,9 +886,9 @@ function AdminBlogPosts() {
                   </div>
 
                   <div className="md:col-span-4">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Tác giả</label>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">Tác giả</label>
                     <select
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={form.authorId}
                       onChange={(e) => setForm({ ...form, authorId: e.target.value })}
                     >
@@ -902,26 +902,26 @@ function AdminBlogPosts() {
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Thời gian đọc</label>
-                    <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary text-sm">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">Thời gian đọc</label>
+                    <div className="flex items-center border border-gray-300 dark:border-[#27303E] rounded-xl overflow-hidden bg-white dark:bg-[#122031] focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary text-sm">
                       <input
                         type="number"
-                        className="w-full px-3 py-2 bg-white text-gray-900 focus:outline-none"
+                        className="w-full px-3 py-2 bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none"
                         min="1"
                         max="120"
                         value={form.readMinutes}
                         onChange={(e) => setForm({ ...form, readMinutes: e.target.value })}
                       />
-                      <span className="px-3 py-2 bg-gray-50 text-gray-500 text-xs border-l border-gray-300">
+                      <span className="px-3 py-2 bg-gray-50 dark:bg-[#1F2A37] text-gray-500 dark:text-gray-400 text-xs border-l border-gray-300 dark:border-[#27303E]">
                         phút
                       </span>
                     </div>
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Trạng thái</label>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">Trạng thái</label>
                     <select
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={form.status}
                       onChange={(e) => setForm({ ...form, status: e.target.value })}
                     >
@@ -933,18 +933,18 @@ function AdminBlogPosts() {
 
                   {/* Thumbnail URL & Upload */}
                   <div className="md:col-span-8">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                       Ảnh đại diện (Thumbnail)
                     </label>
-                    <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
+                    <div className="flex items-center border border-gray-300 dark:border-[#27303E] rounded-xl overflow-hidden bg-white dark:bg-[#122031] focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
                       <input
                         type="text"
-                        className="w-full px-3 py-2 bg-white text-gray-900 focus:outline-none text-sm"
+                        className="w-full px-3 py-2 bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
                         placeholder="Dán URL ảnh hoặc chọn file tải lên..."
                         value={form.thumbnailUrl}
                         onChange={(e) => setForm({ ...form, thumbnailUrl: e.target.value })}
                       />
-                      <label className="px-3.5 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm font-medium border-l border-gray-300 cursor-pointer whitespace-nowrap mb-0">
+                      <label className="px-3.5 py-2 bg-gray-50 hover:bg-gray-100 dark:bg-[#1F2A37] dark:hover:bg-[#27303E] text-gray-700 dark:text-gray-300 text-sm font-medium border-l border-gray-300 dark:border-[#27303E] cursor-pointer whitespace-nowrap mb-0">
                         {uploading ? 'Đang tải...' : 'Tải lên'}
                         <input
                           type="file"
@@ -958,10 +958,10 @@ function AdminBlogPosts() {
                   </div>
 
                   <div className="md:col-span-4">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Ngày xuất bản</label>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">Ngày xuất bản</label>
                     <input
                       type="datetime-local"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                       value={form.publishedAt}
                       onChange={(e) => setForm({ ...form, publishedAt: e.target.value })}
                     />
@@ -970,14 +970,14 @@ function AdminBlogPosts() {
                   {/* Preview Thumbnail nếu có */}
                   {form.thumbnailUrl && (
                     <div className="md:col-span-12">
-                      <div className="flex items-center gap-3 p-2.5 bg-gray-50 rounded-xl">
+                      <div className="flex items-center gap-3 p-2.5 bg-gray-50 dark:bg-[#1F2A37] rounded-xl">
                         <img
                           src={resolveImageUrl(form.thumbnailUrl)}
                           alt="Preview thumbnail"
                           className="rounded-lg object-cover"
                           style={{ width: '120px', height: '70px' }}
                         />
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
                           Ảnh đại diện hiển thị ở danh sách bài viết và đầu trang chi tiết.
                         </div>
                       </div>
@@ -986,11 +986,11 @@ function AdminBlogPosts() {
 
                   {/* Tóm tắt */}
                   <div className="md:col-span-12">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                       Tóm tắt ngắn (Excerpt)
                     </label>
                     <textarea
-                      className="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500"
                       rows={2}
                       placeholder="Một vài câu mô tả ngắn gọn về bài viết để thu hút người đọc..."
                       value={form.excerpt}
@@ -1000,17 +1000,17 @@ function AdminBlogPosts() {
 
                   {/* Tags */}
                   <div className="md:col-span-12">
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Thẻ Tags</label>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">Thẻ Tags</label>
                     <div className="flex flex-wrap gap-2 mb-2">
                       {form.tagNames.map((tag: string) => (
                         <span
                           key={tag}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-50 text-blue-800"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-50 dark:bg-primary/20 text-blue-800 dark:text-primary-light"
                         >
                           #{tag}
                           <button
                             type="button"
-                            className="text-blue-600 hover:text-blue-900 font-bold"
+                            className="text-blue-600 hover:text-blue-900 dark:text-primary-light dark:hover:text-white font-bold"
                             onClick={() => handleRemoveTag(tag)}
                           >
                             ✕
@@ -1019,12 +1019,12 @@ function AdminBlogPosts() {
                       ))}
                     </div>
                     <div
-                      className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white"
+                      className="flex items-center border border-gray-300 dark:border-[#27303E] rounded-xl overflow-hidden bg-white dark:bg-[#122031]"
                       style={{ maxWidth: '350px' }}
                     >
                       <input
                         type="text"
-                        className="w-full px-3 py-1.5 text-sm bg-white text-gray-900 focus:outline-none"
+                        className="w-full px-3 py-1.5 text-sm bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none placeholder:text-gray-400 dark:placeholder:text-gray-500"
                         placeholder="Nhập thẻ tag và bấm Thêm..."
                         value={tagInput}
                         onChange={(e) => setTagInput(e.target.value)}
@@ -1037,7 +1037,7 @@ function AdminBlogPosts() {
                       />
                       <button
                         type="button"
-                        className="px-3 py-1.5 text-sm font-medium bg-gray-50 hover:bg-gray-100 text-gray-700 border-l border-gray-300"
+                        className="px-3 py-1.5 text-sm font-medium bg-gray-50 hover:bg-gray-100 dark:bg-[#1F2A37] dark:hover:bg-[#27303E] text-gray-700 dark:text-gray-300 border-l border-gray-300 dark:border-[#27303E]"
                         onClick={handleAddTag}
                       >
                         Thêm
@@ -1049,11 +1049,11 @@ function AdminBlogPosts() {
                   <div className="md:col-span-12">
                     <div className="flex flex-wrap justify-between items-center mb-2 gap-2">
                       <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-0">
+                        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-0">
                           Nội dung bài viết (Trình soạn thảo trực quan) <span className="text-red-600">*</span>
                         </label>
-                        <div className="text-xs text-gray-500">
-                          Soạn thảo trực quan theo chuẩn CKEditor 5: định dạng chữ, chèn ảnh, bảng biểu, liên kết, danh sách hoặc nhấn nút <code className="bg-gray-100 px-1 rounded">&lt;&gt; Source</code> để xem/sửa mã HTML.
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                          Soạn thảo trực quan theo chuẩn CKEditor 5: định dạng chữ, chèn ảnh, bảng biểu, liên kết, danh sách hoặc nhấn nút <code className="bg-gray-100 dark:bg-[#1F2A37] text-gray-800 dark:text-gray-200 px-1 rounded">&lt;&gt; Source</code> để xem/sửa mã HTML.
                         </div>
                       </div>
                       <div className="inline-flex rounded-xl overflow-hidden border border-primary">
@@ -1062,7 +1062,7 @@ function AdminBlogPosts() {
                           className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                             activeTab === 'editor'
                               ? 'bg-primary text-white'
-                              : 'bg-white text-primary hover:bg-blue-50'
+                              : 'bg-white dark:bg-[#122031] text-primary hover:bg-blue-50 dark:hover:bg-[#1F2A37]'
                           }`}
                           onClick={() => setActiveTab('editor')}
                         >
@@ -1073,7 +1073,7 @@ function AdminBlogPosts() {
                           className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                             activeTab === 'preview'
                               ? 'bg-primary text-white'
-                              : 'bg-white text-primary hover:bg-blue-50'
+                              : 'bg-white dark:bg-[#122031] text-primary hover:bg-blue-50 dark:hover:bg-[#1F2A37]'
                           }`}
                           onClick={() => setActiveTab('preview')}
                         >
@@ -1095,16 +1095,16 @@ function AdminBlogPosts() {
                       />
                     ) : (
                       <div
-                        className="border border-gray-200 rounded-xl p-6 bg-white"
+                        className="border border-gray-200 dark:border-[#27303E] rounded-xl p-6 bg-white dark:bg-[#122031]"
                         style={{ minHeight: '420px', maxHeight: '550px', overflowY: 'auto' }}
                       >
                         {form.content ? (
                           <div
-                            className="blog-content-preview"
+                            className="blog-content-preview text-gray-800 dark:text-gray-200"
                             dangerouslySetInnerHTML={{ __html: form.content }}
                           />
                         ) : (
-                          <span className="text-gray-400 italic">Chưa có nội dung để xem trước...</span>
+                          <span className="text-gray-400 dark:text-gray-500 italic">Chưa có nội dung để xem trước...</span>
                         )}
                       </div>
                     )}
@@ -1112,10 +1112,10 @@ function AdminBlogPosts() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-200 shrink-0 bg-white">
+              <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-200 dark:border-[#27303E] shrink-0 bg-white dark:bg-[#122031]">
                 <button
                   type="button"
-                  className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
+                  className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 dark:border-[#27303E] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37] transition-colors"
                   onClick={() => setShowModal(false)}
                   disabled={saving}
                 >

@@ -20,6 +20,8 @@ const nextConfig = {
       "127.0.0.1",
       "banmacbook.com",
       "admin.banmacbook.com",
+      "api-v2.banmacbook.com",
+      "medusa-public-images.s3.eu-west-1.amazonaws.com",
       "images.unsplash.com",
       "placehold.co",
     ],

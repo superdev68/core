@@ -1,5 +1,5 @@
 export interface User {
-  id: number;
+  id: number | string;
   name: string;
   email: string;
   role: 'ADMIN' | 'USER' | string;
@@ -9,11 +9,11 @@ export interface User {
 }
 
 export interface Category {
-  id: number;
+  id: number | string;
   name: string;
   slug?: string;
   description?: string;
-  parentId?: number | null;
+  parentId?: number | string | null;
   parent?: Category | null;
   children?: Category[];
   displayOrder?: number;
@@ -21,7 +21,7 @@ export interface Category {
 }
 
 export interface Brand {
-  id: number;
+  id: number | string;
   name: string;
   slug: string;
   description?: string;
@@ -34,7 +34,7 @@ export interface Brand {
 }
 
 export interface Product {
-  id: number;
+  id: number | string;
   name: string;
   slug?: string;
   description?: string;
@@ -48,10 +48,10 @@ export interface Product {
   active?: boolean;
   featured?: boolean;
   imageUrl?: string;
-  images?: string[];
-  categoryId?: number;
+  images?: string[] | any[];
+  categoryId?: number | string;
   category?: Category;
-  brandId?: number;
+  brandId?: number | string;
   brand?: Brand;
   createdDate?: string;
   registerDate?: string;
@@ -59,8 +59,8 @@ export interface Product {
 }
 
 export interface OrderItem {
-  id: number;
-  productId: number;
+  id: number | string;
+  productId: number | string;
   productName: string;
   productImage?: string;
   price: number;
@@ -69,15 +69,15 @@ export interface OrderItem {
 }
 
 export interface Order {
-  id: number;
+  id: number | string;
   orderNumber?: string;
-  userId?: number;
+  userId?: number | string;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
   shippingAddress: string;
   totalAmount: number;
-  status: 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
+  status: 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | string;
   notes?: string;
   createdDate?: string;
   createdAt?: string;
@@ -85,7 +85,7 @@ export interface Order {
 }
 
 export interface Contact {
-  id: number;
+  id: number | string;
   name: string;
   phone?: string;
   email?: string;
@@ -97,16 +97,16 @@ export interface Contact {
 }
 
 export interface BlogPost {
-  id: number;
+  id: number | string;
   title: string;
   slug: string;
   summary?: string;
   content: string;
   thumbnailUrl?: string;
-  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
-  categoryId?: number;
+  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED' | string;
+  categoryId?: number | string;
   category?: BlogCategory;
-  authorId?: number;
+  authorId?: number | string;
   author?: BlogAuthor;
   tags?: BlogTag[];
   viewCount?: number;
@@ -115,18 +115,18 @@ export interface BlogPost {
 }
 
 export interface BlogCategory {
-  id: number;
+  id: number | string;
   name: string;
   slug: string;
   description?: string;
-  parentId?: number | null;
+  parentId?: number | string | null;
   parent?: BlogCategory | null;
   children?: BlogCategory[];
   postCount?: number;
 }
 
 export interface BlogAuthor {
-  id: number;
+  id: number | string;
   name: string;
   slug?: string;
   avatarUrl?: string;
@@ -137,7 +137,7 @@ export interface BlogAuthor {
 }
 
 export interface BlogTag {
-  id: number;
+  id: number | string;
   name: string;
   slug: string;
 }

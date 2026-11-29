@@ -189,7 +189,7 @@ function AdminProducts() {
                   {paginatedProducts.map((product, idx) => (
                     <tr
                       key={product.id}
-                      className="hover:bg-[#F7F9FC]/80 dark:hover:bg-[#1F2A37]/50 transition-colors group"
+                      className="hover:bg-[#F7F9FC] dark:hover:bg-[#182534] transition-colors group"
                     >
                       <td className="px-3 py-3.5 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
                         {startIndex + idx + 1}
@@ -267,7 +267,7 @@ function AdminProducts() {
                           {product.stock}
                         </span>
                       </td>
-                      <td className="py-3.5 pl-3 pr-6 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#F7F9FC] dark:group-hover:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
+                      <td className="py-3.5 pl-3 pr-6 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#F7F9FC] dark:group-hover:bg-[#182534] transition-colors z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
                         <div className="inline-flex items-center gap-1.5">
                           <Link
                             className="p-2 rounded-[7px] text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-3 hover:text-[#111928] dark:hover:text-white transition-colors"

@@ -460,7 +460,7 @@ function AdminContacts() {
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-[#27303E]">
                 {paginatedContacts.map((contact, idx) => (
-                  <tr key={contact.id} className="hover:bg-gray-50/80 dark:hover:bg-[#1F2A37]/50 transition-colors group">
+                  <tr key={contact.id} className="hover:bg-[#F7F9FC] dark:hover:bg-[#182534] transition-colors group">
                     <td className="px-3 py-3 text-center text-gray-400 dark:text-gray-500 text-xs font-semibold whitespace-nowrap">
                       {startIndex + idx + 1}
                     </td>
@@ -521,7 +521,7 @@ function AdminContacts() {
                         )}
                       </div>
                     </td>
-                    <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#f9fafb] dark:group-hover:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]">
+                    <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#F7F9FC] dark:group-hover:bg-[#182534] transition-colors z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]">
                       <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                         <button
                           className="px-2.5 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"

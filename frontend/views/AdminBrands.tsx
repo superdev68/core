@@ -506,7 +506,7 @@ function AdminBrands() {
                       {filteredBrands.map((brand: any) => (
                         <tr
                           key={brand.id}
-                          className={`hover:bg-[#F7F9FC]/80 dark:hover:bg-[#1F2A37]/50 transition-colors ${
+                          className={`hover:bg-[#F7F9FC] dark:hover:bg-[#182534] transition-colors ${
                             !brand.active ? 'opacity-70' : ''
                           }`}
                           style={{ height: `${rowHeight}px` }}

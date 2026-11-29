@@ -489,7 +489,7 @@ function AdminDashboard() {
                 {topProducts.map((product) => (
                   <tr
                     key={product.id}
-                    className="hover:bg-[#F7F9FC]/80 dark:hover:bg-[#1F2A37]/50 transition-colors"
+                    className="hover:bg-[#F7F9FC] dark:hover:bg-[#182534] transition-colors"
                   >
                     <td className="py-3.5 pl-6 pr-4">
                       <div className="flex items-center gap-3.5">

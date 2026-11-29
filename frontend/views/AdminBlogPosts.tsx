@@ -466,7 +466,7 @@ function AdminBlogPosts() {
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-[#27303E]">
                 {posts.map((post, idx) => (
-                  <tr key={post.id} className="hover:bg-gray-50/80 dark:hover:bg-[#1F2A37]/50 transition-colors group">
+                  <tr key={post.id} className="hover:bg-[#F7F9FC] dark:hover:bg-[#182534] transition-colors group">
                     {/* 1. STT # */}
                     <td className="px-3 py-3 text-center text-gray-400 dark:text-gray-500 text-xs font-semibold whitespace-nowrap">
                       {currentPage * pageSize + idx + 1}
@@ -604,7 +604,7 @@ function AdminBlogPosts() {
                     </td>
 
                     {/* 8. Actions chuẩn View, Edit, Delete như Product - Cố định sticky bên phải */}
-                    <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#f9fafb] dark:group-hover:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]">
+                    <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#F7F9FC] dark:group-hover:bg-[#182534] transition-colors z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]">
                       <div className="inline-flex gap-1.5">
                         <button
                           type="button"

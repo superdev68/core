@@ -122,7 +122,7 @@ function AdminUsers() {
                   {paginatedUsers.map((user: any) => (
                     <tr
                       key={user.id}
-                      className="hover:bg-[#F7F9FC]/80 dark:hover:bg-[#1F2A37]/50 transition-colors"
+                      className="hover:bg-[#F7F9FC] dark:hover:bg-[#182534] transition-colors"
                     >
                       <td className="px-4 py-3.5 text-center font-semibold text-gray-400">
                         #{user.id}

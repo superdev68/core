@@ -61,9 +61,12 @@ function AdminProducts() {
         if (
           lower.includes('still used by another record') ||
           lower.includes('constraint') ||
-          lower.includes('foreign key')
+          lower.includes('foreign key') ||
+          lower.includes('bản ghi này đang được sử dụng') ||
+          lower.includes('dữ liệu khác') ||
+          lower.includes('đơn hàng')
         ) {
-          msg = `Không thể xóa sản phẩm "${productToDelete.name}" vì đã có đơn hàng hoặc dữ liệu liên kết.`;
+          msg = 'Sản phẩm này đang trong phần đơn hàng không thể xoá được.';
         }
       }
       showNotify(msg, 'error');

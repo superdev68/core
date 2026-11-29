@@ -63,13 +63,20 @@ function App({ Component, pageProps }: AppProps) {
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const isAdminRoute = router.pathname === '/admin' || router.pathname.startsWith('/admin/');
+  const isLoginRoute = router.pathname === '/login' || router.asPath.split('?')[0] === '/login';
   const page = <Component key={router.asPath.split('?')[0]} {...pageProps} user={user} onLogin={handleLogin} />;
 
   return (
     <>
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>{isAdminRoute ? 'NextAdmin — SimpleShop Admin Dashboard' : 'SimpleShop - E-Commerce'}</title>
+        <title>
+          {isAdminRoute
+            ? 'NextAdmin — SimpleShop Admin Dashboard'
+            : isLoginRoute
+            ? 'Đăng nhập — SimpleShop'
+            : 'SimpleShop - E-Commerce'}
+        </title>
       </Head>
       {mounted && router.isReady ? (
         isAdminRoute ? (
@@ -78,6 +85,10 @@ function App({ Component, pageProps }: AppProps) {
               {page}
             </AdminLayout>
           </ProtectedRoute>
+        ) : isLoginRoute ? (
+          <div className="app-shell flex flex-col min-h-screen justify-center">
+            {page}
+          </div>
         ) : (
           <div className="app-shell flex flex-col min-h-screen">
             <Navbar user={user} cartCount={cartCount} onLogout={handleLogout} />

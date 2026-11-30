@@ -220,7 +220,7 @@ function AdminContacts() {
       {/* Tiêu đề & Nút thêm mới */}
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-[#111928] dark:text-white mb-1">Contact Management</h2>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white mb-1">Quản lý liên hệ</h2>
           <p className="text-gray-500 dark:text-gray-400 text-sm mb-0">Quản lý danh sách và thông tin phản hồi từ khách hàng.</p>
         </div>
         <button

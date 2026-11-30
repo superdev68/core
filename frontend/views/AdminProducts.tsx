@@ -199,6 +199,7 @@ function AdminProducts() {
                           <img
                             className="admin-thumb border border-[#E6EBF1] dark:border-[#27303E] shrink-0 bg-white"
                             src={resolveImageUrl(product.imageUrl)}
+                            referrerPolicy="no-referrer"
                             alt={product.name}
                             onError={(e: any) => {
                               e.target.onerror = null;
@@ -239,11 +240,24 @@ function AdminProducts() {
                         <div className="font-bold text-[#111928] dark:text-white">
                           ₫{Number(product.price).toLocaleString('vi-VN')}
                         </div>
-                        {product.discount > 0 && (
-                          <div className="text-xs font-medium text-[#F23030]">
-                            -₫{Number(product.discount).toLocaleString('vi-VN')}
-                          </div>
-                        )}
+                        {product.discount > 0 && (() => {
+                          const p = Number(product.price) || 0;
+                          const d = Number(product.discount);
+                          const isPct = d <= 100;
+                          const amount = isPct ? Math.round((p * d) / 100) : d;
+                          const pct = isPct ? d : (p > 0 ? Math.round((d / p) * 100) : 0);
+                          const finalPrice = Math.max(0, p - amount);
+                          return (
+                            <div className="text-xs space-y-0.5 mt-0.5">
+                              <span className="font-semibold text-[#F23030]">
+                                -{pct}% (-₫{amount.toLocaleString('vi-VN')})
+                              </span>
+                              <div className="text-[11px] text-gray-500 dark:text-gray-400">
+                                Bán: <strong>₫{finalPrice.toLocaleString('vi-VN')}</strong>
+                              </div>
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         <span

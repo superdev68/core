@@ -20,6 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -31,6 +35,7 @@ import java.util.regex.Pattern;
 
 @Service
 public class ProductService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProductService.class);
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg");
 
     @Value("${app.upload.dir:public/images}")
@@ -156,6 +161,112 @@ public class ProductService {
         }
     }
 
+    public String downloadAndSaveImageFromUrl(String imageUrl, String folder) {
+        if (imageUrl == null || imageUrl.isBlank()) {
+            return null;
+        }
+
+        String trimmed = imageUrl.trim();
+
+        // Nếu là URL trỏ về máy chủ hiện tại hoặc đường dẫn tương đối thì không tải lại
+        if (trimmed.startsWith("/images/") || trimmed.startsWith("/uploads/")) {
+            return trimmed;
+        }
+        if (trimmed.contains("admin.banmacbook.com/images/") || trimmed.contains("banmacbook.com/images/")
+                || trimmed.contains("localhost:8181/images/") || trimmed.contains("127.0.0.1:8181/images/")) {
+            int idx = trimmed.indexOf("/images/");
+            if (idx != -1) {
+                return trimmed.substring(idx);
+            }
+        }
+
+        if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
+            return trimmed;
+        }
+
+        HttpURLConnection conn = null;
+        try {
+            URI uri = URI.create(trimmed);
+            URL url = uri.toURL();
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(7000);
+            conn.setReadTimeout(10000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+            conn.setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8");
+
+            int responseCode = conn.getResponseCode();
+            if (responseCode >= 300 && responseCode < 400) {
+                String redirectUrl = conn.getHeaderField("Location");
+                if (redirectUrl != null && !redirectUrl.isBlank()) {
+                    conn.disconnect();
+                    uri = URI.create(redirectUrl);
+                    url = uri.toURL();
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setConnectTimeout(7000);
+                    conn.setReadTimeout(10000);
+                    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+                    conn.setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8");
+                    responseCode = conn.getResponseCode();
+                }
+            }
+
+            if (responseCode < 200 || responseCode >= 300) {
+                log.warn("Không thể tải ảnh từ URL: {}. HTTP code: {}", trimmed, responseCode);
+                return trimmed;
+            }
+
+            String contentType = conn.getContentType();
+            String extension = ".jpg";
+            if (contentType != null) {
+                contentType = contentType.toLowerCase();
+                if (contentType.contains("image/png")) {
+                    extension = ".png";
+                } else if (contentType.contains("image/webp")) {
+                    extension = ".webp";
+                } else if (contentType.contains("image/gif")) {
+                    extension = ".gif";
+                } else if (contentType.contains("image/svg+xml")) {
+                    extension = ".svg";
+                } else if (contentType.contains("image/jpeg") || contentType.contains("image/jpg")) {
+                    extension = ".jpg";
+                }
+            } else {
+                String path = uri.getPath();
+                if (path != null && path.contains(".")) {
+                    String ext = path.substring(path.lastIndexOf(".")).toLowerCase();
+                    if (ALLOWED_EXTENSIONS.contains(ext)) {
+                        extension = ext;
+                    }
+                }
+            }
+
+            String safeFolder = (folder != null && !folder.isBlank()) ? folder.replaceAll("[^a-zA-Z0-9_-]", "") : "products";
+            Path targetDir = Paths.get(uploadDir, safeFolder).toAbsolutePath().normalize();
+            if (!Files.exists(targetDir)) {
+                Files.createDirectories(targetDir);
+            }
+
+            String newFilename = UUID.randomUUID().toString() + extension;
+            Path targetFile = targetDir.resolve(newFilename);
+
+            try (InputStream in = conn.getInputStream()) {
+                Files.copy(in, targetFile, StandardCopyOption.REPLACE_EXISTING);
+            }
+
+            log.info("Đã tải và lưu ảnh từ link {} thành công thành /images/{}/{}", trimmed, safeFolder, newFilename);
+            return "/images/" + safeFolder + "/" + newFilename;
+        } catch (Exception e) {
+            log.warn("Lỗi khi tải ảnh từ URL {}: {}", trimmed, e.getMessage());
+            return trimmed;
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
+    }
+
     public String processImageUrl(String rawImageUrl, String folder) {
         if (rawImageUrl == null || rawImageUrl.isBlank()) {
             return null;
@@ -196,6 +307,8 @@ public class ProductService {
             } catch (Exception e) {
                 return trimmed;
             }
+        } else if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            return downloadAndSaveImageFromUrl(trimmed, folder);
         }
         return trimmed;
     }
@@ -241,7 +354,7 @@ public class ProductService {
             product.setImageUrl(savedUrl);
         } else if (request.getImageUrl() != null && !request.getImageUrl().isBlank()) {
             product.setImageUrl(processImageUrl(request.getImageUrl(), "products"));
-        } else if (!isUpdate) {
+        } else {
             product.setImageUrl(null);
         }
 

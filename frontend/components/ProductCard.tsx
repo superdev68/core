@@ -9,6 +9,7 @@ function ProductCard({ product }) {
       <Link to={`/products/${product.id}`}>
         <img
           src={resolveImageUrl(product.imageUrl)}
+          referrerPolicy="no-referrer"
           className="product-image"
           alt={product.name}
           onError={(event) => {
@@ -34,12 +35,29 @@ function ProductCard({ product }) {
 
         <div className="flex justify-between items-center mb-1">
           <div>
-            <div className="font-bold text-xl text-primary">
-              ₫{Number(product.price).toLocaleString('vi-VN')}
-            </div>
-            {product.discount > 0 && (
-              <div className="text-xs text-red-600">
-                Giảm: ₫{Number(product.discount).toLocaleString('vi-VN')}
+            {product.discount > 0 ? (() => {
+              const p = Number(product.price) || 0;
+              const d = Number(product.discount);
+              const isPct = d <= 100;
+              const amount = isPct ? Math.round((p * d) / 100) : d;
+              const pct = isPct ? d : (p > 0 ? Math.round((d / p) * 100) : 0);
+              const finalPrice = Math.max(0, p - amount);
+              return (
+                <div>
+                  <div className="font-bold text-xl text-primary">
+                    ₫{finalPrice.toLocaleString('vi-VN')}
+                  </div>
+                  <div className="text-xs text-gray-400 line-through">
+                    ₫{p.toLocaleString('vi-VN')}
+                  </div>
+                  <div className="text-xs text-red-600 font-semibold">
+                    -{pct}% (-₫{amount.toLocaleString('vi-VN')})
+                  </div>
+                </div>
+              );
+            })() : (
+              <div className="font-bold text-xl text-primary">
+                ₫{Number(product.price).toLocaleString('vi-VN')}
               </div>
             )}
           </div>

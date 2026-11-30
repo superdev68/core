@@ -1,5 +1,6 @@
 package com.examplesimpleshop.ecommerce.controller;
 
+import com.examplesimpleshop.ecommerce.service.ProductService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,40 @@ public class FileUploadController {
     private String uploadDir;
 
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(".jpg", ".jpeg", ".png", ".gif", ".webp");
+
+    private final ProductService productService;
+
+    public FileUploadController(ProductService productService) {
+        this.productService = productService;
+    }
+
+    @PostMapping("/from-url")
+    public ResponseEntity<Map<String, Object>> uploadImageFromUrl(
+            @RequestBody Map<String, String> body,
+            @RequestParam(value = "folder", defaultValue = "products") String folder) {
+
+        String url = body != null ? body.get("url") : null;
+        if (url == null || url.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Đường dẫn ảnh (URL) không được để trống."));
+        }
+
+        try {
+            String savedUrl = productService.downloadAndSaveImageFromUrl(url.trim(), folder);
+            if (savedUrl == null || savedUrl.isBlank()) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Không thể tải ảnh từ đường dẫn này."));
+            }
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("url", savedUrl);
+            response.put("originalUrl", url);
+            response.put("folder", folder);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "Lỗi khi tải ảnh từ link: " + e.getMessage()));
+        }
+    }
 
     @PostMapping("/image")
     public ResponseEntity<Map<String, Object>> uploadImage(

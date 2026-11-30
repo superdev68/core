@@ -116,6 +116,11 @@ export const uploadImage = async (file, folder = 'products') => {
   return response.data;
 };
 
+export const uploadImageFromUrl = async (url, folder = 'products') => {
+  const response = await api.post('/upload/from-url', { url }, { params: { folder } });
+  return response.data;
+};
+
 // ================= BLOG APIS =================
 export const getAdminBlogPosts = (params = {}) => api.get('/admin/blog/posts', { params });
 export const getAdminBlogPost = (id) => api.get(`/admin/blog/posts/${id}`);

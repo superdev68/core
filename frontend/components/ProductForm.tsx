@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { resolveImageUrl, uploadImage } from '../services/api';
+import { resolveImageUrl, uploadImage, uploadImageFromUrl } from '../services/api';
 import ToastNotify, { useToast } from './ToastNotify';
 import ConfirmModal from './ConfirmModal';
 
@@ -110,6 +110,9 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
 
   const [uploading, setUploading] = useState(false);
   const [uploadGallery, setUploadGallery] = useState(false);
+  const [downloadingUrl, setDownloadingUrl] = useState(false);
+  const [galleryUrlInput, setGalleryUrlInput] = useState('');
+  const [discountAmountInput, setDiscountAmountInput] = useState('');
   const [uploadError, setUploadError] = useState('');
   const [confirmConfig, setConfirmConfig] = useState(null);
   const { notify, showNotify, closeNotify } = useToast();
@@ -126,11 +129,28 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
 
   useEffect(() => {
     if (initialProduct) {
+      const pPrice = Number(initialProduct.price) || 0;
+      let initDisc = initialProduct.discount ?? '';
+      let initAmount = '';
+
+      if (initDisc !== '' && initDisc !== null) {
+        const numDisc = Number(initDisc);
+        if (numDisc > 100 && pPrice > 0) {
+          // Dữ liệu cũ nhập số tiền (như 10000, 12000) -> tự quy đổi sang % tương ứng
+          initAmount = String(numDisc);
+          initDisc = String(Math.min(100, Math.round((numDisc / pPrice) * 100)));
+        } else if (numDisc <= 100 && pPrice > 0) {
+          initAmount = String(Math.round((pPrice * numDisc) / 100));
+        }
+      }
+
+      setDiscountAmountInput(initAmount);
+
       setForm({
         name: initialProduct.name || '',
         description: initialProduct.description || '',
         price: initialProduct.price ?? '',
-        discount: initialProduct.discount ?? '',
+        discount: initDisc,
         stock: initialProduct.stock ?? '',
         imageUrl: initialProduct.imageUrl || '',
         slug: initialProduct.slug || '',
@@ -162,10 +182,111 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
-    setForm((current) => ({
-      ...current,
-      [name]: type === 'checkbox' ? checked : value
-    }));
+    setForm((current) => {
+      const updated = {
+        ...current,
+        [name]: type === 'checkbox' ? checked : value
+      };
+
+      // Nếu thay đổi giá bán (price), cập nhật lại số tiền giảm tương ứng
+      if (name === 'price') {
+        const p = Number(value) || 0;
+        const d = Number(updated.discount) || 0;
+        if (p > 0 && d > 0 && d <= 100) {
+          setDiscountAmountInput(String(Math.round((p * d) / 100)));
+        } else if (!value || d <= 0) {
+          setDiscountAmountInput('');
+        }
+      }
+
+      return updated;
+    });
+  };
+
+  const handleDiscountPercentChange = (e) => {
+    const val = e.target.value;
+    setForm((prev) => ({ ...prev, discount: val }));
+
+    const p = Number(form.price) || 0;
+    const d = Number(val);
+    if (val !== '' && !isNaN(d) && p > 0) {
+      if (d <= 100) {
+        setDiscountAmountInput(String(Math.round((p * d) / 100)));
+      } else {
+        // Người dùng nhập số tiền vào ô percent
+        setDiscountAmountInput(String(d));
+      }
+    } else {
+      setDiscountAmountInput('');
+    }
+  };
+
+  const handleDiscountAmountChange = (e) => {
+    const val = e.target.value;
+    setDiscountAmountInput(val);
+
+    const p = Number(form.price) || 0;
+    const amount = Number(val);
+    if (val !== '' && !isNaN(amount) && p > 0) {
+      const pct = Math.min(100, Math.round((amount / p) * 100));
+      setForm((prev) => ({ ...prev, discount: String(pct) }));
+    } else if (val === '') {
+      setForm((prev) => ({ ...prev, discount: '' }));
+    }
+  };
+
+  const handleFetchImageUrl = async () => {
+    const rawUrl = form.imageUrl?.trim();
+    if (!rawUrl) {
+      showNotify('Vui lòng nhập đường dẫn ảnh (URL) trước khi tải.', 'error');
+      return;
+    }
+    if (!rawUrl.startsWith('http://') && !rawUrl.startsWith('https://')) {
+      showNotify('Đường dẫn ảnh phải bắt đầu bằng http:// hoặc https://', 'error');
+      return;
+    }
+    try {
+      setDownloadingUrl(true);
+      const res = await uploadImageFromUrl(rawUrl, 'products');
+      if (res?.url) {
+        setForm((prev) => ({ ...prev, imageUrl: res.url }));
+        showNotify('Đã tải và lưu ảnh về máy chủ thành công!', 'success');
+      }
+    } catch (err) {
+      showNotify('Không thể tải ảnh tự động từ link. URL vẫn sẽ được lưu trực tiếp.', 'warning');
+    } finally {
+      setDownloadingUrl(false);
+    }
+  };
+
+  const handleAddGalleryFromUrl = async () => {
+    const rawUrl = galleryUrlInput?.trim();
+    if (!rawUrl) {
+      showNotify('Vui lòng nhập đường dẫn ảnh chi tiết.', 'error');
+      return;
+    }
+    try {
+      setUploadGallery(true);
+      let targetUrl = rawUrl;
+      if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+        try {
+          const res = await uploadImageFromUrl(rawUrl, 'products');
+          if (res?.url) targetUrl = res.url;
+        } catch {
+          // fallback giữ nguyên URL
+        }
+      }
+      setForm((prev) => ({
+        ...prev,
+        images: [...prev.images, { url: targetUrl, sortOrder: prev.images.length }]
+      }));
+      setGalleryUrlInput('');
+      showNotify('Đã thêm ảnh chi tiết thành công!', 'success');
+    } catch (err) {
+      showNotify('Không thể thêm ảnh chi tiết.', 'error');
+    } finally {
+      setUploadGallery(false);
+    }
   };
 
   const handleFileChange = async (event) => {
@@ -408,15 +529,26 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
       return;
     }
 
+    let finalDiscount = null;
     if (form.discount !== '' && form.discount !== null) {
       const disc = Number(form.discount);
       if (isNaN(disc) || disc < 0) {
-        showNotify('Số tiền giảm giá không được âm.', 'error');
+        showNotify('Giảm giá không được âm.', 'error');
         return;
       }
-      if (disc > Number(form.price)) {
-        showNotify('Số tiền giảm giá không thể lớn hơn giá gốc của sản phẩm.', 'error');
-        return;
+      if (disc > 100) {
+        const priceNum = Number(form.price);
+        if (priceNum > 0) {
+          if (disc > priceNum) {
+            showNotify('Số tiền giảm giá không thể lớn hơn giá gốc của sản phẩm.', 'error');
+            return;
+          }
+          finalDiscount = Math.min(100, Math.round((disc / priceNum) * 100));
+        } else {
+          finalDiscount = 0;
+        }
+      } else {
+        finalDiscount = disc;
       }
     }
 
@@ -454,7 +586,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
       ...form,
       name: trimmedName,
       price: Number(form.price),
-      discount: form.discount !== '' && form.discount !== null ? Number(form.discount) : null,
+      discount: finalDiscount,
       stock: Number(form.stock),
       categoryId: form.categoryId,
       brandId: form.brandId ? Number(form.brandId) : null,
@@ -482,22 +614,60 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
             <input className={inputCls} name="slug" value={form.slug} onChange={handleChange} placeholder="Tự sinh từ tên nếu để trống" />
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-4">
             <label className={labelCls}>Price (₫) *</label>
-            <input className={inputCls} type="number" min="0" step="0.01" name="price" value={form.price} onChange={handleChange} required />
+            <input className={inputCls} type="number" min="0" step="1000" name="price" value={form.price} onChange={handleChange} required placeholder="VD: 1000000" />
           </div>
 
-          <div className="md:col-span-3">
-            <label className={labelCls}>Discount (₫)</label>
-            <input className={inputCls} type="number" min="0" step="0.01" name="discount" value={form.discount} onChange={handleChange} placeholder="0.00" />
+          <div className="md:col-span-4">
+            <label className={labelCls}>Discount (%) - Giảm giá</label>
+            <input
+              className={inputCls}
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              name="discount"
+              value={form.discount}
+              onChange={handleDiscountPercentChange}
+              placeholder="VD: 10 (tương đương 10%)"
+            />
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-4">
+            <label className={labelCls}>Hoặc nhập số tiền giảm (₫)</label>
+            <input
+              className={inputCls}
+              type="number"
+              min="0"
+              step="1000"
+              value={discountAmountInput}
+              onChange={handleDiscountAmountChange}
+              placeholder="VD: 10000"
+            />
+          </div>
+
+          {Number(form.price) > 0 && form.discount !== '' && Number(form.discount) > 0 && (
+            <div className="md:col-span-12">
+              <div className="text-xs text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800">
+                <span className="text-sm">🏷️</span>
+                <span>
+                  Giá gốc: <strong>₫{Number(form.price).toLocaleString('vi-VN')}</strong>
+                  {' | '}
+                  Giảm: <strong>-{Number(form.discount)}% (-₫{(Math.round((Number(form.price) * Number(form.discount)) / 100)).toLocaleString('vi-VN')})</strong>
+                  {' → '}
+                  Giá bán sau giảm: <strong className="text-primary text-sm">₫{(Number(form.price) - Math.round((Number(form.price) * Number(form.discount)) / 100)).toLocaleString('vi-VN')}</strong>
+                </span>
+              </div>
+            </div>
+          )}
+
+          <div className="md:col-span-4">
             <label className={labelCls}>Stock *</label>
             <input className={inputCls} type="number" min="0" name="stock" value={form.stock} onChange={handleChange} required />
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-4">
             <label className={labelCls}>Star Rating</label>
             <select className={inputCls} name="starRating" value={form.starRating} onChange={handleChange}>
               <option value="5">5 ⭐⭐⭐⭐⭐</option>
@@ -508,7 +678,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
             </select>
           </div>
 
-          <div className="md:col-span-6">
+          <div className="md:col-span-4">
             <label className={labelCls}>Category *</label>
             <select className={inputCls} name="categoryId" value={form.categoryId} onChange={handleChange} required>
               <option value="">-- Select category --</option>
@@ -528,7 +698,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
             </select>
           </div>
 
-          <div className="md:col-span-12">
+          <div className="md:col-span-6 flex items-center pt-6">
             <label className="inline-flex items-center gap-2.5 cursor-pointer">
               <input
                 className="w-4 h-4 text-primary border-gray-300 dark:border-[#27303E] dark:bg-[#122031] rounded focus:ring-primary"
@@ -551,7 +721,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                 className="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 dark:file:bg-[#1F2A37] file:text-gray-700 dark:file:text-gray-200 hover:file:bg-gray-200 dark:hover:file:bg-[#27303E] border border-gray-300 dark:border-[#27303E] rounded-xl p-1 bg-white dark:bg-[#122031]"
                 accept="image/*"
                 onChange={handleFileChange}
-                disabled={uploading}
+                disabled={uploading || downloadingUrl}
               />
             </div>
             {uploading && (
@@ -560,19 +730,39 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                 Đang tải ảnh lên máy chủ...
               </div>
             )}
+            {downloadingUrl && (
+              <div className="text-primary text-sm mb-2 flex items-center gap-1.5">
+                <span className="inline-block w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" role="status" aria-hidden="true"></span>
+                Đang tải và lưu ảnh từ link về máy chủ...
+              </div>
+            )}
 
-            <input
-              className={inputSmCls}
-              name="imageUrl"
-              value={form.imageUrl}
-              onChange={handleChange}
-              placeholder="Hoặc nhập đường dẫn ảnh (URL)..."
-            />
+            <div className="flex gap-2">
+              <input
+                className={inputSmCls}
+                name="imageUrl"
+                value={form.imageUrl}
+                onChange={handleChange}
+                placeholder="Dán đường dẫn ảnh (https://...)..."
+              />
+              {form.imageUrl?.startsWith('http') && (
+                <button
+                  type="button"
+                  className="px-3 py-1.5 text-xs font-semibold rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors whitespace-nowrap"
+                  onClick={handleFetchImageUrl}
+                  disabled={downloadingUrl}
+                  title="Tải ảnh về máy chủ để không lo link bị lỗi"
+                >
+                  ⚡ Tải về máy chủ
+                </button>
+              )}
+            </div>
 
             {form.imageUrl && (
               <div className="mt-2 relative inline-block">
                 <img
                   src={resolveImageUrl(form.imageUrl)}
+                  referrerPolicy="no-referrer"
                   alt="Product preview"
                   className="p-1 bg-white dark:bg-[#1A2634] border border-gray-200 dark:border-[#27303E] rounded-xl"
                   style={{ width: '130px', height: '130px', objectFit: 'cover' }}
@@ -607,6 +797,30 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                 disabled={uploadGallery}
               />
             </div>
+
+            <div className="flex gap-2 mb-2">
+              <input
+                className={inputSmCls}
+                value={galleryUrlInput}
+                onChange={(e) => setGalleryUrlInput(e.target.value)}
+                placeholder="Dán link ảnh chi tiết (https://...)..."
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddGalleryFromUrl();
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-primary text-white hover:bg-primary-hover transition-colors whitespace-nowrap"
+                onClick={handleAddGalleryFromUrl}
+                disabled={uploadGallery || !galleryUrlInput.trim()}
+              >
+                + Thêm từ link
+              </button>
+            </div>
+
             {uploadGallery && (
               <div className="text-primary text-sm mb-2 flex items-center gap-1.5">
                 <span className="inline-block w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" role="status" aria-hidden="true"></span>
@@ -623,6 +837,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                 <div key={idx} className="relative inline-block">
                   <img
                     src={resolveImageUrl(img.url)}
+                    referrerPolicy="no-referrer"
                     alt={`Gallery ${idx + 1}`}
                     className="p-0.5 bg-white dark:bg-[#1A2634] border border-gray-200 dark:border-[#27303E] rounded-lg"
                     style={{ width: '65px', height: '65px', objectFit: 'cover' }}

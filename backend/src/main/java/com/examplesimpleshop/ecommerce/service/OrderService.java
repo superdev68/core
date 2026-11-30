@@ -87,10 +87,17 @@ public class OrderService extends BaseListService<Order, ListOrdersRequest> {
                 throw new IllegalArgumentException("Not enough stock for product: " + product.getName());
             }
             BigDecimal discount = product.getDiscount() == null ? BigDecimal.ZERO : product.getDiscount();
-            discount = discount.max(BigDecimal.ZERO).min(BigDecimal.valueOf(100));
-            BigDecimal discountedPrice = product.getPrice()
-                    .multiply(BigDecimal.valueOf(100).subtract(discount))
-                    .movePointLeft(2);
+            BigDecimal discountedPrice;
+            if (discount.compareTo(BigDecimal.ZERO) <= 0) {
+                discountedPrice = product.getPrice();
+            } else if (discount.compareTo(BigDecimal.valueOf(100)) <= 0) {
+                discountedPrice = product.getPrice()
+                        .multiply(BigDecimal.valueOf(100).subtract(discount))
+                        .movePointLeft(2);
+            } else {
+                // Nếu discount > 100: được nhập theo số tiền giảm trực tiếp (₫)
+                discountedPrice = product.getPrice().subtract(discount).max(BigDecimal.ZERO);
+            }
 
             OrderItem item = new OrderItem();
             item.setProduct(product);

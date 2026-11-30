@@ -32,6 +32,7 @@ function ProductDetails() {
         <div className="lg:col-span-6">
           <img
             src={resolveImageUrl(product.imageUrl)}
+            referrerPolicy="no-referrer"
             alt={product.name}
             className="max-w-full h-auto rounded-2xl shadow-sm details-image"
             onError={(event) => {
@@ -47,12 +48,29 @@ function ProductDetails() {
           )}
           <h1 className="text-3xl md:text-4xl font-bold mb-3">{product.name}</h1>
           <p className="text-gray-500 text-lg mb-4">{product.description}</p>
-          <div className="text-3xl font-bold mb-1 text-primary">
-            ₫{Number(product.price).toLocaleString('vi-VN')}
-          </div>
-          {product.discount > 0 && (
-            <div className="text-red-600 font-semibold mb-2">
-              Giảm: ₫{Number(product.discount).toLocaleString('vi-VN')}
+          {product.discount > 0 ? (() => {
+            const p = Number(product.price) || 0;
+            const d = Number(product.discount);
+            const isPct = d <= 100;
+            const amount = isPct ? Math.round((p * d) / 100) : d;
+            const pct = isPct ? d : (p > 0 ? Math.round((d / p) * 100) : 0);
+            const finalPrice = Math.max(0, p - amount);
+            return (
+              <div className="mb-3">
+                <div className="text-3xl font-bold mb-1 text-primary">
+                  ₫{finalPrice.toLocaleString('vi-VN')}
+                </div>
+                <div className="text-sm text-gray-400 line-through">
+                  Giá gốc: ₫{p.toLocaleString('vi-VN')}
+                </div>
+                <div className="text-red-600 font-semibold text-sm">
+                  Giảm: -{pct}% (-₫{amount.toLocaleString('vi-VN')})
+                </div>
+              </div>
+            );
+          })() : (
+            <div className="text-3xl font-bold mb-3 text-primary">
+              ₫{Number(product.price).toLocaleString('vi-VN')}
             </div>
           )}
           <p className={outOfStock ? 'text-red-600 font-semibold' : 'text-emerald-600 font-semibold'}>

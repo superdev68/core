@@ -31,6 +31,9 @@ public class Author {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "deleted_date")
+    private LocalDateTime deletedDate;
+
     public Author(String name, String avatarUrl) {
         this.name = name;
         this.avatarUrl = avatarUrl;

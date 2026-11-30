@@ -19,11 +19,11 @@ public class UserService {
     }
 
     public List<User> getAll() {
-        return userRepository.findAll();
+        return userRepository.findAllByDeletedDateIsNull();
     }
 
     public User register(RegisterRequest request) {
-        if (userRepository.existsByEmailIgnoreCase(request.getEmail())) {
+        if (userRepository.existsByEmailIgnoreCaseAndDeletedDateIsNull(request.getEmail())) {
             throw new IllegalArgumentException("Email is already registered.");
         }
 
@@ -36,7 +36,7 @@ public class UserService {
     }
 
     public User login(LoginRequest request) {
-        User user = userRepository.findByEmailIgnoreCase(request.getEmail())
+        User user = userRepository.findByEmailIgnoreCaseAndDeletedDateIsNull(request.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password."));
 
         if (!user.getPassword().equals(request.getPassword())) {

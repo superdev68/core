@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ShareEventRepository extends JpaRepository<ShareEvent, Long> {
-    long countByPostId(Long postId);
+    long countByPostIdAndDeletedDateIsNull(Long postId);
 }
 

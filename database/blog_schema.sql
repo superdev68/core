@@ -2,21 +2,23 @@ USE ecommerce_v2;
 
 -- 1. Bảng tác giả
 CREATE TABLE IF NOT EXISTS authors (
-  id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name        VARCHAR(100) NOT NULL,
-  avatar_url  VARCHAR(500) NULL,
-  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name         VARCHAR(100) NOT NULL,
+  avatar_url   VARCHAR(500) NULL,
+  created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted_date DATETIME NULL DEFAULT NULL
 );
 
 -- 2. Bảng danh mục blog (hỗ trợ danh mục cha - con)
 -- Đặt tên blog_categories để tránh xung đột với bảng categories của sản phẩm trong ecommerce_v2
 CREATE TABLE IF NOT EXISTS blog_categories (
-  id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  parent_id   BIGINT UNSIGNED NULL,
-  name        VARCHAR(150) NOT NULL,
-  slug        VARCHAR(160) NOT NULL UNIQUE,
-  description VARCHAR(500) NULL,
-  sort_order  INT NOT NULL DEFAULT 0,
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  parent_id    BIGINT UNSIGNED NULL,
+  name         VARCHAR(150) NOT NULL,
+  slug         VARCHAR(160) NOT NULL UNIQUE,
+  description  VARCHAR(500) NULL,
+  sort_order   INT NOT NULL DEFAULT 0,
+  deleted_date DATETIME NULL DEFAULT NULL,
   CONSTRAINT fk_blog_cat_parent FOREIGN KEY (parent_id) REFERENCES blog_categories(id) ON DELETE SET NULL
 );
 
@@ -37,6 +39,7 @@ CREATE TABLE IF NOT EXISTS posts (
   published_at  DATETIME NULL,
   created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_date  DATETIME NULL DEFAULT NULL,
   CONSTRAINT fk_post_cat    FOREIGN KEY (category_id) REFERENCES blog_categories(id),
   CONSTRAINT fk_post_author FOREIGN KEY (author_id)   REFERENCES authors(id) ON DELETE SET NULL,
   -- Bài mới nhất toàn blog
@@ -48,15 +51,17 @@ CREATE TABLE IF NOT EXISTS posts (
 
 -- 4. Bảng Tag
 CREATE TABLE IF NOT EXISTS tags (
-  id    BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name  VARCHAR(100) NOT NULL,
-  slug  VARCHAR(120) NOT NULL UNIQUE
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name         VARCHAR(100) NOT NULL,
+  slug         VARCHAR(120) NOT NULL UNIQUE,
+  deleted_date DATETIME NULL DEFAULT NULL
 );
 
 -- 5. Bảng liên kết bài viết - tag (n - n)
 CREATE TABLE IF NOT EXISTS post_tags (
-  post_id BIGINT UNSIGNED NOT NULL,
-  tag_id  BIGINT UNSIGNED NOT NULL,
+  post_id      BIGINT UNSIGNED NOT NULL,
+  tag_id       BIGINT UNSIGNED NOT NULL,
+  deleted_date DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (post_id, tag_id),
   INDEX idx_tag_post (tag_id, post_id),
   CONSTRAINT fk_pt_post FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
@@ -68,6 +73,7 @@ CREATE TABLE IF NOT EXISTS related_posts (
   post_id         BIGINT UNSIGNED NOT NULL,
   related_post_id BIGINT UNSIGNED NOT NULL,
   sort_order      SMALLINT NOT NULL DEFAULT 0,
+  deleted_date    DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (post_id, related_post_id),
   CONSTRAINT chk_not_self CHECK (post_id <> related_post_id),
   CONSTRAINT fk_rp_post    FOREIGN KEY (post_id)         REFERENCES posts(id) ON DELETE CASCADE,
@@ -76,10 +82,11 @@ CREATE TABLE IF NOT EXISTS related_posts (
 
 -- 7. Lượt chia sẻ
 CREATE TABLE IF NOT EXISTS share_events (
-  id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  post_id    BIGINT UNSIGNED NOT NULL,
-  channel    ENUM('facebook','zalo','linkedin','x','copy_link','email','other') NOT NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  post_id      BIGINT UNSIGNED NOT NULL,
+  channel      ENUM('facebook','zalo','linkedin','x','copy_link','email','other') NOT NULL,
+  created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted_date DATETIME NULL DEFAULT NULL,
   INDEX idx_post_channel (post_id, channel),
   CONSTRAINT fk_share_post FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
 );

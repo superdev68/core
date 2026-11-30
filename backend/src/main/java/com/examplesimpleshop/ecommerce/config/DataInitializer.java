@@ -139,9 +139,9 @@ public class DataInitializer {
 
             // Khởi tạo dữ liệu mẫu cho Blog nếu chưa có
             if (postRepository.count() == 0) {
-                Author author1 = authorRepository.findByName("Admin BanMacbook")
+                Author author1 = authorRepository.findByNameAndDeletedDateIsNull("Admin BanMacbook")
                         .orElseGet(() -> authorRepository.save(new Author("Admin BanMacbook", "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150")));
-                Author author2 = authorRepository.findByName("Chuyên Gia Công Nghệ")
+                Author author2 = authorRepository.findByNameAndDeletedDateIsNull("Chuyên Gia Công Nghệ")
                         .orElseGet(() -> authorRepository.save(new Author("Chuyên Gia Công Nghệ", "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150")));
 
                 BlogCategory catTech = blogCategoryRepository.findBySlug("tin-tuc-cong-nghe")

@@ -10,7 +10,10 @@ import java.util.Optional;
 
 @Repository
 public interface TagRepository extends JpaRepository<Tag, Long> {
+    List<Tag> findAllByDeletedDateIsNull();
+    Optional<Tag> findByIdAndDeletedDateIsNull(Long id);
     Optional<Tag> findBySlug(String slug);
+    Optional<Tag> findBySlugAndDeletedDateIsNull(String slug);
     Optional<Tag> findByNameIgnoreCase(String name);
     List<Tag> findByNameIn(Collection<String> names);
     boolean existsBySlug(String slug);

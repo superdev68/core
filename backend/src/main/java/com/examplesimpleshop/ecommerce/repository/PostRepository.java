@@ -18,28 +18,32 @@ import java.util.Optional;
 @Repository
 public interface PostRepository extends JpaRepository<Post, Long>, JpaSpecificationExecutor<Post> {
 
+    Optional<Post> findByIdAndDeletedDateIsNull(Long id);
+
     Optional<Post> findBySlug(String slug);
 
-    Optional<Post> findBySlugAndStatus(String slug, PostStatus status);
+    Optional<Post> findBySlugAndStatusAndDeletedDateIsNull(String slug, PostStatus status);
 
     boolean existsBySlug(String slug);
 
     boolean existsBySlugAndIdNot(String slug, Long id);
 
-    long countByStatus(PostStatus status);
+    long countByDeletedDateIsNull();
 
-    @Query("SELECT COALESCE(SUM(p.viewCount), 0) FROM Post p")
+    long countByStatusAndDeletedDateIsNull(PostStatus status);
+
+    @Query("SELECT COALESCE(SUM(p.viewCount), 0) FROM Post p WHERE p.deletedDate IS NULL")
     long sumTotalViews();
 
-    @Query("SELECT COALESCE(SUM(p.shareCount), 0) FROM Post p")
+    @Query("SELECT COALESCE(SUM(p.shareCount), 0) FROM Post p WHERE p.deletedDate IS NULL")
     long sumTotalShares();
 
     @Modifying
-    @Query("UPDATE Post p SET p.viewCount = p.viewCount + 1 WHERE p.id = :id")
+    @Query("UPDATE Post p SET p.viewCount = p.viewCount + 1 WHERE p.id = :id AND p.deletedDate IS NULL")
     void incrementViewCount(@Param("id") Long id);
 
     @Modifying
-    @Query("UPDATE Post p SET p.shareCount = p.shareCount + 1 WHERE p.id = :id")
+    @Query("UPDATE Post p SET p.shareCount = p.shareCount + 1 WHERE p.id = :id AND p.deletedDate IS NULL")
     void incrementShareCount(@Param("id") Long id);
 
     @Modifying
@@ -50,10 +54,11 @@ public interface PostRepository extends JpaRepository<Post, Long>, JpaSpecificat
     @Query("SELECT DISTINCT p FROM Post p " +
             "LEFT JOIN p.category c " +
             "LEFT JOIN p.tags t " +
-            "WHERE p.status = 'published' " +
+            "WHERE p.deletedDate IS NULL " +
+            "AND p.status = 'published' " +
             "AND (p.publishedAt IS NULL OR p.publishedAt <= :now) " +
-            "AND (:categorySlug IS NULL OR c.slug = :categorySlug) " +
-            "AND (:tagSlug IS NULL OR t.slug = :tagSlug) " +
+            "AND (:categorySlug IS NULL OR (c.slug = :categorySlug AND c.deletedDate IS NULL)) " +
+            "AND (:tagSlug IS NULL OR (t.slug = :tagSlug AND t.deletedDate IS NULL)) " +
             "AND (:keyword IS NULL OR LOWER(p.title) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
             "     OR LOWER(p.excerpt) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
             "ORDER BY p.publishedAt DESC, p.id DESC")
@@ -67,14 +72,16 @@ public interface PostRepository extends JpaRepository<Post, Long>, JpaSpecificat
 
     // Bài mới nhất
     @Query("SELECT p FROM Post p " +
-            "WHERE p.status = 'published' " +
+            "WHERE p.deletedDate IS NULL " +
+            "AND p.status = 'published' " +
             "AND (p.publishedAt IS NULL OR p.publishedAt <= :now) " +
             "ORDER BY p.publishedAt DESC, p.id DESC")
     List<Post> findLatestPosts(@Param("now") LocalDateTime now, Pageable pageable);
 
     // Bài nhiều lượt xem nhất (nổi bật)
     @Query("SELECT p FROM Post p " +
-            "WHERE p.status = 'published' " +
+            "WHERE p.deletedDate IS NULL " +
+            "AND p.status = 'published' " +
             "AND (p.publishedAt IS NULL OR p.publishedAt <= :now) " +
             "ORDER BY p.viewCount DESC, p.publishedAt DESC")
     List<Post> findPopularPosts(@Param("now") LocalDateTime now, Pageable pageable);
@@ -82,7 +89,8 @@ public interface PostRepository extends JpaRepository<Post, Long>, JpaSpecificat
     // Admin query: Lấy danh sách bài viết kèm tìm kiếm & lọc
     @Query("SELECT DISTINCT p FROM Post p " +
             "LEFT JOIN p.category c " +
-            "WHERE (:status IS NULL OR p.status = :status) " +
+            "WHERE p.deletedDate IS NULL " +
+            "AND (:status IS NULL OR p.status = :status) " +
             "AND (:categoryId IS NULL OR c.id = :categoryId) " +
             "AND (:keyword IS NULL OR LOWER(p.title) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
             "     OR LOWER(p.slug) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
@@ -96,7 +104,8 @@ public interface PostRepository extends JpaRepository<Post, Long>, JpaSpecificat
 
     // Gợi ý bài viết cùng danh mục (loại trừ bài hiện tại)
     @Query("SELECT p FROM Post p " +
-            "WHERE p.category.id = :categoryId " +
+            "WHERE p.deletedDate IS NULL " +
+            "AND p.category.id = :categoryId " +
             "AND p.id <> :postId " +
             "AND p.status = 'published' " +
             "ORDER BY p.publishedAt DESC")

@@ -52,7 +52,7 @@ public class BlogService {
 
     @Transactional
     public BlogPostDetailResponse getPostBySlug(String slug) {
-        Post post = postRepository.findBySlugAndStatus(slug, PostStatus.published)
+        Post post = postRepository.findBySlugAndStatusAndDeletedDateIsNull(slug, PostStatus.published)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bài viết hoặc bài viết chưa được công bố."));
 
         // Tăng view count an toàn
@@ -82,7 +82,7 @@ public class BlogService {
 
     public List<BlogPostSummaryResponse> getRelatedPosts(Long postId, int limit) {
         int max = (limit <= 0 || limit > 20) ? 4 : limit;
-        Post post = postRepository.findById(postId).orElse(null);
+        Post post = postRepository.findByIdAndDeletedDateIsNull(postId).orElse(null);
         if (post == null) {
             return Collections.emptyList();
         }
@@ -90,10 +90,10 @@ public class BlogService {
         LinkedHashMap<Long, Post> resultMap = new LinkedHashMap<>();
 
         // 1. Ưu tiên bài viết được gán tay trong related_posts
-        List<RelatedPost> manualRelations = relatedPostRepository.findByPostIdOrderBySortOrderAsc(postId);
+        List<RelatedPost> manualRelations = relatedPostRepository.findByPostIdAndDeletedDateIsNullOrderBySortOrderAsc(postId);
         for (RelatedPost rp : manualRelations) {
             Post target = rp.getRelatedPost();
-            if (target != null && target.getStatus() == PostStatus.published && !target.getId().equals(postId)) {
+            if (target != null && target.getDeletedDate() == null && target.getStatus() == PostStatus.published && !target.getId().equals(postId)) {
                 resultMap.put(target.getId(), target);
                 if (resultMap.size() >= max) break;
             }
@@ -118,21 +118,21 @@ public class BlogService {
     }
 
     public List<BlogCategoryTreeResponse> getCategoryTree() {
-        List<BlogCategory> rootCategories = categoryRepository.findByParentIsNullOrderBySortOrderAsc();
+        List<BlogCategory> rootCategories = categoryRepository.findByParentIsNullAndDeletedDateIsNullOrderBySortOrderAsc();
         return rootCategories.stream().map(this::buildCategoryNode).collect(Collectors.toList());
     }
 
     public List<BlogCategory> getAllCategories() {
-        return categoryRepository.findAllByOrderBySortOrderAsc();
+        return categoryRepository.findAllByDeletedDateIsNullOrderBySortOrderAsc();
     }
 
     public List<Tag> getAllTags() {
-        return tagRepository.findAll();
+        return tagRepository.findAllByDeletedDateIsNull();
     }
 
     @Transactional
     public long recordShare(Long postId, ShareChannel channel) {
-        Post post = postRepository.findById(postId)
+        Post post = postRepository.findByIdAndDeletedDateIsNull(postId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bài viết"));
 
         ShareEvent event = new ShareEvent(post, channel);
@@ -157,7 +157,7 @@ public class BlogService {
         dto.setCreatedAt(post.getCreatedAt());
         dto.setUpdatedAt(post.getUpdatedAt());
 
-        if (post.getCategory() != null) {
+        if (post.getCategory() != null && post.getCategory().getDeletedDate() == null) {
             dto.setCategory(new BlogPostSummaryResponse.CategorySummary(
                     post.getCategory().getId(),
                     post.getCategory().getName(),
@@ -165,7 +165,7 @@ public class BlogService {
             ));
         }
 
-        if (post.getAuthor() != null) {
+        if (post.getAuthor() != null && post.getAuthor().getDeletedDate() == null) {
             dto.setAuthor(new BlogPostSummaryResponse.AuthorSummary(
                     post.getAuthor().getId(),
                     post.getAuthor().getName(),
@@ -175,6 +175,7 @@ public class BlogService {
 
         if (post.getTags() != null) {
             dto.setTags(post.getTags().stream()
+                    .filter(t -> t.getDeletedDate() == null)
                     .map(t -> new BlogPostSummaryResponse.TagSummary(t.getId(), t.getName(), t.getSlug()))
                     .collect(Collectors.toList()));
         } else {
@@ -217,6 +218,7 @@ public class BlogService {
 
         if (cat.getChildren() != null && !cat.getChildren().isEmpty()) {
             res.setChildren(cat.getChildren().stream()
+                    .filter(child -> child.getDeletedDate() == null)
                     .sorted(Comparator.comparing(BlogCategory::getSortOrder, Comparator.nullsLast(Comparator.naturalOrder())))
                     .map(this::buildCategoryNode)
                     .collect(Collectors.toList()));

@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "related_posts")
 @Getter
@@ -31,6 +33,9 @@ public class RelatedPost {
 
     @Column(name = "sort_order", nullable = false)
     private Integer sortOrder = 0;
+
+    @Column(name = "deleted_date")
+    private LocalDateTime deletedDate;
 
     public RelatedPost(Post post, Post relatedPost, Integer sortOrder) {
         this.post = post;

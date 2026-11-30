@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -37,11 +38,11 @@ public class ContactService {
     }
 
     public List<Contact> getAllContacts() {
-        return contactRepository.findAllByOrderByCreatedAtAsc();
+        return contactRepository.findAllByDeletedDateIsNullOrderByCreatedAtAsc();
     }
 
     public Contact getContactById(Long id) {
-        return contactRepository.findById(id)
+        return contactRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy liên hệ với id: " + id));
     }
 
@@ -54,10 +55,9 @@ public class ContactService {
 
     @Transactional
     public void deleteContact(Long id) {
-        if (!contactRepository.existsById(id)) {
-            throw new IllegalArgumentException("Không tìm thấy liên hệ với id: " + id);
-        }
-        contactRepository.deleteById(id);
+        Contact contact = getContactById(id);
+        contact.setDeletedDate(LocalDateTime.now());
+        contactRepository.save(contact);
     }
 }
 

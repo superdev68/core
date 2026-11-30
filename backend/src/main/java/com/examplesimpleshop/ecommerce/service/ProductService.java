@@ -70,23 +70,23 @@ public class ProductService {
     }
 
     public Product getById(String id) {
-        return productRepository.findById(id)
+        return productRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm với id: " + id));
     }
 
     public Product getBySlug(String slug) {
-        return productRepository.findBySlug(slug)
+        return productRepository.findBySlugAndDeletedDateIsNull(slug)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm với slug: " + slug));
     }
 
     @Transactional
     public Product create(ProductRequest request) {
-        Category category = categoryRepository.findById(request.getCategoryId())
+        Category category = categoryRepository.findByIdAndDeletedDateIsNull(request.getCategoryId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục với id: " + request.getCategoryId()));
 
         Brand brand = null;
         if (request.getBrandId() != null) {
-            brand = brandRepository.findById(request.getBrandId())
+            brand = brandRepository.findByIdAndDeletedDateIsNull(request.getBrandId())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thương hiệu với id: " + request.getBrandId()));
         }
 
@@ -98,12 +98,12 @@ public class ProductService {
     @Transactional
     public Product update(String id, ProductRequest request) {
         Product product = getById(id);
-        Category category = categoryRepository.findById(request.getCategoryId())
+        Category category = categoryRepository.findByIdAndDeletedDateIsNull(request.getCategoryId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục với id: " + request.getCategoryId()));
 
         Brand brand = null;
         if (request.getBrandId() != null) {
-            brand = brandRepository.findById(request.getBrandId())
+            brand = brandRepository.findByIdAndDeletedDateIsNull(request.getBrandId())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thương hiệu với id: " + request.getBrandId()));
         }
 
@@ -114,7 +114,14 @@ public class ProductService {
     @Transactional
     public void delete(String id) {
         Product product = getById(id);
-        productRepository.delete(product);
+        LocalDateTime now = LocalDateTime.now();
+        product.setDeletedDate(now);
+        if (product.getImages() != null) {
+            for (ProductImage img : product.getImages()) {
+                img.setDeletedDate(now);
+            }
+        }
+        productRepository.save(product);
     }
 
     public String saveUploadedFile(MultipartFile file, String folder) {
@@ -332,8 +339,8 @@ public class ProductService {
         long start = System.currentTimeMillis();
 
         CategoryContext ctx = new CategoryContext(
-                categoryRepository.findAll(),
-                categoryAttributeRepository.findAllByOrderBySortOrderAsc());
+                categoryRepository.findAllByDeletedDateIsNull(),
+                categoryAttributeRepository.findAllByDeletedDateIsNullOrderBySortOrderAsc());
 
         List<ProductListV2Response.ProductV2Response> result = getAll(keyword, categoryId, null, null).stream()
                 .map(p -> productV2Mapper.toResponse(p, ctx))

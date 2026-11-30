@@ -39,7 +39,7 @@ public class PaymentController {
         try {
             WebhookData data = payOS.webhooks().verify(body);
             log.info("Payos webhook data: {}", data);
-            List<Order> orders = orderRepository.findByOrderCodeAndPaymentLinkIdAndStatus(
+            List<Order> orders = orderRepository.findByOrderCodeAndPaymentLinkIdAndStatusAndDeletedDateIsNull(
                     data.getOrderCode(), data.getPaymentLinkId(), OrderStatus.PENDING
             );
             if (!orders.isEmpty()) {

@@ -6,21 +6,30 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CategoryRepository extends JpaRepository<Category, String> {
-    boolean existsByNameIgnoreCase(String name);
+    List<Category> findAllByDeletedDateIsNull();
 
-    boolean existsByNameIgnoreCaseAndIdNot(String name, String id);
+    Optional<Category> findByIdAndDeletedDateIsNull(String id);
 
-    boolean existsByParentId(String parentId);
+    boolean existsByIdAndDeletedDateIsNull(String id);
 
-    long countByParentId(String parentId);
+    long countByDeletedDateIsNull();
 
-    List<Category> findByParentId(String parentId);
+    boolean existsByNameIgnoreCaseAndDeletedDateIsNull(String name);
 
-    List<Category> findByParentIdIsNull();
+    boolean existsByNameIgnoreCaseAndIdNotAndDeletedDateIsNull(String name, String id);
 
-    @Query("SELECT c FROM Category c WHERE " +
+    boolean existsByParentIdAndDeletedDateIsNull(String parentId);
+
+    long countByParentIdAndDeletedDateIsNull(String parentId);
+
+    List<Category> findByParentIdAndDeletedDateIsNull(String parentId);
+
+    List<Category> findByParentIdIsNullAndDeletedDateIsNull();
+
+    @Query("SELECT c FROM Category c WHERE c.deletedDate IS NULL AND " +
            "(:keyword IS NULL OR :keyword = '' OR LOWER(c.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(COALESCE(c.description, '')) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
            "(:parentId IS NULL OR :parentId = '' OR " +
            " (:parentId = 'root' AND (c.parentId IS NULL OR c.parentId = '')) OR " +

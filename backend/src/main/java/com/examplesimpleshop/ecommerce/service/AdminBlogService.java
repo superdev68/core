@@ -55,16 +55,16 @@ public class AdminBlogService {
 
     @Transactional(readOnly = true)
     public BlogPostDetailResponse getPostById(Long id) {
-        Post post = postRepository.findById(id)
+        Post post = postRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bài viết ID: " + id));
 
         BlogPostDetailResponse response = blogService.mapToDetail(post);
 
         // Lấy danh sách related post ids và summary
-        List<RelatedPost> relations = relatedPostRepository.findByPostIdOrderBySortOrderAsc(id);
+        List<RelatedPost> relations = relatedPostRepository.findByPostIdAndDeletedDateIsNullOrderBySortOrderAsc(id);
         List<BlogPostSummaryResponse> relatedList = relations.stream()
                 .map(RelatedPost::getRelatedPost)
-                .filter(Objects::nonNull)
+                .filter(rp -> rp != null && rp.getDeletedDate() == null)
                 .map(blogService::mapToSummary)
                 .collect(Collectors.toList());
         response.setRelatedPosts(relatedList);
@@ -73,12 +73,12 @@ public class AdminBlogService {
     }
 
     public BlogPostDetailResponse createPost(BlogPostRequest request) {
-        BlogCategory category = categoryRepository.findById(request.getCategoryId())
+        BlogCategory category = categoryRepository.findByIdAndDeletedDateIsNull(request.getCategoryId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục ID: " + request.getCategoryId()));
 
         Author author = null;
         if (request.getAuthorId() != null) {
-            author = authorRepository.findById(request.getAuthorId())
+            author = authorRepository.findByIdAndDeletedDateIsNull(request.getAuthorId())
                     .orElse(null);
         }
 
@@ -114,15 +114,15 @@ public class AdminBlogService {
     }
 
     public BlogPostDetailResponse updatePost(Long id, BlogPostRequest request) {
-        Post post = postRepository.findById(id)
+        Post post = postRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bài viết ID: " + id));
 
-        BlogCategory category = categoryRepository.findById(request.getCategoryId())
+        BlogCategory category = categoryRepository.findByIdAndDeletedDateIsNull(request.getCategoryId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục ID: " + request.getCategoryId()));
 
         Author author = null;
         if (request.getAuthorId() != null) {
-            author = authorRepository.findById(request.getAuthorId()).orElse(null);
+            author = authorRepository.findByIdAndDeletedDateIsNull(request.getAuthorId()).orElse(null);
         }
 
         post.setTitle(request.getTitle());
@@ -158,16 +158,24 @@ public class AdminBlogService {
     }
 
     public void deletePost(Long id) {
-        if (!postRepository.existsById(id)) {
-            throw new IllegalArgumentException("Bài viết không tồn tại với ID: " + id);
+        Post post = postRepository.findByIdAndDeletedDateIsNull(id)
+                .orElseThrow(() -> new IllegalArgumentException("Bài viết không tồn tại với ID: " + id));
+        LocalDateTime now = LocalDateTime.now();
+        post.setDeletedDate(now);
+        postRepository.save(post);
+
+        for (RelatedPost rp : relatedPostRepository.findByPostId(id)) {
+            rp.setDeletedDate(now);
+            relatedPostRepository.save(rp);
         }
-        relatedPostRepository.deleteByPostId(id);
-        relatedPostRepository.deleteByRelatedPostId(id);
-        postRepository.deleteById(id);
+        for (RelatedPost rp : relatedPostRepository.findByRelatedPostId(id)) {
+            rp.setDeletedDate(now);
+            relatedPostRepository.save(rp);
+        }
     }
 
     public BlogPostSummaryResponse updatePostStatus(Long id, PostStatus status) {
-        Post post = postRepository.findById(id)
+        Post post = postRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bài viết ID: " + id));
 
         post.setStatus(status);
@@ -182,7 +190,7 @@ public class AdminBlogService {
 
     @Transactional(readOnly = true)
     public List<BlogCategory> getAllCategories() {
-        return categoryRepository.findAllByOrderBySortOrderAsc();
+        return categoryRepository.findAllByDeletedDateIsNullOrderBySortOrderAsc();
     }
 
     @Transactional(readOnly = true)
@@ -195,7 +203,7 @@ public class AdminBlogService {
 
         BlogCategory parent = null;
         if (request.getParentId() != null) {
-            parent = categoryRepository.findById(request.getParentId())
+            parent = categoryRepository.findByIdAndDeletedDateIsNull(request.getParentId())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục cha ID: " + request.getParentId()));
         }
 
@@ -211,7 +219,7 @@ public class AdminBlogService {
     }
 
     public BlogCategory updateCategory(Long id, BlogCategoryRequest request) {
-        BlogCategory category = categoryRepository.findById(id)
+        BlogCategory category = categoryRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục ID: " + id));
 
         String slug = generateUniqueCategorySlug(request.getName(), request.getSlug(), id);
@@ -224,7 +232,7 @@ public class AdminBlogService {
             if (isDescendantCategory(request.getParentId(), id)) {
                 throw new IllegalArgumentException("Không thể chọn danh mục con làm danh mục cha.");
             }
-            parent = categoryRepository.findById(request.getParentId())
+            parent = categoryRepository.findByIdAndDeletedDateIsNull(request.getParentId())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục cha ID: " + request.getParentId()));
         }
 
@@ -238,7 +246,7 @@ public class AdminBlogService {
     }
 
     public void deleteCategory(Long id) {
-        BlogCategory category = categoryRepository.findById(id)
+        BlogCategory category = categoryRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục ID: " + id));
 
         // Kiểm tra xem có bài viết nào không
@@ -248,24 +256,25 @@ public class AdminBlogService {
         }
 
         // Chuyển các con của danh mục này lên cha của nó
-        List<BlogCategory> children = categoryRepository.findByParent_IdOrderBySortOrderAsc(id);
+        List<BlogCategory> children = categoryRepository.findByParent_IdAndDeletedDateIsNullOrderBySortOrderAsc(id);
         for (BlogCategory child : children) {
             child.setParent(category.getParent());
             categoryRepository.save(child);
         }
 
-        categoryRepository.delete(category);
+        category.setDeletedDate(LocalDateTime.now());
+        categoryRepository.save(category);
     }
 
     // ================= AUTHOR MANAGEMENT =================
 
     @Transactional(readOnly = true)
     public List<Author> getAllAuthors() {
-        return authorRepository.findAll();
+        return authorRepository.findAllByDeletedDateIsNull();
     }
 
     public Author createAuthor(AuthorRequest request) {
-        if (authorRepository.existsByName(request.getName().trim())) {
+        if (authorRepository.existsByNameAndDeletedDateIsNull(request.getName().trim())) {
             throw new IllegalArgumentException("Tác giả với tên này đã tồn tại.");
         }
         Author author = new Author(request.getName().trim(), request.getAvatarUrl());
@@ -273,10 +282,10 @@ public class AdminBlogService {
     }
 
     public Author updateAuthor(Long id, AuthorRequest request) {
-        Author author = authorRepository.findById(id)
+        Author author = authorRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tác giả ID: " + id));
 
-        if (authorRepository.existsByNameAndIdNot(request.getName().trim(), id)) {
+        if (authorRepository.existsByNameAndIdNotAndDeletedDateIsNull(request.getName().trim(), id)) {
             throw new IllegalArgumentException("Tên tác giả đã được sử dụng.");
         }
 
@@ -286,17 +295,18 @@ public class AdminBlogService {
     }
 
     public void deleteAuthor(Long id) {
-        Author author = authorRepository.findById(id)
+        Author author = authorRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tác giả ID: " + id));
         postRepository.clearAuthorFromPosts(id);
-        authorRepository.delete(author);
+        author.setDeletedDate(LocalDateTime.now());
+        authorRepository.save(author);
     }
 
     // ================= TAG MANAGEMENT =================
 
     @Transactional(readOnly = true)
     public List<Tag> getAllTags() {
-        return tagRepository.findAll();
+        return tagRepository.findAllByDeletedDateIsNull();
     }
 
     public Tag createTag(String name, String customSlug) {
@@ -307,7 +317,13 @@ public class AdminBlogService {
 
         Optional<Tag> existing = tagRepository.findBySlug(slug);
         if (existing.isPresent()) {
-            return existing.get();
+            Tag tag = existing.get();
+            if (tag.getDeletedDate() != null) {
+                tag.setDeletedDate(null);
+                tag.setName(cleanName);
+                return tagRepository.save(tag);
+            }
+            return tag;
         }
 
         Tag tag = new Tag(cleanName, slug);
@@ -315,21 +331,24 @@ public class AdminBlogService {
     }
 
     public void deleteTag(Long id) {
-        tagRepository.deleteById(id);
+        Tag tag = tagRepository.findByIdAndDeletedDateIsNull(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tag ID: " + id));
+        tag.setDeletedDate(LocalDateTime.now());
+        tagRepository.save(tag);
     }
 
     // ================= DASHBOARD STATS =================
 
     @Transactional(readOnly = true)
     public BlogDashboardStatsResponse getDashboardStats() {
-        long total = postRepository.count();
-        long published = postRepository.countByStatus(PostStatus.published);
-        long draft = postRepository.countByStatus(PostStatus.draft);
-        long archived = postRepository.countByStatus(PostStatus.archived);
+        long total = postRepository.countByDeletedDateIsNull();
+        long published = postRepository.countByStatusAndDeletedDateIsNull(PostStatus.published);
+        long draft = postRepository.countByStatusAndDeletedDateIsNull(PostStatus.draft);
+        long archived = postRepository.countByStatusAndDeletedDateIsNull(PostStatus.archived);
         long views = postRepository.sumTotalViews();
         long shares = postRepository.sumTotalShares();
-        long totalCategories = categoryRepository.count();
-        long totalAuthors = authorRepository.count();
+        long totalCategories = categoryRepository.countByDeletedDateIsNull();
+        long totalAuthors = authorRepository.countByDeletedDateIsNull();
 
         return new BlogDashboardStatsResponse(
                 total,
@@ -391,6 +410,13 @@ public class AdminBlogService {
             String name = rawName.trim();
             String slug = SlugUtils.toSlug(name);
             Tag tag = tagRepository.findBySlug(slug)
+                    .map(t -> {
+                        if (t.getDeletedDate() != null) {
+                            t.setDeletedDate(null);
+                            return tagRepository.save(t);
+                        }
+                        return t;
+                    })
                     .orElseGet(() -> tagRepository.save(new Tag(name, slug)));
             tags.add(tag);
         }
@@ -403,7 +429,7 @@ public class AdminBlogService {
         int order = 1;
         for (Long relatedId : relatedIds) {
             if (relatedId == null || relatedId.equals(post.getId())) continue;
-            Post related = postRepository.findById(relatedId).orElse(null);
+            Post related = postRepository.findByIdAndDeletedDateIsNull(relatedId).orElse(null);
             if (related != null) {
                 RelatedPost rp = new RelatedPost(post, related, order++);
                 relatedPostRepository.save(rp);
@@ -428,7 +454,7 @@ public class AdminBlogService {
             if (cursorId.equals(currentCategoryId)) {
                 return true;
             }
-            BlogCategory cat = categoryRepository.findById(cursorId).orElse(null);
+            BlogCategory cat = categoryRepository.findByIdAndDeletedDateIsNull(cursorId).orElse(null);
             cursorId = (cat != null && cat.getParent() != null) ? cat.getParent().getId() : null;
         }
         return false;

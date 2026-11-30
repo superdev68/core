@@ -37,13 +37,13 @@ public class DashboardService {
 
     public Map<String, Long> getCounts() {
         return Map.of(
-                "products", productRepository.count(),
-                "categories", categoryRepository.count(),
-                "users", userRepository.count(),
-                "orders", orderRepository.count(),
-                "brands", brandRepository.count(),
-                "contacts", contactRepository.count(),
-                "blogPosts", postRepository.count()
+                "products", productRepository.countByDeletedDateIsNull(),
+                "categories", categoryRepository.countByDeletedDateIsNull(),
+                "users", userRepository.countByDeletedDateIsNull(),
+                "orders", orderRepository.countByDeletedDateIsNull(),
+                "brands", brandRepository.countByDeletedDateIsNull(),
+                "contacts", contactRepository.countByDeletedDateIsNull(),
+                "blogPosts", postRepository.countByDeletedDateIsNull()
         );
     }
 }

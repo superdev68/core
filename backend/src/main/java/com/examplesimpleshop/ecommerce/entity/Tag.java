@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "tags")
 @Getter
@@ -23,6 +25,9 @@ public class Tag {
 
     @Column(nullable = false, unique = true, length = 120)
     private String slug;
+
+    @Column(name = "deleted_date")
+    private LocalDateTime deletedDate;
 
     public Tag(String name, String slug) {
         this.name = name;

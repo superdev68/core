@@ -10,6 +10,7 @@ import com.examplesimpleshop.ecommerce.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -43,7 +44,7 @@ public class CategoryService {
     }
 
     public Category getById(String id) {
-        Category category = categoryRepository.findById(id)
+        Category category = categoryRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Category not found with id: " + id));
 
         enrichCategoryMetadata(category);
@@ -54,7 +55,7 @@ public class CategoryService {
      * Lấy cấu trúc cây phân cấp danh mục (Tree)
      */
     public List<CategoryTreeResponse> getTree() {
-        List<Category> allCategories = categoryRepository.findAll();
+        List<Category> allCategories = categoryRepository.findAllByDeletedDateIsNull();
         enrichCategoriesMetadata(allCategories);
 
         Map<String, CategoryTreeResponse> nodeMap = new LinkedHashMap<>();
@@ -89,7 +90,7 @@ public class CategoryService {
      * Lấy danh sách các danh mục có thể làm cha (loại trừ chính category đang xét và toàn bộ con cháu của nó để tránh vòng lặp)
      */
     public List<Category> getPotentialParents(String excludeId) {
-        List<Category> allCategories = categoryRepository.findAll();
+        List<Category> allCategories = categoryRepository.findAllByDeletedDateIsNull();
         enrichCategoriesMetadata(allCategories);
 
         if (excludeId == null || excludeId.isBlank()) {
@@ -111,13 +112,13 @@ public class CategoryService {
         }
 
         String name = request.getName().trim();
-        if (categoryRepository.existsByNameIgnoreCase(name)) {
+        if (categoryRepository.existsByNameIgnoreCaseAndDeletedDateIsNull(name)) {
             throw new IllegalArgumentException("Category name already exists: " + name);
         }
 
         String parentId = request.getCleanParentId();
         if (parentId != null) {
-            if (!categoryRepository.existsById(parentId)) {
+            if (!categoryRepository.existsByIdAndDeletedDateIsNull(parentId)) {
                 throw new IllegalArgumentException("Parent category does not exist with id: " + parentId);
             }
         }
@@ -143,7 +144,7 @@ public class CategoryService {
 
     @Transactional
     public Category update(String id, CategoryRequest request) {
-        Category category = categoryRepository.findById(id)
+        Category category = categoryRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Category not found with id: " + id));
 
         if (request.getName() == null || request.getName().trim().isEmpty()) {
@@ -151,7 +152,7 @@ public class CategoryService {
         }
 
         String name = request.getName().trim();
-        if (categoryRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
+        if (categoryRepository.existsByNameIgnoreCaseAndIdNotAndDeletedDateIsNull(name, id)) {
             throw new IllegalArgumentException("Category name already exists: " + name);
         }
 
@@ -160,7 +161,7 @@ public class CategoryService {
             if (id.equals(parentId)) {
                 throw new IllegalArgumentException("A category cannot be its own parent.");
             }
-            if (!categoryRepository.existsById(parentId)) {
+            if (!categoryRepository.existsByIdAndDeletedDateIsNull(parentId)) {
                 throw new IllegalArgumentException("Parent category does not exist with id: " + parentId);
             }
             if (isDescendant(parentId, id)) {
@@ -188,18 +189,19 @@ public class CategoryService {
 
     @Transactional
     public void delete(String id) {
-        Category category = categoryRepository.findById(id)
+        Category category = categoryRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Category not found with id: " + id));
 
-        if (productRepository.existsByCategoryId(id)) {
+        if (productRepository.existsByCategoryIdAndDeletedDateIsNull(id)) {
             throw new IllegalArgumentException("Cannot delete a category that still has products.");
         }
 
-        if (categoryRepository.existsByParentId(id)) {
+        if (categoryRepository.existsByParentIdAndDeletedDateIsNull(id)) {
             throw new IllegalArgumentException("Cannot delete a category that has subcategories. Please reassign or delete subcategories first.");
         }
 
-        categoryRepository.delete(category);
+        category.setDeletedDate(LocalDateTime.now());
+        categoryRepository.save(category);
     }
 
     public CategoryListV2Response getAllV2(String keyword, String parentId) {
@@ -221,23 +223,25 @@ public class CategoryService {
         if (category == null) return;
 
         if (category.getParentId() != null && !category.getParentId().isBlank()) {
-            categoryRepository.findById(category.getParentId())
+            categoryRepository.findByIdAndDeletedDateIsNull(category.getParentId())
                     .ifPresent(parent -> category.setParentName(parent.getName()));
         }
 
         if (category.getId() != null) {
-            category.setProductCount(productRepository.countByCategoryId(category.getId()));
-            category.setSubCategoryCount(categoryRepository.countByParentId(category.getId()));
+            category.setProductCount(productRepository.countByCategoryIdAndDeletedDateIsNull(category.getId()));
+            category.setSubCategoryCount(categoryRepository.countByParentIdAndDeletedDateIsNull(category.getId()));
         }
     }
 
     private void enrichCategoriesMetadata(List<Category> categories) {
         if (categories == null || categories.isEmpty()) return;
 
-        Map<String, String> categoryNames = categoryRepository.findAll().stream()
+        List<Category> allActive = categoryRepository.findAllByDeletedDateIsNull();
+
+        Map<String, String> categoryNames = allActive.stream()
                 .collect(Collectors.toMap(Category::getId, Category::getName, (a, b) -> a));
 
-        Map<String, Long> subCategoryCounts = categoryRepository.findAll().stream()
+        Map<String, Long> subCategoryCounts = allActive.stream()
                 .filter(c -> c.getParentId() != null && !c.getParentId().isBlank())
                 .collect(Collectors.groupingBy(Category::getParentId, Collectors.counting()));
 
@@ -247,7 +251,7 @@ public class CategoryService {
             }
 
             if (category.getId() != null) {
-                category.setProductCount(productRepository.countByCategoryId(category.getId()));
+                category.setProductCount(productRepository.countByCategoryIdAndDeletedDateIsNull(category.getId()));
                 category.setSubCategoryCount(subCategoryCounts.getOrDefault(category.getId(), 0L));
             }
         }
@@ -264,7 +268,7 @@ public class CategoryService {
                 return true;
             }
             visited.add(nextParentId);
-            Optional<Category> parentOpt = categoryRepository.findById(nextParentId);
+            Optional<Category> parentOpt = categoryRepository.findByIdAndDeletedDateIsNull(nextParentId);
             if (parentOpt.isEmpty()) {
                 break;
             }
@@ -280,7 +284,7 @@ public class CategoryService {
     }
 
     private void collectDescendantIds(String categoryId, Set<String> result) {
-        List<Category> children = categoryRepository.findByParentId(categoryId);
+        List<Category> children = categoryRepository.findByParentIdAndDeletedDateIsNull(categoryId);
         for (Category child : children) {
             if (result.add(child.getId())) {
                 collectDescendantIds(child.getId(), result);

@@ -9,6 +9,14 @@ import jakarta.persistence.criteria.Predicate;
 public final class FilterUtils {
     private FilterUtils() {}
 
+    public static <E> Specification<E> isNull(String field) {
+        return (root, q, cb) -> cb.isNull(root.get(field));
+    }
+
+    public static <E> Specification<E> notDeleted() {
+        return isNull("deletedDate");
+    }
+
     public static <E, V> Specification<E> eq(String field, V value) {
         return value == null ? null
                 : (root, q, cb) -> cb.equal(root.get(field), value);

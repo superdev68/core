@@ -1,0 +1,22 @@
+-- Migration script: Thêm trường deleted_date (xoá mềm) vào tất cả các bảng trong ecommerce_v2
+-- Lưu ý: MySQL chuẩn không hỗ trợ cú pháp "ADD COLUMN IF NOT EXISTS" trong ALTER TABLE (chỉ MariaDB mới hỗ trợ)
+
+USE ecommerce_v2;
+
+ALTER TABLE authors ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE banners ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE blog_categories ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE brands ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE categories ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE category_attributes ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE contacts ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE order_items ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE orders ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE post_tags ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE posts ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE product_images ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE products ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE related_posts ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE share_events ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE tags ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;
+ALTER TABLE users ADD COLUMN deleted_date DATETIME NULL DEFAULT NULL;

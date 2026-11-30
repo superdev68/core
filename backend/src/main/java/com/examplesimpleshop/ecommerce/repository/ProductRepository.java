@@ -13,14 +13,17 @@ public interface ProductRepository extends JpaRepository<Product, String>, JpaSp
     List<Product> findByNameContainingIgnoreCase(String name);
     List<Product> findByCategoryId(String categoryId);
     List<Product> findByBrandId(Long brandId);
-    boolean existsByCategoryId(String categoryId);
-    long countByCategoryId(String categoryId);
+    boolean existsByCategoryIdAndDeletedDateIsNull(String categoryId);
+    long countByCategoryIdAndDeletedDateIsNull(String categoryId);
+    long countByDeletedDateIsNull();
 
+    Optional<Product> findByIdAndDeletedDateIsNull(String id);
     Optional<Product> findBySlug(String slug);
+    Optional<Product> findBySlugAndDeletedDateIsNull(String slug);
     boolean existsBySlug(String slug);
     boolean existsBySlugAndIdNot(String slug, String id);
 
-    @Query("SELECT p FROM Product p WHERE " +
+    @Query("SELECT p FROM Product p WHERE p.deletedDate IS NULL AND " +
            "(:keyword IS NULL OR :keyword = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(COALESCE(p.description, '')) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
            "(:categoryId IS NULL OR :categoryId = '' OR p.category.id = :categoryId) AND " +
            "(:brandId IS NULL OR p.brand.id = :brandId) AND " +

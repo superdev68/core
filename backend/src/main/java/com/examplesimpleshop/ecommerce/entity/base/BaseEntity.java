@@ -23,4 +23,7 @@ public abstract class BaseEntity {
     @UpdateTimestamp
     @Column(nullable = false)
     private LocalDateTime modifiedDate;
+
+    @Column(name = "deleted_date")
+    private LocalDateTime deletedDate;
 }

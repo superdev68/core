@@ -48,23 +48,21 @@ public class OrderService extends BaseListService<Order, ListOrdersRequest> {
     }
 
     public List<Order> getAll() {
-        return orderRepository.findAll().stream()
-                .sorted((a, b) -> b.getOrderDate().compareTo(a.getOrderDate()))
-                .toList();
+        return orderRepository.findAllByDeletedDateIsNullOrderByOrderDateDesc();
     }
 
     public Order getById(Long id) {
-        return orderRepository.findById(id)
+        return orderRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found with id: " + id));
     }
 
     public List<Order> getByUser(Long userId) {
-        return orderRepository.findByUserIdOrderByOrderDateDesc(userId);
+        return orderRepository.findByUserIdAndDeletedDateIsNullOrderByOrderDateDesc(userId);
     }
 
     @Transactional
     public Order create(OrderRequest request) {
-        User user = userRepository.findById(request.getUserId())
+        User user = userRepository.findByIdAndDeletedDateIsNull(request.getUserId())
                 .orElseThrow(() -> new IllegalArgumentException("User not found."));
 
         Order order = new Order();
@@ -82,7 +80,7 @@ public class OrderService extends BaseListService<Order, ListOrdersRequest> {
         BigDecimal total = BigDecimal.ZERO;
 
         for (OrderItemRequest itemRequest : request.getItems()) {
-            Product product = productRepository.findById(itemRequest.getProductId())
+            Product product = productRepository.findByIdAndDeletedDateIsNull(itemRequest.getProductId())
                     .orElseThrow(() -> new IllegalArgumentException("Product not found with id: " + itemRequest.getProductId()));
 
             if (product.getStock() < itemRequest.getQuantity()) {
@@ -160,6 +158,7 @@ public class OrderService extends BaseListService<Order, ListOrdersRequest> {
     @Override
     protected Specification<Order> buildSpecification(ListOrdersRequest r) {
         return FilterUtils.allOf(
+                FilterUtils.notDeleted(),
                 FilterUtils.in("email", r.getEmails()),
                 FilterUtils.in("status", r.getStatuses()),
                 FilterUtils.anyLike(r.getSearch(), "orderCode")

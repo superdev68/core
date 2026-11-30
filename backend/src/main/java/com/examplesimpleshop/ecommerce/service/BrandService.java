@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -33,13 +34,13 @@ public class BrandService {
 
     public List<Brand> getAll(Boolean activeOnly) {
         if (Boolean.TRUE.equals(activeOnly)) {
-            return brandRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc();
+            return brandRepository.findByActiveTrueAndDeletedDateIsNullOrderByDisplayOrderAscIdAsc();
         }
-        return brandRepository.findAllByOrderByDisplayOrderAscIdAsc();
+        return brandRepository.findAllByDeletedDateIsNullOrderByDisplayOrderAscIdAsc();
     }
 
     public Brand getById(Long id) {
-        return brandRepository.findById(id)
+        return brandRepository.findByIdAndDeletedDateIsNull(id)
                 .orElseThrow(() -> new IllegalArgumentException("Brand not found with id: " + id));
     }
 
@@ -132,7 +133,7 @@ public class BrandService {
 
     public Brand create(BrandRequest request) {
         String trimmedName = request.getName().trim();
-        if (brandRepository.existsByNameIgnoreCase(trimmedName)) {
+        if (brandRepository.existsByNameIgnoreCaseAndDeletedDateIsNull(trimmedName)) {
             throw new IllegalArgumentException("Brand name already exists.");
         }
 
@@ -160,7 +161,7 @@ public class BrandService {
     public Brand update(Long id, BrandRequest request) {
         Brand brand = getById(id);
         String trimmedName = request.getName().trim();
-        if (brandRepository.existsByNameIgnoreCaseAndIdNot(trimmedName, id)) {
+        if (brandRepository.existsByNameIgnoreCaseAndIdNotAndDeletedDateIsNull(trimmedName, id)) {
             throw new IllegalArgumentException("Brand name already exists.");
         }
         brand.setName(trimmedName);
@@ -193,6 +194,7 @@ public class BrandService {
 
     public void delete(Long id) {
         Brand brand = getById(id);
-        brandRepository.delete(brand);
+        brand.setDeletedDate(LocalDateTime.now());
+        brandRepository.save(brand);
     }
 }

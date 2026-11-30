@@ -37,6 +37,9 @@ public class Brand {
     @Column(name = "modified_date", nullable = false)
     private LocalDateTime modifiedDate;
 
+    @Column(name = "deleted_date")
+    private LocalDateTime deletedDate;
+
     public Brand() {
     }
 

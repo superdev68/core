@@ -9,7 +9,9 @@ import java.util.List;
 
 @Repository
 public interface RelatedPostRepository extends JpaRepository<RelatedPost, RelatedPostId> {
-    List<RelatedPost> findByPostIdOrderBySortOrderAsc(Long postId);
+    List<RelatedPost> findByPostIdAndDeletedDateIsNullOrderBySortOrderAsc(Long postId);
+    List<RelatedPost> findByPostId(Long postId);
+    List<RelatedPost> findByRelatedPostId(Long relatedPostId);
     void deleteByPostId(Long postId);
     void deleteByRelatedPostId(Long relatedPostId);
 }

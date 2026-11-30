@@ -2,6 +2,7 @@ package com.examplesimpleshop.ecommerce.service.base;
 
 import com.examplesimpleshop.ecommerce.dto.base.BaseListRequest;
 import com.examplesimpleshop.ecommerce.dto.response.BaseListResponse;
+import com.examplesimpleshop.ecommerce.util.FilterUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -16,7 +17,10 @@ public abstract class BaseListService<E, R extends BaseListRequest> {
 
     public Page<E> list(R request) {
         Pageable pageable = request.toPageable();
-        Specification<E> spec = buildSpecification(request);
+        Specification<E> spec = FilterUtils.allOf(
+                FilterUtils.notDeleted(),
+                buildSpecification(request)
+        );
         return executor().findAll(spec, pageable);
     }
 

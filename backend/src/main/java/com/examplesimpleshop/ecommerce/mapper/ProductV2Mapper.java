@@ -31,7 +31,7 @@ public class ProductV2Mapper {
         }
         if (p.getImages() != null) {
             for (ProductImage img : p.getImages()) {
-                if (img.getUrl() != null && !img.getUrl().isBlank() && !img.getUrl().equals(p.getImageUrl())) {
+                if (img.getDeletedDate() == null && img.getUrl() != null && !img.getUrl().isBlank() && !img.getUrl().equals(p.getImageUrl())) {
                     images.add(new ProductListV2Response.ProductV2Response.ImageV2(
                             img.getId() != null ? img.getId() : "gallery-" + images.size(),
                             "image",

@@ -33,6 +33,9 @@ public class ShareEvent {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "deleted_date")
+    private LocalDateTime deletedDate;
+
     public ShareEvent(Post post, ShareChannel channel) {
         this.post = post;
         this.channel = channel;

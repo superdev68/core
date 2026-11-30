@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { Link, useLocation, useNavigate } from '../lib/router';
+import React, { useEffect, useState, useRef } from "react";
+import { Link, useLocation, useNavigate } from "../lib/router";
 
 interface AdminLayoutProps {
   user: any;
@@ -8,18 +8,78 @@ interface AdminLayoutProps {
 }
 
 const QUICK_SEARCH_ROUTES = [
-  { label: 'Dashboard Overview', desc: 'Thống kê tổng quan hệ thống', to: '/admin', category: 'Main' },
-  { label: 'Product List', desc: 'Quản lý danh sách sản phẩm', to: '/admin/products', category: 'E-Commerce' },
-  { label: 'Add New Product', desc: 'Thêm sản phẩm mới vào cửa hàng', to: '/admin/products/add', category: 'E-Commerce' },
-  { label: 'Category Management', desc: 'Quản lý danh mục phân cấp', to: '/admin/categories', category: 'E-Commerce' },
-  { label: 'Brand Management', desc: 'Quản lý thương hiệu & logo', to: '/admin/brands', category: 'E-Commerce' },
-  { label: 'Order Management', desc: 'Theo dõi và xử lý đơn hàng', to: '/admin/orders', category: 'Sales' },
-  { label: 'Blog Posts', desc: 'Quản lý bài viết tin tức & công nghệ', to: '/admin/blog', category: 'Content' },
-  { label: 'Blog Categories', desc: 'Chuyên mục bài viết blog', to: '/admin/blog/categories', category: 'Content' },
-  { label: 'Blog Authors', desc: 'Quản lý tác giả viết bài', to: '/admin/blog/authors', category: 'Content' },
-  { label: 'Customer Contacts', desc: 'Xử lý phản hồi & liên hệ khách hàng', to: '/admin/contacts', category: 'CRM' },
-  { label: 'Registered Users', desc: 'Danh sách tài khoản người dùng', to: '/admin/users', category: 'CRM' },
-  { label: 'Storefront Home', desc: 'Xem giao diện trang chủ khách hàng', to: '/', category: 'Store' },
+  {
+    label: "Dashboard Overview",
+    desc: "Thống kê tổng quan hệ thống",
+    to: "/admin",
+    category: "Main",
+  },
+  {
+    label: "Product List",
+    desc: "Quản lý danh sách sản phẩm",
+    to: "/admin/products",
+    category: "E-Commerce",
+  },
+  {
+    label: "Add New Product",
+    desc: "Thêm sản phẩm mới vào cửa hàng",
+    to: "/admin/products/add",
+    category: "E-Commerce",
+  },
+  {
+    label: "Category Management",
+    desc: "Quản lý danh mục phân cấp",
+    to: "/admin/categories",
+    category: "E-Commerce",
+  },
+  {
+    label: "Brand Management",
+    desc: "Quản lý thương hiệu & logo",
+    to: "/admin/brands",
+    category: "E-Commerce",
+  },
+  {
+    label: "Order Management",
+    desc: "Theo dõi và xử lý đơn hàng",
+    to: "/admin/orders",
+    category: "Sales",
+  },
+  {
+    label: "Blog Posts",
+    desc: "Quản lý bài viết tin tức & công nghệ",
+    to: "/admin/blog",
+    category: "Content",
+  },
+  {
+    label: "Blog Categories",
+    desc: "Chuyên mục bài viết blog",
+    to: "/admin/blog/categories",
+    category: "Content",
+  },
+  {
+    label: "Blog Authors",
+    desc: "Quản lý tác giả viết bài",
+    to: "/admin/blog/authors",
+    category: "Content",
+  },
+  {
+    label: "Customer Contacts",
+    desc: "Xử lý phản hồi & liên hệ khách hàng",
+    to: "/admin/contacts",
+    category: "CRM",
+  },
+  {
+    label: "Người dùng đã đăng ký",
+    desc: "Danh sách tài khoản người dùng",
+    to: "/admin/users",
+    category: "CRM",
+  },
+  {
+    label: "Storefront Home",
+    desc: "Xem giao diện trang chủ khách hàng",
+    to: "/",
+    category: "Store",
+  },
 ];
 
 function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
@@ -31,11 +91,11 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
   const [darkMode, setDarkMode] = useState(false);
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
     ecommerce: true,
-    blog: pathname.startsWith('/admin/blog'),
+    blog: pathname.startsWith("/admin/blog"),
   });
 
   // Header states
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -47,13 +107,13 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
   // Sync dark mode from localStorage
   useEffect(() => {
     try {
-      const savedTheme = localStorage.getItem('nextadmin_theme');
-      const isDark = savedTheme === 'dark';
+      const savedTheme = localStorage.getItem("nextadmin_theme");
+      const isDark = savedTheme === "dark";
       setDarkMode(isDark);
       if (isDark) {
-        document.documentElement.classList.add('dark');
+        document.documentElement.classList.add("dark");
       } else {
-        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.remove("dark");
       }
     } catch {
       // ignore
@@ -64,27 +124,27 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
     const nextDark = !darkMode;
     setDarkMode(nextDark);
     try {
-      localStorage.setItem('nextadmin_theme', nextDark ? 'dark' : 'light');
+      localStorage.setItem("nextadmin_theme", nextDark ? "dark" : "light");
     } catch {
       // ignore
     }
     if (nextDark) {
-      document.documentElement.classList.add('dark');
+      document.documentElement.classList.add("dark");
     } else {
-      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.remove("dark");
     }
   };
 
   // Auto expand active submenu on route change
   useEffect(() => {
     if (
-      pathname.startsWith('/admin/products') ||
-      pathname.startsWith('/admin/categories') ||
-      pathname.startsWith('/admin/brands')
+      pathname.startsWith("/admin/products") ||
+      pathname.startsWith("/admin/categories") ||
+      pathname.startsWith("/admin/brands")
     ) {
       setOpenMenus((prev) => ({ ...prev, ecommerce: true }));
     }
-    if (pathname.startsWith('/admin/blog')) {
+    if (pathname.startsWith("/admin/blog")) {
       setOpenMenus((prev) => ({ ...prev, blog: true }));
     }
     setSidebarOpen(false);
@@ -96,15 +156,18 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setSearchFocused(false);
       }
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+      if (
+        userMenuRef.current &&
+        !userMenuRef.current.contains(e.target as Node)
+      ) {
         setUserDropdownOpen(false);
       }
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
         setNotifOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const toggleSubmenu = (key: string) => {
@@ -114,51 +177,81 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
   const handleLogoutClick = () => {
     setUserDropdownOpen(false);
     onLogout();
-    navigate('/');
+    navigate("/");
   };
 
   // Determine current page header title & subtitle
   const getPageMeta = () => {
-    if (pathname === '/admin') {
-      return { title: 'Dashboard', subtitle: 'NextAdmin E-Commerce Overview & Analytics' };
+    if (pathname === "/admin") {
+      return {
+        title: "Dashboard",
+        subtitle: "NextAdmin E-Commerce Overview & Analytics",
+      };
     }
-    if (pathname === '/admin/products/add') {
-      return { title: 'Add Product', subtitle: 'Create a new product listing' };
+    if (pathname === "/admin/products/add") {
+      return { title: "Add Product", subtitle: "Create a new product listing" };
     }
-    if (pathname.startsWith('/admin/products/edit')) {
-      return { title: 'Edit Product', subtitle: 'Update product specifications and pricing' };
+    if (pathname.startsWith("/admin/products/edit")) {
+      return {
+        title: "Edit Product",
+        subtitle: "Update product specifications and pricing",
+      };
     }
-    if (pathname.startsWith('/admin/products')) {
-      return { title: 'Products', subtitle: 'Manage store inventory & specifications' };
+    if (pathname.startsWith("/admin/products")) {
+      return {
+        title: "Products",
+        subtitle: "Manage store inventory & specifications",
+      };
     }
-    if (pathname.startsWith('/admin/categories')) {
-      return { title: 'Categories', subtitle: 'Manage hierarchical product categories' };
+    if (pathname.startsWith("/admin/categories")) {
+      return {
+        title: "Categories",
+        subtitle: "Manage hierarchical product categories",
+      };
     }
-    if (pathname.startsWith('/admin/brands')) {
-      return { title: 'Brands', subtitle: 'Manage partner brands and display order' };
+    if (pathname.startsWith("/admin/brands")) {
+      return {
+        title: "Brands",
+        subtitle: "Manage partner brands and display order",
+      };
     }
-    if (pathname.startsWith('/admin/orders/')) {
-      return { title: 'Order Details', subtitle: 'View customer order items and status' };
+    if (pathname.startsWith("/admin/orders/")) {
+      return {
+        title: "Order Details",
+        subtitle: "View customer order items and status",
+      };
     }
-    if (pathname.startsWith('/admin/orders')) {
-      return { title: 'Orders', subtitle: 'Track and process customer orders' };
+    if (pathname.startsWith("/admin/orders")) {
+      return { title: "Orders", subtitle: "Track and process customer orders" };
     }
-    if (pathname.startsWith('/admin/blog/categories')) {
-      return { title: 'Blog Categories', subtitle: 'Organize news and article topics' };
+    if (pathname.startsWith("/admin/blog/categories")) {
+      return {
+        title: "Blog Categories",
+        subtitle: "Organize news and article topics",
+      };
     }
-    if (pathname.startsWith('/admin/blog/authors')) {
-      return { title: 'Blog Authors', subtitle: 'Manage content creators and editors' };
+    if (pathname.startsWith("/admin/blog/authors")) {
+      return {
+        title: "Blog Authors",
+        subtitle: "Manage content creators and editors",
+      };
     }
-    if (pathname.startsWith('/admin/blog')) {
-      return { title: 'Blog Posts', subtitle: 'Publish and manage editorial articles' };
+    if (pathname.startsWith("/admin/blog")) {
+      return {
+        title: "Blog Posts",
+        subtitle: "Publish and manage editorial articles",
+      };
     }
-    if (pathname.startsWith('/admin/contacts')) {
-      return { title: 'Liên hệ', subtitle: 'Yêu cầu tư vấn từ khách hàng' };
+    if (pathname.startsWith("/admin/contacts")) {
+      return { title: "Liên hệ", subtitle: "Yêu cầu tư vấn từ khách hàng" };
     }
-    if (pathname.startsWith('/admin/users')) {
-      return { title: 'Users', subtitle: 'Registered accounts and role permissions' };
+    if (pathname.startsWith("/admin/users")) {
+      return {
+        title: "Người dùng",
+        subtitle: "Tài khoản đã đăng ký và quyền hạn theo vai trò",
+      };
     }
-    return { title: 'Admin Panel', subtitle: 'NextAdmin Management Console' };
+    return { title: "Admin Panel", subtitle: "NextAdmin Management Console" };
   };
 
   const pageMeta = getPageMeta();
@@ -174,20 +267,21 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
   });
 
   const isExactActive = (path: string) => pathname === path;
-  const isPrefixActive = (prefix: string) => pathname === prefix || pathname.startsWith(prefix + '/');
+  const isPrefixActive = (prefix: string) =>
+    pathname === prefix || pathname.startsWith(prefix + "/");
 
   const navItemClass = (active: boolean) =>
     `group relative flex items-center gap-3 rounded-[7px] px-3.5 py-2.5 text-sm font-medium transition-all duration-150 ${
       active
-        ? 'bg-primary/[0.08] text-primary dark:bg-primary/20 dark:text-white font-semibold'
-        : 'text-gray-600 dark:text-gray-400 hover:bg-[#F7F9FC] dark:hover:bg-[#1F2A37] hover:text-[#111928] dark:hover:text-white'
+        ? "bg-primary/[0.08] text-primary dark:bg-primary/20 dark:text-white font-semibold"
+        : "text-gray-600 dark:text-gray-400 hover:bg-[#F7F9FC] dark:hover:bg-[#1F2A37] hover:text-[#111928] dark:hover:text-white"
     }`;
 
   const subNavItemClass = (active: boolean) =>
     `group relative flex items-center gap-2.5 rounded-[7px] py-2 pl-10 pr-3.5 text-sm font-medium transition-all duration-150 ${
       active
-        ? 'text-primary dark:text-white font-semibold bg-primary/[0.05] dark:bg-white/[0.06]'
-        : 'text-gray-500 dark:text-gray-400 hover:text-[#111928] dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#1F2A37]/50'
+        ? "text-primary dark:text-white font-semibold bg-primary/[0.05] dark:bg-white/[0.06]"
+        : "text-gray-500 dark:text-gray-400 hover:text-[#111928] dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#1F2A37]/50"
     }`;
 
   return (
@@ -205,15 +299,26 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
          =================================================================== */}
       <aside
         className={`fixed left-0 top-0 z-50 flex h-screen w-[280px] flex-col overflow-y-hidden border-r border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Sidebar Header / Brand Logo */}
         <div className="flex items-center justify-between gap-2 px-6 py-5.5 pt-6 pb-5 border-b border-[#E6EBF1] dark:border-[#27303E]">
           <Link to="/admin" className="flex items-center gap-3 no-underline">
             <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-primary text-white shadow-md shadow-primary/25">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M13 10V3L4 14h7v7l9-11h-7z"
+                />
               </svg>
             </div>
             <div>
@@ -232,8 +337,18 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
             className="block lg:hidden rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-dark-2"
             aria-label="Close sidebar"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -249,8 +364,17 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
             <ul className="flex flex-col gap-1.5 list-none p-0 m-0">
               {/* Dashboard */}
               <li>
-                <Link to="/admin" className={navItemClass(isExactActive('/admin'))}>
-                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                <Link
+                  to="/admin"
+                  className={navItemClass(isExactActive("/admin"))}
+                >
+                  <svg
+                    className="w-5 h-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
                     <rect x="3" y="3" width="7" height="9" rx="1.5" />
                     <rect x="14" y="3" width="7" height="5" rx="1.5" />
                     <rect x="14" y="12" width="7" height="9" rx="1.5" />
@@ -267,26 +391,41 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
               <li>
                 <button
                   type="button"
-                  onClick={() => toggleSubmenu('ecommerce')}
+                  onClick={() => toggleSubmenu("ecommerce")}
                   className={`w-full ${navItemClass(
-                    isPrefixActive('/admin/products') ||
-                      isPrefixActive('/admin/categories') ||
-                      isPrefixActive('/admin/brands')
+                    isPrefixActive("/admin/products") ||
+                      isPrefixActive("/admin/categories") ||
+                      isPrefixActive("/admin/brands"),
                   )}`}
                 >
-                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                  <svg
+                    className="w-5 h-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+                    />
                   </svg>
                   <span>E-Commerce</span>
                   <svg
                     className={`ml-auto w-4 h-4 transition-transform duration-200 ${
-                      openMenus.ecommerce ? 'rotate-180' : ''
+                      openMenus.ecommerce ? "rotate-180" : ""
                     }`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 9l-7 7-7-7"
+                    />
                   </svg>
                 </button>
 
@@ -296,7 +435,8 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                       <Link
                         to="/admin/products"
                         className={subNavItemClass(
-                          isExactActive('/admin/products') || pathname.startsWith('/admin/products/edit')
+                          isExactActive("/admin/products") ||
+                            pathname.startsWith("/admin/products/edit"),
                         )}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
@@ -315,7 +455,9 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                     <li>
                       <Link
                         to="/admin/categories"
-                        className={subNavItemClass(isPrefixActive('/admin/categories'))}
+                        className={subNavItemClass(
+                          isPrefixActive("/admin/categories"),
+                        )}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
                         <span>Categories</span>
@@ -324,7 +466,9 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                     <li>
                       <Link
                         to="/admin/brands"
-                        className={subNavItemClass(isPrefixActive('/admin/brands'))}
+                        className={subNavItemClass(
+                          isPrefixActive("/admin/brands"),
+                        )}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
                         <span>Brands</span>
@@ -336,8 +480,17 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
 
               {/* Orders */}
               <li>
-                <Link to="/admin/orders" className={navItemClass(isPrefixActive('/admin/orders'))}>
-                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                <Link
+                  to="/admin/orders"
+                  className={navItemClass(isPrefixActive("/admin/orders"))}
+                >
+                  <svg
+                    className="w-5 h-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -352,10 +505,16 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
               <li>
                 <button
                   type="button"
-                  onClick={() => toggleSubmenu('blog')}
-                  className={`w-full ${navItemClass(isPrefixActive('/admin/blog'))}`}
+                  onClick={() => toggleSubmenu("blog")}
+                  className={`w-full ${navItemClass(isPrefixActive("/admin/blog"))}`}
                 >
-                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                  <svg
+                    className="w-5 h-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -365,20 +524,30 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                   <span>Blog & News</span>
                   <svg
                     className={`ml-auto w-4 h-4 transition-transform duration-200 ${
-                      openMenus.blog ? 'rotate-180' : ''
+                      openMenus.blog ? "rotate-180" : ""
                     }`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 9l-7 7-7-7"
+                    />
                   </svg>
                 </button>
 
                 {openMenus.blog && (
                   <ul className="mt-1.5 flex flex-col gap-1 list-none p-0 m-0">
                     <li>
-                      <Link to="/admin/blog" className={subNavItemClass(isExactActive('/admin/blog'))}>
+                      <Link
+                        to="/admin/blog"
+                        className={subNavItemClass(
+                          isExactActive("/admin/blog"),
+                        )}
+                      >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
                         <span>All Posts</span>
                       </Link>
@@ -386,7 +555,9 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                     <li>
                       <Link
                         to="/admin/blog/categories"
-                        className={subNavItemClass(isPrefixActive('/admin/blog/categories'))}
+                        className={subNavItemClass(
+                          isPrefixActive("/admin/blog/categories"),
+                        )}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
                         <span>Categories</span>
@@ -395,7 +566,9 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                     <li>
                       <Link
                         to="/admin/blog/authors"
-                        className={subNavItemClass(isPrefixActive('/admin/blog/authors'))}
+                        className={subNavItemClass(
+                          isPrefixActive("/admin/blog/authors"),
+                        )}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
                         <span>Authors</span>
@@ -416,8 +589,17 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
             <ul className="flex flex-col gap-1.5 list-none p-0 m-0">
               {/* Contacts */}
               <li>
-                <Link to="/admin/contacts" className={navItemClass(isPrefixActive('/admin/contacts'))}>
-                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                <Link
+                  to="/admin/contacts"
+                  className={navItemClass(isPrefixActive("/admin/contacts"))}
+                >
+                  <svg
+                    className="w-5 h-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -428,25 +610,29 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                 </Link>
               </li>
 
-              {/* Users */}
               <li>
-                <Link to="/admin/users" className={navItemClass(isPrefixActive('/admin/users'))}>
-                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                <Link
+                  to="/admin/users"
+                  className={navItemClass(isPrefixActive("/admin/users"))}
+                >
+                  <svg
+                    className="w-5 h-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
                     />
                   </svg>
-                  <span>Users</span>
+                  <span>Người dùng</span>
                 </Link>
               </li>
             </ul>
           </div>
-
-
-
-
         </div>
       </aside>
 
@@ -465,8 +651,18 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                 className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] text-[#111928] dark:text-white lg:hidden hover:bg-gray-50"
                 aria-label="Toggle Sidebar"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
                 </svg>
               </button>
 
@@ -483,12 +679,25 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
             {/* Right: Search Bar + Theme Toggle + Notifications + User Profile */}
             <div className="flex items-center gap-2.5 sm:gap-3.5">
               {/* Quick Command Search Bar */}
-              <div ref={searchRef} className="relative hidden md:block w-[260px] xl:w-[330px]">
+              <div
+                ref={searchRef}
+                className="relative hidden md:block w-[260px] xl:w-[330px]"
+              >
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      strokeWidth={2}
+                    >
                       <circle cx="11" cy="11" r="8" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-4.35-4.35" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="m21 21-4.35-4.35"
+                      />
                     </svg>
                   </span>
                   <input
@@ -505,7 +714,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                   {searchQuery && (
                     <button
                       type="button"
-                      onClick={() => setSearchQuery('')}
+                      onClick={() => setSearchQuery("")}
                       className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600"
                     >
                       ✕
@@ -530,7 +739,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                           type="button"
                           onClick={() => {
                             setSearchFocused(false);
-                            setSearchQuery('');
+                            setSearchQuery("");
                             navigate(item.to);
                           }}
                           className="flex w-full items-center justify-between px-3.5 py-2 text-left hover:bg-[#F7F9FC] dark:hover:bg-[#1F2A37] transition-colors"
@@ -539,7 +748,9 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                             <div className="text-xs font-semibold text-[#111928] dark:text-white">
                               {item.label}
                             </div>
-                            <div className="text-[11px] text-gray-500 dark:text-gray-400">{item.desc}</div>
+                            <div className="text-[11px] text-gray-500 dark:text-gray-400">
+                              {item.desc}
+                            </div>
                           </div>
                           <span className="rounded bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
                             {item.category}
@@ -555,12 +766,22 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
               <button
                 type="button"
                 onClick={toggleDarkMode}
-                title={darkMode ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+                title={
+                  darkMode
+                    ? "Chuyển sang giao diện Sáng"
+                    : "Chuyển sang giao diện Tối"
+                }
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E6EBF1] dark:border-[#27303E] bg-[#F7F9FC] dark:bg-[#1F2A37] text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors"
                 aria-label="Toggle theme"
               >
                 {darkMode ? (
-                  <svg className="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                  <svg
+                    className="w-5 h-5 text-amber-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -568,7 +789,13 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                     />
                   </svg>
                 ) : (
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -590,7 +817,13 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F23030]"></span>
                   </span>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -602,7 +835,9 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                 {notifOpen && (
                   <div className="absolute right-0 mt-2.5 w-80 rounded-[10px] border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-dropdown z-50 overflow-hidden">
                     <div className="flex items-center justify-between border-b border-[#E6EBF1] dark:border-[#27303E] px-4 py-3">
-                      <span className="text-sm font-bold text-[#111928] dark:text-white">Notifications</span>
+                      <span className="text-sm font-bold text-[#111928] dark:text-white">
+                        Notifications
+                      </span>
                       <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
                         Quick Actions
                       </span>
@@ -672,25 +907,30 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                   className="flex items-center gap-3 rounded-full py-1 pl-1 pr-2 hover:bg-[#F7F9FC] dark:hover:bg-[#1F2A37] transition-colors"
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white shadow-xs">
-                    {user?.name ? user.name.charAt(0).toUpperCase() : 'A'}
+                    {user?.name ? user.name.charAt(0).toUpperCase() : "A"}
                   </div>
                   <div className="hidden text-left lg:block">
                     <span className="block text-sm font-semibold text-[#111928] dark:text-white leading-tight">
-                      {user?.name || 'Administrator'}
+                      {user?.name || "Administrator"}
                     </span>
                     <span className="block text-xs font-medium text-gray-500 dark:text-gray-400">
-                      {user?.email || 'admin@simpleshop.com'}
+                      {user?.email || "admin@simpleshop.com"}
                     </span>
                   </div>
                   <svg
                     className={`hidden lg:block w-4 h-4 text-gray-400 transition-transform duration-200 ${
-                      userDropdownOpen ? 'rotate-180' : ''
+                      userDropdownOpen ? "rotate-180" : ""
                     }`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 9l-7 7-7-7"
+                    />
                   </svg>
                 </button>
 
@@ -698,10 +938,10 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                   <div className="absolute right-0 mt-2.5 w-60 rounded-[10px] border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-dropdown z-50 overflow-hidden">
                     <div className="border-b border-[#E6EBF1] dark:border-[#27303E] px-4 py-3">
                       <div className="text-sm font-bold text-[#111928] dark:text-white truncate">
-                        {user?.name || 'Admin User'}
+                        {user?.name || "Admin User"}
                       </div>
                       <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                        {user?.email || 'admin@simpleshop.com'}
+                        {user?.email || "admin@simpleshop.com"}
                       </div>
                     </div>
 
@@ -711,11 +951,44 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                         onClick={() => setUserDropdownOpen(false)}
                         className="flex items-center gap-2.5 rounded-[7px] px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-200 hover:bg-[#F7F9FC] dark:hover:bg-[#1F2A37]"
                       >
-                        <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <rect x="3" y="3" width="7" height="7" rx="1" strokeWidth="2" />
-                          <rect x="14" y="3" width="7" height="7" rx="1" strokeWidth="2" />
-                          <rect x="14" y="14" width="7" height="7" rx="1" strokeWidth="2" />
-                          <rect x="3" y="14" width="7" height="7" rx="1" strokeWidth="2" />
+                        <svg
+                          className="w-4 h-4 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <rect
+                            x="3"
+                            y="3"
+                            width="7"
+                            height="7"
+                            rx="1"
+                            strokeWidth="2"
+                          />
+                          <rect
+                            x="14"
+                            y="3"
+                            width="7"
+                            height="7"
+                            rx="1"
+                            strokeWidth="2"
+                          />
+                          <rect
+                            x="14"
+                            y="14"
+                            width="7"
+                            height="7"
+                            rx="1"
+                            strokeWidth="2"
+                          />
+                          <rect
+                            x="3"
+                            y="14"
+                            width="7"
+                            height="7"
+                            rx="1"
+                            strokeWidth="2"
+                          />
                         </svg>
                         Dashboard Overview
                       </Link>
@@ -724,8 +997,18 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                         onClick={() => setUserDropdownOpen(false)}
                         className="flex items-center gap-2.5 rounded-[7px] px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-200 hover:bg-[#F7F9FC] dark:hover:bg-[#1F2A37]"
                       >
-                        <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        <svg
+                          className="w-4 h-4 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                          />
                         </svg>
                         User Accounts
                       </Link>
@@ -734,8 +1017,18 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                         onClick={() => setUserDropdownOpen(false)}
                         className="flex items-center gap-2.5 rounded-[7px] px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-200 hover:bg-[#F7F9FC] dark:hover:bg-[#1F2A37]"
                       >
-                        <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        <svg
+                          className="w-4 h-4 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                          />
                         </svg>
                         Return to Storefront
                       </Link>
@@ -747,8 +1040,18 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                         onClick={handleLogoutClick}
                         className="flex w-full items-center gap-2.5 rounded-[7px] px-3 py-2 text-xs font-semibold text-[#F23030] hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                       >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                          />
                         </svg>
                         Log Out
                       </button>

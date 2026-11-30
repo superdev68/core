@@ -1,16 +1,16 @@
-import { useEffect, useState, useMemo } from 'react';
-import { Link } from '../lib/router';
-import { getUsers } from '../services/api';
-import Loading from '../components/Loading';
-import ErrorMessage from '../components/ErrorMessage';
-import Pagination from '../components/Pagination';
+import { useEffect, useState, useMemo } from "react";
+import { Link } from "../lib/router";
+import { getUsers } from "../services/api";
+import Loading from "../components/Loading";
+import ErrorMessage from "../components/ErrorMessage";
+import Pagination from "../components/Pagination";
 
 function AdminUsers() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [keyword, setKeyword] = useState('');
-  const [roleFilter, setRoleFilter] = useState('ALL');
+  const [error, setError] = useState("");
+  const [keyword, setKeyword] = useState("");
+  const [roleFilter, setRoleFilter] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -21,7 +21,7 @@ function AdminUsers() {
         const list = Array.isArray(response.data) ? response.data : [];
         setUsers(list);
       })
-      .catch(() => setError('Could not load users.'))
+      .catch(() => setError("Could not load users."))
       .finally(() => setLoading(false));
   };
 
@@ -38,7 +38,7 @@ function AdminUsers() {
         (user.name && user.name.toLowerCase().includes(kw)) ||
         (user.email && user.email.toLowerCase().includes(kw)) ||
         (user.role && user.role.toLowerCase().includes(kw));
-      const matchRole = roleFilter === 'ALL' || user.role === roleFilter;
+      const matchRole = roleFilter === "ALL" || user.role === roleFilter;
       return matchKeyword && matchRole;
     });
   }, [users, keyword, roleFilter]);
@@ -61,11 +61,15 @@ function AdminUsers() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <nav className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-            <Link to="/admin" className="hover:text-primary">Dashboard</Link>
+            <Link to="/admin" className="hover:text-primary">
+              Trang quản trị
+            </Link>
             <span>/</span>
-            <span className="text-primary font-semibold">Users</span>
+            <span className="text-primary font-semibold">Người dùng</span>
           </nav>
-          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Registered Users</h2>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">
+            Người dùng đã đăng ký
+          </h2>
         </div>
       </div>
 
@@ -75,7 +79,9 @@ function AdminUsers() {
         <div className="p-5 md:px-6 border-b border-[#E6EBF1] dark:border-[#27303E]">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             <div className="md:col-span-8">
-              <label className="na-label text-xs text-gray-500 dark:text-gray-400">Tìm kiếm người dùng</label>
+              <label className="na-label text-xs text-gray-500 dark:text-gray-400">
+                Tìm kiếm người dùng
+              </label>
               <input
                 className="na-input py-2"
                 value={keyword}
@@ -87,7 +93,9 @@ function AdminUsers() {
               />
             </div>
             <div className="md:col-span-4">
-              <label className="na-label text-xs text-gray-500 dark:text-gray-400">Lọc theo vai trò</label>
+              <label className="na-label text-xs text-gray-500 dark:text-gray-400">
+                Lọc theo vai trò
+              </label>
               <select
                 className="na-select py-2"
                 value={roleFilter}
@@ -97,8 +105,8 @@ function AdminUsers() {
                 }}
               >
                 <option value="ALL">Tất cả vai trò ({users.length})</option>
-                <option value="ADMIN">ADMIN</option>
-                <option value="CUSTOMER">CUSTOMER / USER</option>
+                <option value="ADMIN">Quản trị</option>
+                <option value="USER">Người dùng</option>
               </select>
             </div>
           </div>
@@ -112,10 +120,15 @@ function AdminUsers() {
               <table className="w-full text-sm text-left align-middle border-collapse">
                 <thead>
                   <tr>
-                    <th style={{ width: '75px' }} className="na-table-th text-center">ID</th>
-                    <th className="na-table-th">User</th>
+                    <th
+                      style={{ width: "75px" }}
+                      className="na-table-th text-center"
+                    >
+                      ID
+                    </th>
+                    <th className="na-table-th">Họ tên</th>
                     <th className="na-table-th">Email</th>
-                    <th className="na-table-th">Role</th>
+                    <th className="na-table-th">Vai trò</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E6EBF1] dark:divide-[#27303E]">
@@ -130,30 +143,37 @@ function AdminUsers() {
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3">
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
-                            {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                            {user.name
+                              ? user.name.charAt(0).toUpperCase()
+                              : "U"}
                           </div>
                           <span className="font-semibold text-[#111928] dark:text-white">
                             {user.name}
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 text-gray-600 dark:text-gray-300">{user.email}</td>
+                      <td className="px-4 py-3.5 text-gray-600 dark:text-gray-300">
+                        {user.email}
+                      </td>
                       <td className="px-4 py-3.5">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            user.role === 'ADMIN'
-                              ? 'bg-primary text-white'
-                              : 'bg-[#22AD5C]/10 text-[#22AD5C]'
+                          className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-semibold min-w-24 text-center ${
+                            user.role === "ADMIN"
+                              ? "bg-primary text-white"
+                              : "bg-[#22AD5C]/10 text-[#22AD5C]"
                           }`}
                         >
-                          {user.role}
+                          {user.role === "ADMIN" ? "Quản trị" : "Người dùng"}
                         </span>
                       </td>
                     </tr>
                   ))}
                   {filtered.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="text-center py-12 text-gray-500 dark:text-gray-400">
+                      <td
+                        colSpan={4}
+                        className="text-center py-12 text-gray-500 dark:text-gray-400"
+                      >
                         Không tìm thấy người dùng nào.
                       </td>
                     </tr>

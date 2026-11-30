@@ -224,12 +224,12 @@
 }
 
 .status-NEW {
-  background-color: rgba(242, 48, 48, 0.1);
-  color: #F23030;
-  border-color: rgba(242, 48, 48, 0.2);
+  background-color: rgba(107, 114, 128, 0.12);
+  color: #6B7280;
+  border-color: rgba(107, 114, 128, 0.25);
 }
 .status-NEW .status-dot {
-  background-color: #F23030;
+  background-color: #9CA3AF;
 }
 
 .status-PROCESSING {
@@ -251,12 +251,12 @@
 }
 
 .status-CANCELLED {
-  background-color: rgba(107, 114, 128, 0.12);
-  color: #6B7280;
-  border-color: rgba(107, 114, 128, 0.25);
+  background-color: rgba(242, 48, 48, 0.1);
+  color: #F23030;
+  border-color: rgba(242, 48, 48, 0.2);
 }
 .status-CANCELLED .status-dot {
-  background-color: #9CA3AF;
+  background-color: #F23030;
 }
 
 /* Status Select Pill Styling */
@@ -297,10 +297,10 @@
 }
 
 .status-select-pill.status-NEW {
-  background-color: rgba(242, 48, 48, 0.1);
-  color: #F23030;
-  border-color: rgba(242, 48, 48, 0.22);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23F23030' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+  background-color: rgba(107, 114, 128, 0.12);
+  color: #6B7280;
+  border-color: rgba(107, 114, 128, 0.25);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%236B7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 .status-select-pill.status-PROCESSING {
@@ -318,10 +318,10 @@
 }
 
 .status-select-pill.status-CANCELLED {
-  background-color: rgba(107, 114, 128, 0.12);
-  color: #6B7280;
-  border-color: rgba(107, 114, 128, 0.25);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%236B7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+  background-color: rgba(242, 48, 48, 0.1);
+  color: #F23030;
+  border-color: rgba(242, 48, 48, 0.22);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23F23030' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 .status-select-pill option {

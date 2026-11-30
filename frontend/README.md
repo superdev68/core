@@ -40,14 +40,12 @@ http://localhost:8080
 src/
 ├── components/
 │   ├── ErrorMessage.jsx
-│   ├── Footer.jsx
 │   ├── Loading.jsx
 │   ├── Navbar.jsx
 │   ├── ProductCard.jsx
 │   ├── ProductForm.jsx
 │   └── ProtectedRoute.jsx
 ├── pages/
-│   ├── Home.jsx
 │   ├── Products.jsx
 │   ├── ProductDetails.jsx
 │   ├── Categories.jsx

@@ -153,7 +153,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
       return { title: 'Blog Posts', subtitle: 'Publish and manage editorial articles' };
     }
     if (pathname.startsWith('/admin/contacts')) {
-      return { title: 'Contacts', subtitle: 'Customer inquiries and support tickets' };
+      return { title: 'Liên hệ', subtitle: 'Yêu cầu tư vấn từ khách hàng' };
     }
     if (pathname.startsWith('/admin/users')) {
       return { title: 'Users', subtitle: 'Registered accounts and role permissions' };

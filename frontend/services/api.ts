@@ -147,3 +147,29 @@ export const deleteBlogTag = (id) => api.delete(`/admin/blog/tags/${id}`);
 export const getAdminBlogStats = () => api.get('/admin/blog/stats');
 export const uploadBlogImage = (file) => uploadImage(file, 'blog');
 
+// ================= PRICING APIS =================
+export const getAdminPricingCategories = () => api.get('/admin/pricing/categories');
+export const createPricingCategory = (data) => api.post('/admin/pricing/categories', data);
+export const updatePricingCategory = (id, data) => api.put(`/admin/pricing/categories/${id}`, data);
+export const deletePricingCategory = (id) => api.delete(`/admin/pricing/categories/${id}`);
+
+export const getAdminPricingTables = (params = {}) => api.get('/admin/pricing/tables', { params });
+export const getAdminPricingTableDetail = (id) => api.get(`/admin/pricing/tables/${id}`);
+export const createPricingTable = (data) => api.post('/admin/pricing/tables', data);
+export const updatePricingTable = (id, data) => api.put(`/admin/pricing/tables/${id}`, data);
+export const deletePricingTable = (id) => api.delete(`/admin/pricing/tables/${id}`);
+
+export const getAdminPricingPackages = (tableId) => api.get(`/admin/pricing/tables/${tableId}/packages`);
+export const createPricingPackage = (data) => api.post('/admin/pricing/packages', data);
+export const updatePricingPackage = (id, data) => api.put(`/admin/pricing/packages/${id}`, data);
+export const deletePricingPackage = (id) => api.delete(`/admin/pricing/packages/${id}`);
+
+export const getAdminPricingFeatures = (params = {}) => api.get('/admin/pricing/features', { params });
+export const createPricingFeature = (data) => api.post('/admin/pricing/features', data);
+export const updatePricingFeature = (id, data) => api.put(`/admin/pricing/features/${id}`, data);
+export const deletePricingFeature = (id) => api.delete(`/admin/pricing/features/${id}`);
+
+export const saveAdminPricingMatrix = (tableId, cells) =>
+  api.put(`/admin/pricing/tables/${tableId}/matrix`, { cells });
+
+

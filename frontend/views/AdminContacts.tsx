@@ -4,6 +4,10 @@ import {
   createContact,
   updateContactStatus,
   deleteContact,
+  getContactServices,
+  createContactService,
+  updateContactService,
+  deleteContactService,
 } from "../services/api";
 import Loading from "../components/Loading";
 import ToastNotify, { useToast } from "../components/ToastNotify";
@@ -58,9 +62,11 @@ const normalizeContactStatus = (status) => {
 
 const initialAddForm = {
   name: "",
+  companyName: "",
   email: "",
   phone: "",
   message: "",
+  serviceIds: [] as number[],
 };
 
 interface AddFormErrors {
@@ -69,6 +75,13 @@ interface AddFormErrors {
   phone?: string;
   message?: string;
 }
+
+const initialServiceForm = {
+  code: "",
+  name: "",
+  sortOrder: 0,
+  isActive: true,
+};
 
 function AdminContacts() {
   const [contacts, setContacts] = useState([]);
@@ -86,7 +99,20 @@ function AdminContacts() {
   const [contactToDelete, setContactToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Quản lý danh mục dịch vụ tư vấn (contact_services)
+  const [consultServices, setConsultServices] = useState<any[]>([]);
+  const [showServicesModal, setShowServicesModal] = useState(false);
+  const [serviceForm, setServiceForm] = useState<any>(initialServiceForm);
+  const [editingServiceId, setEditingServiceId] = useState<number | null>(null);
+  const [savingService, setSavingService] = useState(false);
+
   const { notify, showNotify, closeNotify } = useToast();
+
+  const loadConsultServices = () => {
+    getContactServices(true)
+      .then((res) => setConsultServices(Array.isArray(res.data) ? res.data : []))
+      .catch(() => {});
+  };
 
   const loadContacts = (silent = false) => {
     if (!silent) setLoading(true);
@@ -108,7 +134,68 @@ function AdminContacts() {
 
   useEffect(() => {
     loadContacts();
+    loadConsultServices();
   }, []);
+
+  const toggleAddFormService = (serviceId: number) => {
+    setAddForm((prev) => {
+      const exists = prev.serviceIds.includes(serviceId);
+      return {
+        ...prev,
+        serviceIds: exists
+          ? prev.serviceIds.filter((id) => id !== serviceId)
+          : [...prev.serviceIds, serviceId],
+      };
+    });
+  };
+
+  const handleSaveConsultService = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!serviceForm.name.trim()) {
+      showNotify("Vui lòng nhập tên dịch vụ tư vấn.", "error");
+      return;
+    }
+    setSavingService(true);
+    try {
+      const payload = {
+        code: serviceForm.code.trim() || null,
+        name: serviceForm.name.trim(),
+        sortOrder: Number(serviceForm.sortOrder) || 0,
+        isActive: !!serviceForm.isActive,
+      };
+      if (editingServiceId) {
+        await updateContactService(editingServiceId, payload);
+        showNotify("Đã cập nhật dịch vụ tư vấn!", "success");
+      } else {
+        await createContactService(payload);
+        showNotify("Đã thêm dịch vụ tư vấn mới!", "success");
+      }
+      setEditingServiceId(null);
+      setServiceForm(initialServiceForm);
+      loadConsultServices();
+    } catch (err: any) {
+      showNotify(err.response?.data?.message || "Không thể lưu dịch vụ.", "error");
+    } finally {
+      setSavingService(false);
+    }
+  };
+
+  const handleDeleteConsultService = async (svc: any) => {
+    try {
+      await deleteContactService(svc.id);
+      showNotify(`Đã xóa dịch vụ "${svc.name}"!`, "success");
+      if (editingServiceId === svc.id) {
+        setEditingServiceId(null);
+        setServiceForm(initialServiceForm);
+      }
+      loadConsultServices();
+    } catch (err: any) {
+      showNotify(
+        err.response?.data?.message || "Không thể xóa dịch vụ đang được sử dụng.",
+        "error",
+      );
+    }
+  };
 
   const confirmDeleteContact = async () => {
     if (!contactToDelete) return;
@@ -230,9 +317,12 @@ function AdminContacts() {
       const matchKeyword =
         !kw ||
         (contact.name && contact.name.toLowerCase().includes(kw)) ||
+        (contact.companyName && contact.companyName.toLowerCase().includes(kw)) ||
         (contact.email && contact.email.toLowerCase().includes(kw)) ||
         (contact.phone && contact.phone.toLowerCase().includes(kw)) ||
-        (contact.message && contact.message.toLowerCase().includes(kw));
+        (contact.message && contact.message.toLowerCase().includes(kw)) ||
+        (Array.isArray(contact.services) &&
+          contact.services.some((s: any) => s.name?.toLowerCase().includes(kw)));
       const normalized = normalizeContactStatus(contact.status);
       const matchStatus = statusFilter === "ALL" || normalized === statusFilter;
       return matchKeyword && matchStatus;
@@ -281,28 +371,41 @@ function AdminContacts() {
             Quản lý danh sách và thông tin phản hồi từ khách hàng.
           </p>
         </div>
-        <button
-          className="na-btn-primary"
-          onClick={() => {
-            setAddFormErrors({});
-            setShowAddModal(true);
-          }}
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="px-4 py-2 text-sm font-semibold rounded-xl border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] text-gray-800 dark:text-white hover:bg-gray-50 dark:hover:bg-[#1F2A37] transition-colors"
+            onClick={() => {
+              setEditingServiceId(null);
+              setServiceForm({ ...initialServiceForm, sortOrder: consultServices.length + 1 });
+              setShowServicesModal(true);
+            }}
           >
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          Thêm liên hệ
-        </button>
+            ⚙️ Dịch vụ tư vấn ({consultServices.length})
+          </button>
+          <button
+            className="na-btn-primary"
+            onClick={() => {
+              setAddFormErrors({});
+              setShowAddModal(true);
+            }}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Thêm liên hệ
+          </button>
+        </div>
       </div>
 
       <ToastNotify notify={notify} onClose={closeNotify} />
@@ -534,6 +637,9 @@ function AdminContacts() {
                   <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
                     ĐIỆN THOẠI
                   </th>
+                  <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
+                    DỊCH VỤ TƯ VẤN
+                  </th>
                   <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold min-w-[180px]">
                     NỘI DUNG
                   </th>
@@ -561,6 +667,11 @@ function AdminContacts() {
                       <div className="font-bold text-gray-900 dark:text-white">
                         {contact.name}
                       </div>
+                      {contact.companyName && (
+                        <div className="text-xs font-medium text-primary">
+                          🏢 {contact.companyName}
+                        </div>
+                      )}
                       <div className="text-xs text-gray-500 dark:text-gray-400">
                         ID: #{contact.id}
                       </div>
@@ -580,6 +691,22 @@ function AdminContacts() {
                       >
                         {contact.phone}
                       </a>
+                    </td>
+                    <td className="px-3 py-3">
+                      {Array.isArray(contact.services) && contact.services.length > 0 ? (
+                        <div className="flex flex-wrap gap-1 max-w-[200px]">
+                          {contact.services.map((svc: any) => (
+                            <span
+                              key={svc.id}
+                              className="inline-flex rounded-full bg-teal-50 dark:bg-teal-500/15 px-2 py-0.5 text-[11px] font-medium text-teal-700 dark:text-teal-300"
+                            >
+                              {svc.name}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-gray-400">—</span>
+                      )}
                     </td>
                     <td className="px-3 py-3">
                       <div
@@ -757,6 +884,16 @@ function AdminContacts() {
                       <div className="text-xl font-bold text-gray-900 dark:text-white mb-3">
                         {selectedContact.name}
                       </div>
+                      {selectedContact.companyName && (
+                        <div className="flex items-center justify-between mb-2 pb-2 border-b border-gray-200 dark:border-[#27303E]">
+                          <span className="text-gray-400 dark:text-gray-400 text-xs">
+                            Doanh nghiệp / Brand:
+                          </span>
+                          <span className="text-gray-900 dark:text-white font-semibold text-xs">
+                            {selectedContact.companyName}
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between mb-2 pb-2 border-b border-gray-200 dark:border-[#27303E]">
                         <span className="text-gray-400 dark:text-gray-400 text-xs">
                           Email:
@@ -848,6 +985,25 @@ function AdminContacts() {
                     </div>
                   </div>
                 </div>
+
+                {Array.isArray(selectedContact.services) &&
+                  selectedContact.services.length > 0 && (
+                    <div className="mb-5">
+                      <div className="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase mb-2 flex items-center gap-2">
+                        <span>🎯</span> DỊCH VỤ CẦN TƯ VẤN:
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedContact.services.map((svc: any) => (
+                          <span
+                            key={svc.id}
+                            className="inline-flex items-center rounded-full bg-teal-50 dark:bg-teal-500/20 border border-teal-200 dark:border-teal-500/30 px-3 py-1 text-xs font-semibold text-teal-700 dark:text-teal-300"
+                          >
+                            {svc.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                 <div>
                   <div className="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase mb-2 flex items-center gap-2">
@@ -980,6 +1136,20 @@ function AdminContacts() {
 
                   <div className="mb-4">
                     <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                      Doanh nghiệp / Brand
+                    </label>
+                    <input
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
+                      value={addForm.companyName}
+                      onChange={(e) =>
+                        setAddForm({ ...addForm, companyName: e.target.value })
+                      }
+                      placeholder="Nhập tên doanh nghiệp / thương hiệu"
+                    />
+                  </div>
+
+                  <div className="mb-4">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
                       Email <span className="text-red-600">*</span>
                     </label>
                     <input
@@ -1029,6 +1199,35 @@ function AdminContacts() {
                       </p>
                     )}
                   </div>
+
+                  {consultServices.filter((s) => s.isActive).length > 0 && (
+                    <div className="mb-4">
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+                        Dịch vụ cần tư vấn
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {consultServices
+                          .filter((s) => s.isActive)
+                          .map((svc) => {
+                            const selected = addForm.serviceIds.includes(svc.id);
+                            return (
+                              <button
+                                key={svc.id}
+                                type="button"
+                                onClick={() => toggleAddFormService(svc.id)}
+                                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                                  selected
+                                    ? "bg-primary text-white border-primary"
+                                    : "bg-white dark:bg-[#1F2A37] text-gray-700 dark:text-gray-300 border-gray-300 dark:border-[#27303E] hover:border-primary"
+                                }`}
+                              >
+                                {svc.name}
+                              </button>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="mb-2">
                     <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
@@ -1081,6 +1280,185 @@ function AdminContacts() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Quản lý Dịch vụ cần tư vấn */}
+      {showServicesModal && (
+        <div
+          className="fixed inset-0 flex items-center justify-center p-4"
+          style={{
+            backgroundColor: "rgba(2, 13, 26, 0.65)",
+            backdropFilter: "blur(3px)",
+            zIndex: 1055,
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowServicesModal(false);
+          }}
+        >
+          <div className="w-full max-w-2xl bg-white dark:bg-[#122031] border border-[#E6EBF1] dark:border-[#27303E] rounded-2xl shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between bg-gray-50 dark:bg-[#1F2A37] border-b border-gray-200 dark:border-[#27303E] py-3.5 px-6">
+              <h5 className="text-lg font-bold text-gray-900 dark:text-white mb-0">
+                Quản lý dịch vụ cần tư vấn
+              </h5>
+              <button
+                type="button"
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                onClick={() => setShowServicesModal(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-6 max-h-[80vh] overflow-y-auto space-y-5">
+              <form
+                onSubmit={handleSaveConsultService}
+                className="p-4 rounded-xl bg-gray-50 dark:bg-[#1A2634] border border-gray-200 dark:border-[#27303E] space-y-3"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+                      Tên dịch vụ *
+                    </label>
+                    <input
+                      type="text"
+                      value={serviceForm.name}
+                      onChange={(e) =>
+                        setServiceForm({ ...serviceForm, name: e.target.value })
+                      }
+                      placeholder="VD: Thiết kế website"
+                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-[#27303E] bg-white dark:bg-[#122031] text-gray-900 dark:text-white"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+                      Mã (code)
+                    </label>
+                    <input
+                      type="text"
+                      value={serviceForm.code}
+                      onChange={(e) =>
+                        setServiceForm({ ...serviceForm, code: e.target.value })
+                      }
+                      placeholder="Tự tạo nếu trống"
+                      className="w-full px-3 py-1.5 text-sm font-mono rounded-lg border border-gray-300 dark:border-[#27303E] bg-white dark:bg-[#122031] text-gray-900 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+                      Thứ tự
+                    </label>
+                    <input
+                      type="number"
+                      value={serviceForm.sortOrder}
+                      onChange={(e) =>
+                        setServiceForm({
+                          ...serviceForm,
+                          sortOrder: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-[#27303E] bg-white dark:bg-[#122031] text-gray-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-1">
+                  <label className="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={serviceForm.isActive}
+                      onChange={(e) =>
+                        setServiceForm({
+                          ...serviceForm,
+                          isActive: e.target.checked,
+                        })
+                      }
+                    />
+                    Hiển thị trên form khách hàng
+                  </label>
+                  <div className="flex gap-2">
+                    {editingServiceId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingServiceId(null);
+                          setServiceForm(initialServiceForm);
+                        }}
+                        className="px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-[#27303E] text-gray-600 dark:text-gray-300"
+                      >
+                        Hủy sửa
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={savingService}
+                      className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-primary text-white hover:bg-primary/90 disabled:opacity-60"
+                    >
+                      {savingService
+                        ? "Đang lưu..."
+                        : editingServiceId
+                          ? "Cập nhật"
+                          : "+ Thêm dịch vụ"}
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <div className="divide-y divide-gray-100 dark:divide-[#27303E] border border-gray-200 dark:border-[#27303E] rounded-xl overflow-hidden">
+                {consultServices.map((svc) => (
+                  <div
+                    key={svc.id}
+                    className="flex items-center justify-between px-4 py-2.5 bg-white dark:bg-[#122031] text-sm"
+                  >
+                    <div>
+                      <div className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                        <span>
+                          #{svc.sortOrder} · {svc.name}
+                        </span>
+                        {!svc.isActive && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-500">
+                            Ẩn
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs font-mono text-gray-400">
+                        {svc.code}
+                      </div>
+                    </div>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingServiceId(svc.id);
+                          setServiceForm({
+                            code: svc.code || "",
+                            name: svc.name || "",
+                            sortOrder: svc.sortOrder ?? 0,
+                            isActive: svc.isActive !== false,
+                          });
+                        }}
+                        className="px-2.5 py-1 text-xs rounded-lg border border-gray-300 dark:border-[#27303E] text-primary hover:bg-primary/5"
+                      >
+                        Sửa
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteConsultService(svc)}
+                        className="px-2.5 py-1 text-xs rounded-lg border border-red-200 dark:border-red-900/50 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                      >
+                        Xóa
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {consultServices.length === 0 && (
+                  <div className="p-6 text-center text-xs text-gray-400">
+                    Chưa có dịch vụ nào.
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

@@ -1,8 +1,6 @@
 package com.examplesimpleshop.ecommerce.controller;
 
-import com.examplesimpleshop.ecommerce.dto.pricing.PricingTableDetailResponse;
-import com.examplesimpleshop.ecommerce.dto.pricing.PricingTableSummaryResponse;
-import com.examplesimpleshop.ecommerce.entity.PricingCategory;
+import com.examplesimpleshop.ecommerce.dto.pricing.PricingTableResponse;
 import com.examplesimpleshop.ecommerce.service.PricingService;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,19 +17,13 @@ public class PricingController {
         this.pricingService = pricingService;
     }
 
-    @GetMapping("/categories")
-    public List<PricingCategory> getCategories() {
-        return pricingService.getActiveCategories();
+    @GetMapping
+    public List<PricingTableResponse> getActiveTables() {
+        return pricingService.getActiveTables();
     }
 
-    @GetMapping("/tables")
-    public List<PricingTableSummaryResponse> getTables(
-            @RequestParam(required = false) String category) {
-        return pricingService.getActiveTables(category);
-    }
-
-    @GetMapping("/tables/{slug}")
-    public PricingTableDetailResponse getTableBySlug(@PathVariable String slug) {
-        return pricingService.getActiveTableBySlug(slug);
+    @GetMapping("/{code}")
+    public PricingTableResponse getActiveTableByCode(@PathVariable String code) {
+        return pricingService.getActiveTableByCode(code);
     }
 }

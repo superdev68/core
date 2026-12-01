@@ -1,7 +1,6 @@
 package com.examplesimpleshop.ecommerce.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -26,38 +25,31 @@ public class PricingTable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "category_id", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-    private PricingCategory category;
+    @Column(nullable = false, unique = true, length = 50)
+    private String code;
 
-    @Column(nullable = false, length = 255)
-    private String title;
+    @Column(nullable = false, length = 150)
+    private String name;
 
-    @Column(length = 500)
-    private String subtitle;
+    @Column(length = 255)
+    private String heading;
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Column(nullable = false, unique = true, length = 255)
-    private String slug;
-
-    @Column(nullable = false)
-    private Integer status = 1;
-
-    @Column(name = "sort_order", nullable = false)
-    private Integer sortOrder = 0;
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive = true;
 
     @JsonIgnore
     @OneToMany(mappedBy = "pricingTable", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<PricingPackage> packages = new ArrayList<>();
+    @OrderBy("sortOrder ASC, id ASC")
+    private List<PricingPlan> plans = new ArrayList<>();
 
     @CreationTimestamp
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @UpdateTimestamp
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 }

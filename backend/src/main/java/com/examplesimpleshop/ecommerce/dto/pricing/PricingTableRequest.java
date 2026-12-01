@@ -1,28 +1,22 @@
 package com.examplesimpleshop.ecommerce.dto.pricing;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
 public class PricingTableRequest {
-    @NotNull(message = "Vui lòng chọn danh mục bảng giá")
-    private Long categoryId;
+    @Size(max = 50)
+    private String code;
 
-    @NotBlank(message = "Tiêu đề bảng giá không được để trống")
+    @NotBlank(message = "Tên bảng giá không được để trống")
+    @Size(max = 150)
+    private String name;
+
     @Size(max = 255)
-    private String title;
-
-    @Size(max = 500)
-    private String subtitle;
+    private String heading;
 
     private String description;
 
-    @Size(max = 255)
-    private String slug;
-
-    private Integer status = 1;
-
-    private Integer sortOrder = 0;
+    private Boolean isActive = true;
 }

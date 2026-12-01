@@ -11,29 +11,22 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "pricing_features")
+@Table(name = "contact_services")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class PricingFeature {
+public class ContactConsultService {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 255)
+    @Column(nullable = false, unique = true, length = 50)
+    private String code;
+
+    @Column(nullable = false, length = 150)
     private String name;
-
-    @Column(columnDefinition = "TEXT")
-    private String description;
-
-    @Column(name = "group_name", length = 255)
-    private String groupName;
-
-    @Convert(converter = FeatureValueTypeConverter.class)
-    @Column(name = "value_type", nullable = false)
-    private FeatureValueType valueType = FeatureValueType.TEXT;
 
     @Column(name = "sort_order", nullable = false)
     private Integer sortOrder = 0;
@@ -42,10 +35,10 @@ public class PricingFeature {
     private Boolean isActive = true;
 
     @CreationTimestamp
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @UpdateTimestamp
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 }

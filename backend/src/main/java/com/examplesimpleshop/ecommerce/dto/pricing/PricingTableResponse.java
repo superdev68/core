@@ -6,23 +6,21 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PricingTableSummaryResponse {
+public class PricingTableResponse {
     private Long id;
-    private Long categoryId;
-    private String categoryName;
-    private String categorySlug;
-    private String title;
-    private String subtitle;
+    private String code;
+    private String name;
+    private String heading;
     private String description;
-    private String slug;
-    private Integer status;
-    private Integer sortOrder;
-    private long packageCount;
+    private Boolean isActive;
+    private long planCount;
+    private List<PricingPlanResponse> plans;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

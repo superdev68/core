@@ -3,12 +3,16 @@ package com.examplesimpleshop.ecommerce.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 public class ContactRequest {
 
     @NotBlank(message = "Họ tên không được để trống")
     @Size(max = 255, message = "Họ tên không được vượt quá 255 ký tự")
     private String name;
+
+    @Size(max = 255, message = "Tên doanh nghiệp/brand không được vượt quá 255 ký tự")
+    private String companyName;
 
     @NotBlank(message = "Email không được để trống")
     @Email(message = "Email không đúng định dạng")
@@ -20,6 +24,8 @@ public class ContactRequest {
 
     @NotBlank(message = "Nội dung liên hệ không được để trống")
     private String message;
+
+    private List<Long> serviceIds;
 
     public ContactRequest() {
     }
@@ -61,6 +67,22 @@ public class ContactRequest {
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+
+    public List<Long> getServiceIds() {
+        return serviceIds;
+    }
+
+    public void setServiceIds(List<Long> serviceIds) {
+        this.serviceIds = serviceIds;
     }
 }
 

@@ -1,8 +1,8 @@
 package com.examplesimpleshop.ecommerce.entity;
 
 public enum PriceType {
-    fixed,
     from,
+    fixed,
     range,
     contact
 }

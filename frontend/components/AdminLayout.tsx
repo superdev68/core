@@ -64,20 +64,8 @@ const QUICK_SEARCH_ROUTES = [
   },
   {
     label: "Bảng giá dịch vụ",
-    desc: "Quản lý các bảng giá, gói dịch vụ & ma trận tính năng",
+    desc: "Quản lý bảng giá, gói dịch vụ và hạng mục đi kèm",
     to: "/admin/pricing",
-    category: "Pricing",
-  },
-  {
-    label: "Danh mục bảng giá",
-    desc: "Phân loại các bảng giá dịch vụ",
-    to: "/admin/pricing/categories",
-    category: "Pricing",
-  },
-  {
-    label: "Tính năng so sánh",
-    desc: "Thư viện tính năng dùng trong bảng so sánh gói",
-    to: "/admin/pricing/features",
     category: "Pricing",
   },
   {
@@ -264,28 +252,16 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
         subtitle: "Đăng tải và quản lý bài viết",
       };
     }
-    if (pathname.startsWith("/admin/pricing/categories")) {
-      return {
-        title: "Danh mục bảng giá",
-        subtitle: "Phân loại danh mục các bảng giá dịch vụ",
-      };
-    }
-    if (pathname.startsWith("/admin/pricing/features")) {
-      return {
-        title: "Tính năng so sánh",
-        subtitle: "Quản lý danh sách tính năng dùng trong bảng giá",
-      };
-    }
     if (pathname.startsWith("/admin/pricing/")) {
       return {
-        title: "Cấu hình bảng giá",
-        subtitle: "Quản lý gói dịch vụ và ma trận tính năng so sánh",
+        title: "Chi tiết bảng giá",
+        subtitle: "Quản lý các gói dịch vụ, hạng mục và ưu đãi đi kèm",
       };
     }
     if (pathname.startsWith("/admin/pricing")) {
       return {
         title: "Bảng giá",
-        subtitle: "Quản lý bảng giá dịch vụ và gói cước",
+        subtitle: "Quản lý các khối bảng giá và gói dịch vụ",
       };
     }
     if (pathname.startsWith("/admin/contacts")) {
@@ -624,12 +600,11 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                 )}
               </li>
 
-              {/* Pricing Collapsible Menu */}
+              {/* Pricing */}
               <li>
-                <button
-                  type="button"
-                  onClick={() => toggleSubmenu("pricing")}
-                  className={`w-full ${navItemClass(isPrefixActive("/admin/pricing"))}`}
+                <Link
+                  to="/admin/pricing"
+                  className={navItemClass(isPrefixActive("/admin/pricing"))}
                 >
                   <svg
                     className="w-5 h-5 shrink-0"
@@ -645,63 +620,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                     />
                   </svg>
                   <span>Bảng giá</span>
-                  <svg
-                    className={`ml-auto w-4 h-4 transition-transform duration-200 ${
-                      openMenus.pricing ? "rotate-180" : ""
-                    }`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </button>
-
-                {openMenus.pricing && (
-                  <ul className="mt-1.5 flex flex-col gap-1 list-none p-0 m-0">
-                    <li>
-                      <Link
-                        to="/admin/pricing"
-                        className={subNavItemClass(
-                          isExactActive("/admin/pricing") ||
-                            (pathname.startsWith("/admin/pricing/") &&
-                              !pathname.startsWith("/admin/pricing/categories") &&
-                              !pathname.startsWith("/admin/pricing/features")),
-                        )}
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                        <span>Danh sách bảng giá</span>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        to="/admin/pricing/categories"
-                        className={subNavItemClass(
-                          isPrefixActive("/admin/pricing/categories"),
-                        )}
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                        <span>Danh mục bảng giá</span>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        to="/admin/pricing/features"
-                        className={subNavItemClass(
-                          isPrefixActive("/admin/pricing/features"),
-                        )}
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                        <span>Tính năng so sánh</span>
-                      </Link>
-                    </li>
-                  </ul>
-                )}
+                </Link>
               </li>
             </ul>
           </div>

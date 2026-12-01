@@ -7,149 +7,82 @@ import com.examplesimpleshop.ecommerce.util.SlugUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
 public class AdminPricingService {
 
-    private final PricingCategoryRepository categoryRepository;
     private final PricingTableRepository tableRepository;
-    private final PricingPackageRepository packageRepository;
-    private final PricingFeatureRepository featureRepository;
-    private final PricingPackageFeatureRepository packageFeatureRepository;
+    private final PricingPlanRepository planRepository;
+    private final PricingPlanItemRepository itemRepository;
 
     public AdminPricingService(
-            PricingCategoryRepository categoryRepository,
             PricingTableRepository tableRepository,
-            PricingPackageRepository packageRepository,
-            PricingFeatureRepository featureRepository,
-            PricingPackageFeatureRepository packageFeatureRepository) {
-        this.categoryRepository = categoryRepository;
+            PricingPlanRepository planRepository,
+            PricingPlanItemRepository itemRepository) {
         this.tableRepository = tableRepository;
-        this.packageRepository = packageRepository;
-        this.featureRepository = featureRepository;
-        this.packageFeatureRepository = packageFeatureRepository;
-    }
-
-    // ================= CATEGORIES =================
-
-    public List<PricingCategory> getAllCategories() {
-        return categoryRepository.findAllByOrderBySortOrderAscIdAsc();
-    }
-
-    @Transactional
-    public PricingCategory createCategory(PricingCategoryRequest request) {
-        String slug = resolveSlug(request.getSlug(), request.getName());
-        if (categoryRepository.existsBySlug(slug)) {
-            throw new IllegalArgumentException("Slug danh mục đã tồn tại: " + slug);
-        }
-        PricingCategory category = new PricingCategory();
-        category.setName(request.getName().trim());
-        category.setSlug(slug);
-        category.setDescription(trimToNull(request.getDescription()));
-        category.setStatus(request.getStatus() != null ? request.getStatus() : 1);
-        category.setSortOrder(request.getSortOrder() != null ? request.getSortOrder() : 0);
-        return categoryRepository.save(category);
-    }
-
-    @Transactional
-    public PricingCategory updateCategory(Long id, PricingCategoryRequest request) {
-        PricingCategory category = categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục bảng giá #" + id));
-        String slug = resolveSlug(request.getSlug(), request.getName());
-        if (categoryRepository.existsBySlugAndIdNot(slug, id)) {
-            throw new IllegalArgumentException("Slug danh mục đã tồn tại: " + slug);
-        }
-        category.setName(request.getName().trim());
-        category.setSlug(slug);
-        category.setDescription(trimToNull(request.getDescription()));
-        if (request.getStatus() != null) category.setStatus(request.getStatus());
-        if (request.getSortOrder() != null) category.setSortOrder(request.getSortOrder());
-        return categoryRepository.save(category);
-    }
-
-    @Transactional
-    public void deleteCategory(Long id) {
-        PricingCategory category = categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục bảng giá #" + id));
-        if (tableRepository.countByCategoryId(id) > 0) {
-            throw new IllegalStateException("Không thể xóa danh mục đang có bảng giá. Vui lòng xóa hoặc chuyển các bảng giá trước.");
-        }
-        categoryRepository.delete(category);
+        this.planRepository = planRepository;
+        this.itemRepository = itemRepository;
     }
 
     // ================= TABLES =================
 
-    public List<PricingTableSummaryResponse> getAllTables(Long categoryId, Integer status, String keyword) {
-        List<PricingTable> tables = categoryId != null
-                ? tableRepository.findByCategoryIdOrderBySortOrderAscIdAsc(categoryId)
-                : tableRepository.findAllByOrderBySortOrderAscIdAsc();
-
-        String normalizedKeyword = keyword != null ? keyword.trim().toLowerCase(Locale.ROOT) : null;
-
-        return tables.stream()
-                .filter(t -> status == null || Objects.equals(t.getStatus(), status))
-                .filter(t -> normalizedKeyword == null || normalizedKeyword.isEmpty()
-                        || (t.getTitle() != null && t.getTitle().toLowerCase(Locale.ROOT).contains(normalizedKeyword))
-                        || (t.getSlug() != null && t.getSlug().toLowerCase(Locale.ROOT).contains(normalizedKeyword))
-                        || (t.getSubtitle() != null && t.getSubtitle().toLowerCase(Locale.ROOT).contains(normalizedKeyword)))
-                .map(this::toTableSummary)
+    public List<PricingTableResponse> getAllTables(String keyword, Boolean isActive) {
+        String q = keyword != null ? keyword.trim().toLowerCase(Locale.ROOT) : null;
+        return tableRepository.findAllByOrderByIdAsc().stream()
+                .filter(t -> isActive == null || Objects.equals(t.getIsActive(), isActive))
+                .filter(t -> q == null || q.isEmpty()
+                        || (t.getName() != null && t.getName().toLowerCase(Locale.ROOT).contains(q))
+                        || (t.getCode() != null && t.getCode().toLowerCase(Locale.ROOT).contains(q))
+                        || (t.getHeading() != null && t.getHeading().toLowerCase(Locale.ROOT).contains(q)))
+                .map(t -> toTableResponse(t, false))
                 .collect(Collectors.toList());
     }
 
-    public PricingTableDetailResponse getTableDetail(Long id) {
+    public PricingTableResponse getTableDetail(Long id) {
         PricingTable table = tableRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng giá #" + id));
-
-        List<PricingPackage> packages = packageRepository.findByPricingTableIdOrderBySortOrderAscIdAsc(id);
-        List<PricingFeature> allFeatures = featureRepository.findAllByOrderBySortOrderAscIdAsc();
-        List<PricingPackageFeature> matrixEntities = packageFeatureRepository.findAllByPricingTableId(id);
-
-        return buildTableDetail(table, packages, allFeatures, matrixEntities);
+        return toTableResponse(table, true);
     }
 
     @Transactional
-    public PricingTableSummaryResponse createTable(PricingTableRequest request) {
-        PricingCategory category = categoryRepository.findById(request.getCategoryId())
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục #" + request.getCategoryId()));
-        String slug = resolveSlug(request.getSlug(), request.getTitle());
-        if (tableRepository.existsBySlug(slug)) {
-            throw new IllegalArgumentException("Slug bảng giá đã tồn tại: " + slug);
+    public PricingTableResponse createTable(PricingTableRequest request) {
+        String code = resolveCode(request.getCode(), request.getName());
+        if (tableRepository.existsByCode(code)) {
+            throw new IllegalArgumentException("Mã bảng giá (code) đã tồn tại: " + code);
         }
 
         PricingTable table = new PricingTable();
-        table.setCategory(category);
-        table.setTitle(request.getTitle().trim());
-        table.setSubtitle(trimToNull(request.getSubtitle()));
+        table.setCode(code);
+        table.setName(request.getName().trim());
+        table.setHeading(trimToNull(request.getHeading()));
         table.setDescription(trimToNull(request.getDescription()));
-        table.setSlug(slug);
-        table.setStatus(request.getStatus() != null ? request.getStatus() : 1);
-        table.setSortOrder(request.getSortOrder() != null ? request.getSortOrder() : 0);
+        table.setIsActive(request.getIsActive() != null ? request.getIsActive() : true);
 
-        return toTableSummary(tableRepository.save(table));
+        return toTableResponse(tableRepository.save(table), false);
     }
 
     @Transactional
-    public PricingTableSummaryResponse updateTable(Long id, PricingTableRequest request) {
+    public PricingTableResponse updateTable(Long id, PricingTableRequest request) {
         PricingTable table = tableRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng giá #" + id));
-        PricingCategory category = categoryRepository.findById(request.getCategoryId())
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục #" + request.getCategoryId()));
-        String slug = resolveSlug(request.getSlug(), request.getTitle());
-        if (tableRepository.existsBySlugAndIdNot(slug, id)) {
-            throw new IllegalArgumentException("Slug bảng giá đã tồn tại: " + slug);
+        String code = resolveCode(request.getCode(), request.getName());
+        if (tableRepository.existsByCodeAndIdNot(code, id)) {
+            throw new IllegalArgumentException("Mã bảng giá (code) đã tồn tại: " + code);
         }
 
-        table.setCategory(category);
-        table.setTitle(request.getTitle().trim());
-        table.setSubtitle(trimToNull(request.getSubtitle()));
+        table.setCode(code);
+        table.setName(request.getName().trim());
+        table.setHeading(trimToNull(request.getHeading()));
         table.setDescription(trimToNull(request.getDescription()));
-        table.setSlug(slug);
-        if (request.getStatus() != null) table.setStatus(request.getStatus());
-        if (request.getSortOrder() != null) table.setSortOrder(request.getSortOrder());
+        if (request.getIsActive() != null) {
+            table.setIsActive(request.getIsActive());
+        }
 
-        return toTableSummary(tableRepository.save(table));
+        return toTableResponse(tableRepository.save(table), false);
     }
 
     @Transactional
@@ -159,289 +92,245 @@ public class AdminPricingService {
         tableRepository.delete(table);
     }
 
-    // ================= PACKAGES =================
+    // ================= PLANS =================
 
-    public List<PricingPackageResponse> getPackagesByTable(Long tableId) {
-        return packageRepository.findByPricingTableIdOrderBySortOrderAscIdAsc(tableId)
-                .stream()
-                .map(this::toPackageResponse)
+    public List<PricingPlanResponse> getPlansByTable(Long tableId) {
+        return planRepository.findByPricingTableIdOrderBySortOrderAscIdAsc(tableId).stream()
+                .map(this::toPlanResponse)
                 .collect(Collectors.toList());
     }
 
     @Transactional
-    public PricingPackageResponse createPackage(PricingPackageRequest request) {
+    public PricingPlanResponse createPlan(PricingPlanRequest request) {
         PricingTable table = tableRepository.findById(request.getPricingTableId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng giá #" + request.getPricingTableId()));
-        String slug = resolveSlug(request.getSlug(), request.getName());
-        if (packageRepository.existsByPricingTableIdAndSlug(table.getId(), slug)) {
-            throw new IllegalArgumentException("Slug gói đã tồn tại trong bảng giá này: " + slug);
+
+        String code = resolveCode(request.getCode(), request.getName());
+        if (planRepository.existsByPricingTableIdAndCode(table.getId(), code)) {
+            throw new IllegalArgumentException("Mã gói (code) đã tồn tại trong bảng giá này: " + code);
         }
 
-        PricingPackage pkg = new PricingPackage();
-        pkg.setPricingTable(table);
-        applyPackageFields(pkg, request, slug);
-        return toPackageResponse(packageRepository.save(pkg));
+        validatePriceRule(request);
+
+        PricingPlan plan = new PricingPlan();
+        plan.setPricingTable(table);
+        applyPlanFields(plan, request, code);
+        PricingPlan saved = planRepository.save(plan);
+        replaceItems(saved, request.getItems());
+
+        return toPlanResponse(saved);
     }
 
     @Transactional
-    public PricingPackageResponse updatePackage(Long id, PricingPackageRequest request) {
-        PricingPackage pkg = packageRepository.findById(id)
+    public PricingPlanResponse updatePlan(Long id, PricingPlanRequest request) {
+        PricingPlan plan = planRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy gói dịch vụ #" + id));
-        Long tableId = request.getPricingTableId() != null ? request.getPricingTableId() : pkg.getPricingTable().getId();
-        if (!Objects.equals(tableId, pkg.getPricingTable().getId())) {
-            PricingTable newTable = tableRepository.findById(tableId)
-                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng giá #" + tableId));
-            pkg.setPricingTable(newTable);
-        }
-        String slug = resolveSlug(request.getSlug(), request.getName());
-        if (packageRepository.existsByPricingTableIdAndSlugAndIdNot(tableId, slug, id)) {
-            throw new IllegalArgumentException("Slug gói đã tồn tại trong bảng giá này: " + slug);
+
+        Long targetTableId = request.getPricingTableId() != null
+                ? request.getPricingTableId()
+                : plan.getPricingTable().getId();
+
+        if (!Objects.equals(targetTableId, plan.getPricingTable().getId())) {
+            PricingTable newTable = tableRepository.findById(targetTableId)
+                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng giá #" + targetTableId));
+            plan.setPricingTable(newTable);
         }
 
-        applyPackageFields(pkg, request, slug);
-        return toPackageResponse(packageRepository.save(pkg));
+        String code = resolveCode(request.getCode(), request.getName());
+        if (planRepository.existsByPricingTableIdAndCodeAndIdNot(targetTableId, code, id)) {
+            throw new IllegalArgumentException("Mã gói (code) đã tồn tại trong bảng giá này: " + code);
+        }
+
+        validatePriceRule(request);
+
+        applyPlanFields(plan, request, code);
+        PricingPlan saved = planRepository.save(plan);
+        if (request.getItems() != null) {
+            replaceItems(saved, request.getItems());
+        }
+
+        return toPlanResponse(saved);
     }
 
     @Transactional
-    public void deletePackage(Long id) {
-        PricingPackage pkg = packageRepository.findById(id)
+    public void deletePlan(Long id) {
+        PricingPlan plan = planRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy gói dịch vụ #" + id));
-        packageRepository.delete(pkg);
-    }
-
-    // ================= FEATURES =================
-
-    public List<PricingFeature> getAllFeatures(String groupName, String keyword) {
-        String normalizedGroup = groupName != null ? groupName.trim().toLowerCase(Locale.ROOT) : null;
-        String normalizedKeyword = keyword != null ? keyword.trim().toLowerCase(Locale.ROOT) : null;
-
-        return featureRepository.findAllByOrderBySortOrderAscIdAsc().stream()
-                .filter(f -> normalizedGroup == null || normalizedGroup.isEmpty()
-                        || (f.getGroupName() != null && f.getGroupName().toLowerCase(Locale.ROOT).equals(normalizedGroup)))
-                .filter(f -> normalizedKeyword == null || normalizedKeyword.isEmpty()
-                        || (f.getName() != null && f.getName().toLowerCase(Locale.ROOT).contains(normalizedKeyword))
-                        || (f.getDescription() != null && f.getDescription().toLowerCase(Locale.ROOT).contains(normalizedKeyword))
-                        || (f.getGroupName() != null && f.getGroupName().toLowerCase(Locale.ROOT).contains(normalizedKeyword)))
-                .collect(Collectors.toList());
-    }
-
-    @Transactional
-    public PricingFeature createFeature(PricingFeatureRequest request) {
-        PricingFeature feature = new PricingFeature();
-        feature.setName(request.getName().trim());
-        feature.setDescription(trimToNull(request.getDescription()));
-        feature.setGroupName(trimToNull(request.getGroupName()));
-        feature.setValueType(request.getValueType() != null ? request.getValueType() : FeatureValueType.TEXT);
-        feature.setSortOrder(request.getSortOrder() != null ? request.getSortOrder() : 0);
-        feature.setIsActive(request.getIsActive() != null ? request.getIsActive() : true);
-        return featureRepository.save(feature);
-    }
-
-    @Transactional
-    public PricingFeature updateFeature(Long id, PricingFeatureRequest request) {
-        PricingFeature feature = featureRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tính năng #" + id));
-        feature.setName(request.getName().trim());
-        feature.setDescription(trimToNull(request.getDescription()));
-        feature.setGroupName(trimToNull(request.getGroupName()));
-        if (request.getValueType() != null) feature.setValueType(request.getValueType());
-        if (request.getSortOrder() != null) feature.setSortOrder(request.getSortOrder());
-        if (request.getIsActive() != null) feature.setIsActive(request.getIsActive());
-        return featureRepository.save(feature);
-    }
-
-    @Transactional
-    public void deleteFeature(Long id) {
-        PricingFeature feature = featureRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tính năng #" + id));
-        featureRepository.delete(feature);
-    }
-
-    // ================= MATRIX (PACKAGE FEATURES) =================
-
-    @Transactional
-    public PricingTableDetailResponse saveTableMatrix(Long tableId, PricingMatrixSaveRequest request) {
-        if (!tableRepository.existsById(tableId)) {
-            throw new IllegalArgumentException("Không tìm thấy bảng giá #" + tableId);
-        }
-
-        Map<Long, PricingPackage> packageMap = packageRepository.findByPricingTableIdOrderBySortOrderAscIdAsc(tableId)
-                .stream()
-                .collect(Collectors.toMap(PricingPackage::getId, p -> p));
-
-        Map<Long, PricingFeature> featureMap = featureRepository.findAll()
-                .stream()
-                .collect(Collectors.toMap(PricingFeature::getId, f -> f));
-
-        if (request.getCells() != null) {
-            for (PricingMatrixSaveRequest.MatrixCellItem cell : request.getCells()) {
-                PricingPackage pkg = packageMap.get(cell.getPackageId());
-                if (pkg == null) {
-                    throw new IllegalArgumentException("Gói #" + cell.getPackageId() + " không thuộc bảng giá #" + tableId);
-                }
-                PricingFeature feature = featureMap.get(cell.getFeatureId());
-                if (feature == null) {
-                    throw new IllegalArgumentException("Không tìm thấy tính năng #" + cell.getFeatureId());
-                }
-
-                Optional<PricingPackageFeature> existingOpt =
-                        packageFeatureRepository.findByPricingPackageIdAndFeatureId(pkg.getId(), feature.getId());
-
-                if (Boolean.TRUE.equals(cell.getRemove())) {
-                    existingOpt.ifPresent(packageFeatureRepository::delete);
-                    continue;
-                }
-
-                PricingPackageFeature entity = existingOpt.orElseGet(PricingPackageFeature::new);
-                entity.setPricingPackage(pkg);
-                entity.setFeature(feature);
-                entity.setValueText(trimToNull(cell.getValueText()));
-                entity.setValueNumber(cell.getValueNumber());
-                entity.setIsIncluded(cell.getIsIncluded() != null ? cell.getIsIncluded() : false);
-                entity.setSortOrder(cell.getSortOrder() != null ? cell.getSortOrder() : feature.getSortOrder());
-                packageFeatureRepository.save(entity);
-            }
-        }
-
-        return getTableDetail(tableId);
+        planRepository.delete(plan);
     }
 
     // ================= HELPERS =================
 
-    private void applyPackageFields(PricingPackage pkg, PricingPackageRequest request, String slug) {
-        pkg.setName(request.getName().trim());
-        pkg.setSlug(slug);
-        pkg.setShortDescription(trimToNull(request.getShortDescription()));
-        pkg.setDescription(trimToNull(request.getDescription()));
-        pkg.setPriceType(request.getPriceType() != null ? request.getPriceType() : PriceType.fixed);
-        pkg.setPriceMin(request.getPriceMin());
-        pkg.setPriceMax(request.getPriceMax());
-        pkg.setPriceLabel(trimToNull(request.getPriceLabel()));
-        pkg.setCurrency(request.getCurrency() != null && !request.getCurrency().isBlank()
-                ? request.getCurrency().trim().toUpperCase(Locale.ROOT)
-                : "VND");
-        pkg.setDuration(trimToNull(request.getDuration()));
-        pkg.setButtonText(request.getButtonText() != null && !request.getButtonText().isBlank()
-                ? request.getButtonText().trim()
-                : "Liên hệ");
-        pkg.setButtonUrl(trimToNull(request.getButtonUrl()));
-        pkg.setIsFeatured(request.getIsFeatured() != null ? request.getIsFeatured() : false);
-        pkg.setIsActive(request.getIsActive() != null ? request.getIsActive() : true);
-        pkg.setSortOrder(request.getSortOrder() != null ? request.getSortOrder() : 0);
+    private void validatePriceRule(PricingPlanRequest req) {
+        PriceType type = req.getPriceType() != null ? req.getPriceType() : PriceType.from;
+        Long min = req.getPriceMin();
+        Long max = req.getPriceMax();
+
+        if (min != null && min < 0) {
+            throw new IllegalArgumentException("Giá tối thiểu không được nhỏ hơn 0.");
+        }
+        if (max != null && max < 0) {
+            throw new IllegalArgumentException("Giá tối đa không được nhỏ hơn 0.");
+        }
+
+        if (type == PriceType.from || type == PriceType.fixed) {
+            if (min == null) {
+                throw new IllegalArgumentException("Vui lòng nhập giá (price_min) khi kiểu giá là '" + type + "'.");
+            }
+        } else if (type == PriceType.range) {
+            if (min == null || max == null) {
+                throw new IllegalArgumentException("Kiểu giá khoảng (range) yêu cầu nhập cả giá tối thiểu và giá tối đa.");
+            }
+            if (max < min) {
+                throw new IllegalArgumentException("Giá tối đa (price_max) phải lớn hơn hoặc bằng giá tối thiểu (price_min).");
+            }
+        }
     }
 
-    public PricingTableSummaryResponse toTableSummary(PricingTable table) {
-        return PricingTableSummaryResponse.builder()
+    private void applyPlanFields(PricingPlan plan, PricingPlanRequest req, String code) {
+        PriceType type = req.getPriceType() != null ? req.getPriceType() : PriceType.from;
+
+        plan.setCode(code);
+        plan.setName(req.getName().trim());
+        plan.setTagline(trimToNull(req.getTagline()));
+        plan.setDescription(trimToNull(req.getDescription()));
+        plan.setBadgeText(trimToNull(req.getBadgeText()));
+        plan.setIsFeatured(req.getIsFeatured() != null ? req.getIsFeatured() : false);
+        plan.setPriceType(type);
+        plan.setPriceMin(type == PriceType.contact ? null : req.getPriceMin());
+        plan.setPriceMax(type == PriceType.range ? req.getPriceMax() : null);
+
+        String currency = req.getCurrency() != null && !req.getCurrency().isBlank()
+                ? req.getCurrency().trim().toUpperCase(Locale.ROOT)
+                : "VND";
+        plan.setCurrency(currency.length() > 3 ? currency.substring(0, 3) : currency);
+
+        plan.setPriceLabel(trimToNull(req.getPriceLabel()));
+        plan.setDeliveryText(trimToNull(req.getDeliveryText()));
+        plan.setCtaLabel(trimToNull(req.getCtaLabel()));
+        plan.setCtaUrl(trimToNull(req.getCtaUrl()));
+        plan.setSortOrder(req.getSortOrder() != null ? req.getSortOrder() : 0);
+        plan.setIsActive(req.getIsActive() != null ? req.getIsActive() : true);
+    }
+
+    private void replaceItems(PricingPlan plan, List<PricingPlanRequest.PlanItemInput> inputs) {
+        itemRepository.deleteByPlanId(plan.getId());
+        if (inputs == null || inputs.isEmpty()) {
+            return;
+        }
+        int featureOrder = 1;
+        int bonusOrder = 1;
+        for (PricingPlanRequest.PlanItemInput input : inputs) {
+            if (input == null || input.getContent() == null || input.getContent().isBlank()) {
+                continue;
+            }
+            PricingPlanItemType itemType = input.getItemType() != null
+                    ? input.getItemType()
+                    : PricingPlanItemType.feature;
+
+            PricingPlanItem entity = new PricingPlanItem();
+            entity.setPlan(plan);
+            entity.setItemType(itemType);
+            entity.setContent(input.getContent().trim());
+            if (input.getSortOrder() != null) {
+                entity.setSortOrder(input.getSortOrder());
+            } else {
+                entity.setSortOrder(itemType == PricingPlanItemType.bonus ? bonusOrder++ : featureOrder++);
+            }
+            itemRepository.save(entity);
+        }
+    }
+
+    public PricingTableResponse toTableResponse(PricingTable table, boolean includePlans) {
+        List<PricingPlanResponse> plans = includePlans
+                ? planRepository.findByPricingTableIdOrderBySortOrderAscIdAsc(table.getId()).stream()
+                        .map(this::toPlanResponse)
+                        .collect(Collectors.toList())
+                : null;
+
+        return PricingTableResponse.builder()
                 .id(table.getId())
-                .categoryId(table.getCategory().getId())
-                .categoryName(table.getCategory().getName())
-                .categorySlug(table.getCategory().getSlug())
-                .title(table.getTitle())
-                .subtitle(table.getSubtitle())
+                .code(table.getCode())
+                .name(table.getName())
+                .heading(table.getHeading())
                 .description(table.getDescription())
-                .slug(table.getSlug())
-                .status(table.getStatus())
-                .sortOrder(table.getSortOrder())
-                .packageCount(packageRepository.countByPricingTableId(table.getId()))
+                .isActive(table.getIsActive())
+                .planCount(plans != null ? plans.size() : planRepository.countByPricingTableId(table.getId()))
+                .plans(plans)
                 .createdAt(table.getCreatedAt())
                 .updatedAt(table.getUpdatedAt())
                 .build();
     }
 
-    public PricingPackageResponse toPackageResponse(PricingPackage pkg) {
-        return PricingPackageResponse.builder()
-                .id(pkg.getId())
-                .pricingTableId(pkg.getPricingTable().getId())
-                .name(pkg.getName())
-                .slug(pkg.getSlug())
-                .shortDescription(pkg.getShortDescription())
-                .description(pkg.getDescription())
-                .priceType(pkg.getPriceType())
-                .priceMin(pkg.getPriceMin())
-                .priceMax(pkg.getPriceMax())
-                .priceLabel(pkg.getPriceLabel())
-                .currency(pkg.getCurrency())
-                .duration(pkg.getDuration())
-                .buttonText(pkg.getButtonText())
-                .buttonUrl(pkg.getButtonUrl())
-                .isFeatured(pkg.getIsFeatured())
-                .isActive(pkg.getIsActive())
-                .sortOrder(pkg.getSortOrder())
-                .createdAt(pkg.getCreatedAt())
-                .updatedAt(pkg.getUpdatedAt())
-                .build();
-    }
-
-    public PricingTableDetailResponse buildTableDetail(
-            PricingTable table,
-            List<PricingPackage> packages,
-            List<PricingFeature> features,
-            List<PricingPackageFeature> matrixEntities) {
-
-        Map<String, List<PricingTableDetailResponse.FeatureItemResponse>> grouped = new LinkedHashMap<>();
-        for (PricingFeature f : features) {
-            String groupKey = (f.getGroupName() == null || f.getGroupName().isBlank()) ? "Tính năng chung" : f.getGroupName().trim();
-            grouped.computeIfAbsent(groupKey, k -> new ArrayList<>())
-                    .add(PricingTableDetailResponse.FeatureItemResponse.builder()
-                            .id(f.getId())
-                            .name(f.getName())
-                            .description(f.getDescription())
-                            .groupName(f.getGroupName())
-                            .valueType(f.getValueType())
-                            .sortOrder(f.getSortOrder())
-                            .isActive(f.getIsActive())
-                            .build());
-        }
-
-        List<PricingTableDetailResponse.FeatureGroupResponse> featureGroups = grouped.entrySet().stream()
-                .map(entry -> PricingTableDetailResponse.FeatureGroupResponse.builder()
-                        .groupName(entry.getKey())
-                        .features(entry.getValue())
-                        .build())
+    public PricingTableResponse toPublicTableResponse(PricingTable table) {
+        List<PricingPlanResponse> activePlans = planRepository
+                .findByPricingTableIdAndIsActiveTrueOrderBySortOrderAscIdAsc(table.getId())
+                .stream()
+                .map(this::toPlanResponse)
                 .collect(Collectors.toList());
 
-        Set<Long> packageIds = packages.stream().map(PricingPackage::getId).collect(Collectors.toSet());
-        Set<Long> featureIds = features.stream().map(PricingFeature::getId).collect(Collectors.toSet());
-
-        List<PricingTableDetailResponse.MatrixCellResponse> matrix = matrixEntities.stream()
-                .filter(m -> packageIds.contains(m.getPricingPackage().getId()) && featureIds.contains(m.getFeature().getId()))
-                .map(m -> PricingTableDetailResponse.MatrixCellResponse.builder()
-                        .id(m.getId())
-                        .packageId(m.getPricingPackage().getId())
-                        .featureId(m.getFeature().getId())
-                        .valueText(m.getValueText())
-                        .valueNumber(m.getValueNumber())
-                        .isIncluded(m.getIsIncluded())
-                        .sortOrder(m.getSortOrder())
-                        .build())
-                .collect(Collectors.toList());
-
-        return PricingTableDetailResponse.builder()
+        return PricingTableResponse.builder()
                 .id(table.getId())
-                .categoryId(table.getCategory().getId())
-                .categoryName(table.getCategory().getName())
-                .categorySlug(table.getCategory().getSlug())
-                .title(table.getTitle())
-                .subtitle(table.getSubtitle())
+                .code(table.getCode())
+                .name(table.getName())
+                .heading(table.getHeading())
                 .description(table.getDescription())
-                .slug(table.getSlug())
-                .status(table.getStatus())
-                .sortOrder(table.getSortOrder())
+                .isActive(table.getIsActive())
+                .planCount(activePlans.size())
+                .plans(activePlans)
                 .createdAt(table.getCreatedAt())
                 .updatedAt(table.getUpdatedAt())
-                .packages(packages.stream().map(this::toPackageResponse).collect(Collectors.toList()))
-                .featureGroups(featureGroups)
-                .matrix(matrix)
                 .build();
     }
 
-    private String resolveSlug(String requestedSlug, String fallbackSource) {
-        String raw = (requestedSlug != null && !requestedSlug.isBlank()) ? requestedSlug : fallbackSource;
-        String slug = SlugUtils.toSlug(raw);
-        if (slug.isBlank()) {
-            throw new IllegalArgumentException("Không thể tạo slug hợp lệ từ dữ liệu đã nhập.");
+    public PricingPlanResponse toPlanResponse(PricingPlan plan) {
+        List<PricingPlanResponse.PlanItemResponse> items = itemRepository
+                .findByPlanIdOrderByItemTypeAscSortOrderAscIdAsc(plan.getId())
+                .stream()
+                .map(i -> PricingPlanResponse.PlanItemResponse.builder()
+                        .id(i.getId())
+                        .itemType(i.getItemType())
+                        .content(i.getContent())
+                        .sortOrder(i.getSortOrder())
+                        .build())
+                .collect(Collectors.toList());
+
+        return PricingPlanResponse.builder()
+                .id(plan.getId())
+                .pricingTableId(plan.getPricingTable().getId())
+                .code(plan.getCode())
+                .name(plan.getName())
+                .tagline(plan.getTagline())
+                .description(plan.getDescription())
+                .badgeText(plan.getBadgeText())
+                .isFeatured(plan.getIsFeatured())
+                .priceType(plan.getPriceType())
+                .priceMin(plan.getPriceMin())
+                .priceMax(plan.getPriceMax())
+                .currency(plan.getCurrency())
+                .priceLabel(plan.getPriceLabel())
+                .deliveryText(plan.getDeliveryText())
+                .ctaLabel(plan.getCtaLabel())
+                .ctaUrl(plan.getCtaUrl())
+                .sortOrder(plan.getSortOrder())
+                .isActive(plan.getIsActive())
+                .items(items)
+                .createdAt(plan.getCreatedAt())
+                .updatedAt(plan.getUpdatedAt())
+                .build();
+    }
+
+    private String resolveCode(String requestedCode, String fallbackName) {
+        String raw = (requestedCode != null && !requestedCode.isBlank())
+                ? requestedCode.trim()
+                : SlugUtils.toSlug(fallbackName);
+        String normalized = raw.toUpperCase(Locale.ROOT)
+                .replaceAll("[^A-Z0-9]+", "_")
+                .replaceAll("^_+|_+$", "");
+        if (normalized.isBlank()) {
+            throw new IllegalArgumentException("Mã (code) không hợp lệ.");
         }
-        return slug;
+        return normalized.length() > 50 ? normalized.substring(0, 50) : normalized;
     }
 
     private String trimToNull(String value) {

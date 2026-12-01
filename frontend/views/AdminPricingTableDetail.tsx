@@ -1,278 +1,243 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from '../lib/router';
 import {
-  createPricingPackage,
-  deletePricingPackage,
+  createPricingPlan,
+  deletePricingPlan,
   getAdminPricingTableDetail,
-  saveAdminPricingMatrix,
-  updatePricingPackage
+  updatePricingPlan
 } from '../services/api';
 import Loading from '../components/Loading';
 import ToastNotify, { useToast } from '../components/ToastNotify';
 import ConfirmModal from '../components/ConfirmModal';
 
-const emptyPkgForm = {
+const emptyPlanForm = {
+  code: '',
   name: '',
-  slug: '',
-  shortDescription: '',
+  tagline: '',
   description: '',
+  badgeText: '',
+  isFeatured: false,
   priceType: 'from',
   priceMin: '',
   priceMax: '',
-  priceLabel: '',
   currency: 'VND',
-  duration: '',
-  buttonText: 'Tư vấn ngay',
-  buttonUrl: '',
-  isFeatured: false,
+  priceLabel: '',
+  deliveryText: '',
+  ctaLabel: '',
+  ctaUrl: '',
+  sortOrder: 0,
   isActive: true,
-  sortOrder: 0
+  features: [''],
+  bonuses: ['']
 };
 
-type MatrixState = Record<
-  string,
-  {
-    packageId: number;
-    featureId: number;
-    isIncluded: boolean;
-    valueText: string;
-    valueNumber: string;
-    sortOrder: number;
-    dirty?: boolean;
-  }
->;
+function formatVnd(amount: number | null | undefined, currency = 'VND') {
+  if (amount == null) return '';
+  const num = new Intl.NumberFormat('vi-VN').format(Number(amount));
+  return currency === 'VND' ? `${num}đ` : `${num} ${currency}`;
+}
 
-function formatPricePreview(pkg: any) {
-  if (pkg.priceLabel) return pkg.priceLabel;
-  if (pkg.priceType === 'contact') return 'Liên hệ';
-  const fmt = (val: any) =>
-    val !== null && val !== undefined && val !== ''
-      ? new Intl.NumberFormat('vi-VN').format(Number(val)) + ' ' + (pkg.currency || 'VND')
-      : '';
-  if (pkg.priceType === 'from') return `Từ ${fmt(pkg.priceMin)}`;
-  if (pkg.priceType === 'range') return `${fmt(pkg.priceMin)} - ${fmt(pkg.priceMax)}`;
-  return fmt(pkg.priceMin) || 'Liên hệ';
+function formatPlanPrice(plan: any) {
+  if (plan.priceType === 'contact') {
+    return plan.priceLabel || 'Liên hệ báo giá';
+  }
+  const cur = plan.currency || 'VND';
+  if (plan.priceType === 'from') {
+    return `Từ ${formatVnd(plan.priceMin, cur)}`;
+  }
+  if (plan.priceType === 'range') {
+    return `${formatVnd(plan.priceMin, cur)} – ${formatVnd(plan.priceMax, cur)}`;
+  }
+  return formatVnd(plan.priceMin, cur) || plan.priceLabel || 'Liên hệ';
 }
 
 function AdminPricingTableDetail() {
   const { id } = useParams<{ id: string }>();
   const tableId = Number(id);
 
-  const [detail, setDetail] = useState<any>(null);
+  const [table, setTable] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'packages' | 'matrix'>('packages');
 
-  // Package Modal
-  const [pkgModalOpen, setPkgModalOpen] = useState(false);
-  const [editingPkgId, setEditingPkgId] = useState<number | null>(null);
-  const [pkgForm, setPkgForm] = useState<any>(emptyPkgForm);
-  const [savingPkg, setSavingPkg] = useState(false);
-  const [pkgToDelete, setPkgToDelete] = useState<any>(null);
-  const [isDeletingPkg, setIsDeletingPkg] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingPlanId, setEditingPlanId] = useState<number | null>(null);
+  const [form, setForm] = useState<any>(emptyPlanForm);
+  const [saving, setSaving] = useState(false);
 
-  // Matrix state
-  const [matrixMap, setMatrixMap] = useState<MatrixState>({});
-  const [savingMatrix, setSavingMatrix] = useState(false);
-  const [matrixFilter, setMatrixFilter] = useState('');
+  const [planToDelete, setPlanToDelete] = useState<any>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const { notify, showNotify, closeNotify } = useToast();
 
-  const buildMatrixMap = (data: any): MatrixState => {
-    const map: MatrixState = {};
-    (data?.matrix || []).forEach((cell: any) => {
-      const key = `${cell.packageId}_${cell.featureId}`;
-      map[key] = {
-        packageId: cell.packageId,
-        featureId: cell.featureId,
-        isIncluded: !!cell.isIncluded,
-        valueText: cell.valueText || '',
-        valueNumber:
-          cell.valueNumber !== null && cell.valueNumber !== undefined
-            ? String(cell.valueNumber)
-            : '',
-        sortOrder: cell.sortOrder ?? 0
-      };
-    });
-    return map;
-  };
-
-  const loadDetail = async () => {
+  const loadDetail = () => {
     if (!tableId) return;
     setLoading(true);
-    try {
-      const res = await getAdminPricingTableDetail(tableId);
-      setDetail(res.data);
-      setMatrixMap(buildMatrixMap(res.data));
-    } catch (err: any) {
-      showNotify(err.response?.data?.message || 'Không thể tải chi tiết bảng giá.', 'error');
-    } finally {
-      setLoading(false);
-    }
+    getAdminPricingTableDetail(tableId)
+      .then((res) => setTable(res.data))
+      .catch((err: any) =>
+        showNotify(err.response?.data?.message || 'Không thể tải chi tiết bảng giá.', 'error')
+      )
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
     if (tableId) loadDetail();
   }, [tableId]);
 
-  const packages = detail?.packages || [];
-  const featureGroups = detail?.featureGroups || [];
+  const plans = table?.plans || [];
 
-  const filteredFeatureGroups = useMemo(() => {
-    const q = matrixFilter.trim().toLowerCase();
-    if (!q) return featureGroups;
-    return featureGroups
-      .map((g: any) => ({
-        ...g,
-        features: (g.features || []).filter(
-          (f: any) =>
-            (f.name || '').toLowerCase().includes(q) ||
-            (g.groupName || '').toLowerCase().includes(q)
-        )
-      }))
-      .filter((g: any) => g.features.length > 0);
-  }, [featureGroups, matrixFilter]);
-
-  // ================= PACKAGE HANDLERS =================
-
-  const openCreatePkg = () => {
-    setEditingPkgId(null);
-    setPkgForm({
-      ...emptyPkgForm,
-      sortOrder: packages.length + 1
+  const openCreateModal = () => {
+    setEditingPlanId(null);
+    setForm({
+      ...emptyPlanForm,
+      sortOrder: plans.length + 1,
+      features: [''],
+      bonuses: ['']
     });
-    setPkgModalOpen(true);
+    setModalOpen(true);
   };
 
-  const openEditPkg = (pkg: any) => {
-    setEditingPkgId(pkg.id);
-    setPkgForm({
-      name: pkg.name || '',
-      slug: pkg.slug || '',
-      shortDescription: pkg.shortDescription || '',
-      description: pkg.description || '',
-      priceType: pkg.priceType || 'fixed',
-      priceMin: pkg.priceMin !== null && pkg.priceMin !== undefined ? String(pkg.priceMin) : '',
-      priceMax: pkg.priceMax !== null && pkg.priceMax !== undefined ? String(pkg.priceMax) : '',
-      priceLabel: pkg.priceLabel || '',
-      currency: pkg.currency || 'VND',
-      duration: pkg.duration || '',
-      buttonText: pkg.buttonText || 'Liên hệ',
-      buttonUrl: pkg.buttonUrl || '',
-      isFeatured: !!pkg.isFeatured,
-      isActive: pkg.isActive !== false,
-      sortOrder: pkg.sortOrder ?? 0
+  const openEditModal = (plan: any) => {
+    setEditingPlanId(plan.id);
+    const featureList = (plan.items || [])
+      .filter((i: any) => i.itemType === 'feature')
+      .map((i: any) => i.content);
+    const bonusList = (plan.items || [])
+      .filter((i: any) => i.itemType === 'bonus')
+      .map((i: any) => i.content);
+
+    setForm({
+      code: plan.code || '',
+      name: plan.name || '',
+      tagline: plan.tagline || '',
+      description: plan.description || '',
+      badgeText: plan.badgeText || '',
+      isFeatured: !!plan.isFeatured,
+      priceType: plan.priceType || 'from',
+      priceMin: plan.priceMin != null ? String(plan.priceMin) : '',
+      priceMax: plan.priceMax != null ? String(plan.priceMax) : '',
+      currency: plan.currency || 'VND',
+      priceLabel: plan.priceLabel || '',
+      deliveryText: plan.deliveryText || '',
+      ctaLabel: plan.ctaLabel || '',
+      ctaUrl: plan.ctaUrl || '',
+      sortOrder: plan.sortOrder ?? 0,
+      isActive: plan.isActive !== false,
+      features: featureList.length > 0 ? featureList : [''],
+      bonuses: bonusList.length > 0 ? bonusList : ['']
     });
-    setPkgModalOpen(true);
+    setModalOpen(true);
   };
 
-  const handlePkgSubmit = async (e: React.FormEvent) => {
+  const updateListField = (field: 'features' | 'bonuses', idx: number, value: string) => {
+    setForm((prev: any) => {
+      const next = [...prev[field]];
+      next[idx] = value;
+      return { ...prev, [field]: next };
+    });
+  };
+
+  const addListRow = (field: 'features' | 'bonuses') => {
+    setForm((prev: any) => ({ ...prev, [field]: [...prev[field], ''] }));
+  };
+
+  const removeListRow = (field: 'features' | 'bonuses', idx: number) => {
+    setForm((prev: any) => {
+      const next = prev[field].filter((_: any, i: number) => i !== idx);
+      return { ...prev, [field]: next.length > 0 ? next : [''] };
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pkgForm.name.trim()) {
-      showNotify('Vui lòng nhập tên gói dịch vụ.', 'error');
+    if (!form.name.trim()) {
+      showNotify('Vui lòng nhập tên gói.', 'error');
       return;
     }
+    if ((form.priceType === 'from' || form.priceType === 'fixed') && form.priceMin === '') {
+      showNotify('Vui lòng nhập giá (price_min).', 'error');
+      return;
+    }
+    if (form.priceType === 'range') {
+      if (form.priceMin === '' || form.priceMax === '') {
+        showNotify('Kiểu khoảng giá (range) cần nhập cả giá tối thiểu và giá tối đa.', 'error');
+        return;
+      }
+      if (Number(form.priceMax) < Number(form.priceMin)) {
+        showNotify('Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu.', 'error');
+        return;
+      }
+    }
 
-    setSavingPkg(true);
+    const items = [
+      ...(form.features || [])
+        .map((c: string) => c.trim())
+        .filter((c: string) => c.length > 0)
+        .map((content: string, idx: number) => ({
+          itemType: 'feature',
+          content,
+          sortOrder: idx + 1
+        })),
+      ...(form.bonuses || [])
+        .map((c: string) => c.trim())
+        .filter((c: string) => c.length > 0)
+        .map((content: string, idx: number) => ({
+          itemType: 'bonus',
+          content,
+          sortOrder: idx + 1
+        }))
+    ];
+
+    setSaving(true);
     const payload = {
       pricingTableId: tableId,
-      name: pkgForm.name.trim(),
-      slug: pkgForm.slug.trim() || null,
-      shortDescription: pkgForm.shortDescription.trim() || null,
-      description: pkgForm.description.trim() || null,
-      priceType: pkgForm.priceType,
-      priceMin: pkgForm.priceMin !== '' ? Number(pkgForm.priceMin) : null,
-      priceMax: pkgForm.priceMax !== '' ? Number(pkgForm.priceMax) : null,
-      priceLabel: pkgForm.priceLabel.trim() || null,
-      currency: pkgForm.currency.trim() || 'VND',
-      duration: pkgForm.duration.trim() || null,
-      buttonText: pkgForm.buttonText.trim() || 'Liên hệ',
-      buttonUrl: pkgForm.buttonUrl.trim() || null,
-      isFeatured: !!pkgForm.isFeatured,
-      isActive: !!pkgForm.isActive,
-      sortOrder: Number(pkgForm.sortOrder) || 0
+      code: form.code.trim() || null,
+      name: form.name.trim(),
+      tagline: form.tagline.trim() || null,
+      description: form.description.trim() || null,
+      badgeText: form.badgeText.trim() || null,
+      isFeatured: !!form.isFeatured,
+      priceType: form.priceType,
+      priceMin: form.priceType !== 'contact' && form.priceMin !== '' ? Number(form.priceMin) : null,
+      priceMax: form.priceType === 'range' && form.priceMax !== '' ? Number(form.priceMax) : null,
+      currency: (form.currency || 'VND').trim().toUpperCase().slice(0, 3),
+      priceLabel: form.priceLabel.trim() || null,
+      deliveryText: form.deliveryText.trim() || null,
+      ctaLabel: form.ctaLabel.trim() || null,
+      ctaUrl: form.ctaUrl.trim() || null,
+      sortOrder: Number(form.sortOrder) || 0,
+      isActive: !!form.isActive,
+      items
     };
 
     try {
-      if (editingPkgId) {
-        await updatePricingPackage(editingPkgId, payload);
+      if (editingPlanId) {
+        await updatePricingPlan(editingPlanId, payload);
         showNotify('Cập nhật gói dịch vụ thành công!');
       } else {
-        await createPricingPackage(payload);
+        await createPricingPlan(payload);
         showNotify('Thêm gói dịch vụ mới thành công!');
       }
-      setPkgModalOpen(false);
+      setModalOpen(false);
       loadDetail();
     } catch (err: any) {
-      showNotify(err.response?.data?.message || 'Có lỗi khi lưu gói dịch vụ.', 'error');
+      showNotify(err.response?.data?.message || 'Có lỗi xảy ra khi lưu gói.', 'error');
     } finally {
-      setSavingPkg(false);
+      setSaving(false);
     }
   };
 
-  const handleDeletePkgConfirm = async () => {
-    if (!pkgToDelete) return;
-    setIsDeletingPkg(true);
+  const handleDeleteConfirm = async () => {
+    if (!planToDelete) return;
+    setIsDeleting(true);
     try {
-      await deletePricingPackage(pkgToDelete.id);
+      await deletePricingPlan(planToDelete.id);
       showNotify('Đã xóa gói dịch vụ!');
-      setPkgToDelete(null);
+      setPlanToDelete(null);
       loadDetail();
     } catch (err: any) {
       showNotify(err.response?.data?.message || 'Không thể xóa gói dịch vụ.', 'error');
     } finally {
-      setIsDeletingPkg(false);
-    }
-  };
-
-  // ================= MATRIX HANDLERS =================
-
-  const updateCell = (
-    packageId: number,
-    featureId: number,
-    featureSortOrder: number,
-    patch: Partial<{ isIncluded: boolean; valueText: string; valueNumber: string }>
-  ) => {
-    const key = `${packageId}_${featureId}`;
-    setMatrixMap((prev) => {
-      const existing = prev[key] || {
-        packageId,
-        featureId,
-        isIncluded: false,
-        valueText: '',
-        valueNumber: '',
-        sortOrder: featureSortOrder || 0
-      };
-      return {
-        ...prev,
-        [key]: {
-          ...existing,
-          ...patch,
-          dirty: true
-        }
-      };
-    });
-  };
-
-  const handleSaveMatrix = async () => {
-    setSavingMatrix(true);
-    try {
-      const cells = Object.values(matrixMap).map((cell) => ({
-        packageId: cell.packageId,
-        featureId: cell.featureId,
-        isIncluded: cell.isIncluded,
-        valueText: cell.valueText.trim() || null,
-        valueNumber: cell.valueNumber !== '' ? Number(cell.valueNumber) : null,
-        sortOrder: cell.sortOrder ?? 0,
-        remove: false
-      }));
-      const res = await saveAdminPricingMatrix(tableId, cells);
-      setDetail(res.data);
-      setMatrixMap(buildMatrixMap(res.data));
-      showNotify('Đã lưu ma trận tính năng thành công!');
-    } catch (err: any) {
-      showNotify(err.response?.data?.message || 'Không thể lưu ma trận tính năng.', 'error');
-    } finally {
-      setSavingMatrix(false);
+      setIsDeleting(false);
     }
   };
 
@@ -284,7 +249,7 @@ function AdminPricingTableDetail() {
     );
   }
 
-  if (!detail) {
+  if (!table) {
     return (
       <div className="rounded-[10px] border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] p-8 text-center">
         <p className="text-gray-500 mb-4">Không tìm thấy bảng giá yêu cầu.</p>
@@ -307,11 +272,14 @@ function AdminPricingTableDetail() {
               Bảng giá
             </Link>
             <span>/</span>
-            <span className="text-primary font-medium">{detail.categoryName}</span>
+            <span className="font-mono text-primary font-semibold">{table.code}</span>
           </div>
-          <h2 className="text-2xl font-bold text-[#111928] dark:text-white mb-1">{detail.title}</h2>
-          {detail.subtitle && (
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-0">{detail.subtitle}</p>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white mb-1">{table.name}</h2>
+          {table.heading && (
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-0.5">{table.heading}</p>
+          )}
+          {table.description && (
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-0">{table.description}</p>
           )}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -319,11 +287,11 @@ function AdminPricingTableDetail() {
             to="/admin/pricing"
             className="rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] px-3.5 py-2 text-sm font-medium text-[#111928] dark:text-white hover:bg-gray-50 dark:hover:bg-[#1F2A37] no-underline"
           >
-            ← Quay lại
+            ← Danh sách bảng giá
           </Link>
           <button
             type="button"
-            onClick={openCreatePkg}
+            onClick={openCreateModal}
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 shadow-sm"
           >
             + Thêm gói dịch vụ
@@ -331,324 +299,164 @@ function AdminPricingTableDetail() {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="border-b border-[#E6EBF1] dark:border-[#27303E] flex gap-6">
-        <button
-          type="button"
-          onClick={() => setActiveTab('packages')}
-          className={`pb-3 text-sm font-semibold border-b-2 transition-colors ${
-            activeTab === 'packages'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 hover:text-[#111928] dark:hover:text-white'
-          }`}
-        >
-          Các gói dịch vụ ({packages.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('matrix')}
-          className={`pb-3 text-sm font-semibold border-b-2 transition-colors ${
-            activeTab === 'matrix'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 hover:text-[#111928] dark:hover:text-white'
-          }`}
-        >
-          Ma trận so sánh tính năng
-        </button>
-      </div>
+      {/* Plans Grid */}
+      {plans.length === 0 ? (
+        <div className="rounded-[10px] border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] p-12 text-center">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+            Bảng giá này chưa có gói dịch vụ nào.
+          </p>
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
+          >
+            + Thêm gói đầu tiên
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {plans.map((plan: any) => {
+            const features = (plan.items || []).filter((i: any) => i.itemType === 'feature');
+            const bonuses = (plan.items || []).filter((i: any) => i.itemType === 'bonus');
 
-      {/* TAB 1: PACKAGES */}
-      {activeTab === 'packages' && (
-        <div>
-          {packages.length === 0 ? (
-            <div className="rounded-[10px] border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] p-12 text-center">
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-                Bảng giá này chưa có gói dịch vụ nào.
-              </p>
-              <button
-                type="button"
-                onClick={openCreatePkg}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
+            return (
+              <div
+                key={plan.id}
+                className={`rounded-xl border p-6 bg-white dark:bg-[#122031] shadow-sm flex flex-col justify-between ${
+                  plan.isFeatured
+                    ? 'border-primary ring-1 ring-primary/30'
+                    : 'border-[#E6EBF1] dark:border-[#27303E]'
+                }`}
               >
-                + Thêm gói đầu tiên
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-              {packages.map((pkg: any) => (
-                <div
-                  key={pkg.id}
-                  className={`relative rounded-xl border p-6 bg-white dark:bg-[#122031] shadow-sm flex flex-col justify-between ${
-                    pkg.isFeatured
-                      ? 'border-primary ring-1 ring-primary/30'
-                      : 'border-[#E6EBF1] dark:border-[#27303E]'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <div>
-                        <h3 className="text-lg font-bold text-[#111928] dark:text-white mb-0.5">
-                          {pkg.name}
-                        </h3>
-                        <span className="text-xs text-gray-400">#{pkg.sortOrder} · {pkg.slug}</span>
+                <div>
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div>
+                      <div className="text-[11px] font-mono text-gray-400">
+                        #{plan.sortOrder} · {plan.code}
                       </div>
-                      <div className="flex flex-wrap gap-1 justify-end">
-                        {pkg.isFeatured && (
-                          <span className="rounded-full bg-amber-100 dark:bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                            Nổi bật
-                          </span>
-                        )}
-                        {!pkg.isActive && (
-                          <span className="rounded-full bg-gray-100 dark:bg-gray-700 px-2.5 py-0.5 text-[11px] font-medium text-gray-600 dark:text-gray-300">
-                            Đang ẩn
-                          </span>
-                        )}
-                      </div>
+                      <h3 className="text-lg font-bold text-[#111928] dark:text-white mb-0.5">
+                        {plan.name}
+                      </h3>
+                      {plan.tagline && (
+                        <div className="text-xs text-primary font-medium">{plan.tagline}</div>
+                      )}
                     </div>
-
-                    {pkg.shortDescription && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-                        {pkg.shortDescription}
-                      </p>
-                    )}
-
-                    <div className="rounded-lg bg-[#F7F9FC] dark:bg-[#1F2A37] p-3.5 mb-4">
-                      <div className="text-xl font-extrabold text-primary">
-                        {formatPricePreview(pkg)}
-                      </div>
-                      <div className="mt-1 flex flex-wrap gap-3 text-xs text-gray-500 dark:text-gray-400">
-                        <span>Loại: <strong>{pkg.priceType}</strong></span>
-                        {pkg.duration && <span>Thời gian: <strong>{pkg.duration}</strong></span>}
-                      </div>
-                    </div>
-
-                    <div className="text-xs text-gray-500 dark:text-gray-400 space-y-1">
-                      <div>
-                        Nút CTA: <strong className="text-[#111928] dark:text-white">{pkg.buttonText || 'Liên hệ'}</strong>
-                      </div>
-                      {pkg.buttonUrl && (
-                        <div className="truncate">Link: {pkg.buttonUrl}</div>
+                    <div className="flex flex-wrap gap-1 justify-end">
+                      {(plan.badgeText || plan.isFeatured) && (
+                        <span className="rounded-full bg-amber-100 dark:bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                          {plan.badgeText || 'Nổi bật'}
+                        </span>
+                      )}
+                      {!plan.isActive && (
+                        <span className="rounded-full bg-gray-100 dark:bg-gray-700 px-2.5 py-0.5 text-[11px] font-medium text-gray-600 dark:text-gray-300">
+                          Đang ẩn
+                        </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-[#E6EBF1] dark:border-[#27303E] flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => openEditPkg(pkg)}
-                      className="rounded-md border border-[#E6EBF1] dark:border-[#27303E] px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/5"
-                    >
-                      Chỉnh sửa
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPkgToDelete(pkg)}
-                      className="rounded-md border border-red-200 dark:border-red-900/50 px-3 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
-                    >
-                      Xóa
-                    </button>
+                  {plan.description && (
+                    <p className="text-xs text-gray-500 dark:text-gray-400 my-2.5 leading-relaxed">
+                      {plan.description}
+                    </p>
+                  )}
+
+                  <div className="rounded-lg bg-[#F7F9FC] dark:bg-[#1F2A37] p-3.5 my-3">
+                    <div className="text-xl font-extrabold text-primary">
+                      {formatPlanPrice(plan)}
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-3 text-xs text-gray-500 dark:text-gray-400">
+                      <span>Kiểu: <strong>{plan.priceType}</strong></span>
+                      {plan.deliveryText && <span>⏱ {plan.deliveryText}</span>}
+                    </div>
                   </div>
+
+                  {features.length > 0 && (
+                    <div className="mt-3">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
+                        Hạng mục bao gồm ({features.length})
+                      </div>
+                      <ul className="space-y-1 pl-0 list-none m-0">
+                        {features.map((item: any) => (
+                          <li
+                            key={item.id}
+                            className="text-xs text-gray-700 dark:text-gray-300 flex items-start gap-1.5"
+                          >
+                            <span className="text-emerald-500 font-bold">✓</span>
+                            <span>{item.content}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {bonuses.length > 0 && (
+                    <div className="mt-3 pt-2.5 border-t border-dashed border-[#E6EBF1] dark:border-[#27303E]">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1.5">
+                        Quà tặng / Ưu đãi ({bonuses.length})
+                      </div>
+                      <ul className="space-y-1 pl-0 list-none m-0">
+                        {bonuses.map((item: any) => (
+                          <li
+                            key={item.id}
+                            className="text-xs text-gray-700 dark:text-gray-300 flex items-start gap-1.5"
+                          >
+                            <span className="text-amber-500">🎁</span>
+                            <span>{item.content}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {(plan.ctaLabel || plan.ctaUrl) && (
+                    <div className="mt-3 pt-2.5 border-t border-[#E6EBF1] dark:border-[#27303E] text-xs text-gray-500 dark:text-gray-400">
+                      CTA: <strong className="text-[#111928] dark:text-white">{plan.ctaLabel || '—'}</strong>
+                      {plan.ctaUrl && <span className="ml-1 text-primary">({plan.ctaUrl})</span>}
+                    </div>
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
+
+                <div className="mt-5 pt-4 border-t border-[#E6EBF1] dark:border-[#27303E] flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(plan)}
+                    className="rounded-md border border-[#E6EBF1] dark:border-[#27303E] px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/5"
+                  >
+                    Chỉnh sửa
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPlanToDelete(plan)}
+                    className="rounded-md border border-red-200 dark:border-red-900/50 px-3 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
-      {/* TAB 2: FEATURE MATRIX */}
-      {activeTab === 'matrix' && (
-        <div className="rounded-[10px] border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-[#E6EBF1] dark:border-[#27303E] flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <input
-                type="text"
-                value={matrixFilter}
-                onChange={(e) => setMatrixFilter(e.target.value)}
-                placeholder="Lọc tính năng hoặc nhóm..."
-                className="w-60 rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-[#F7F9FC] dark:bg-[#1F2A37] px-3 py-1.5 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-              />
-              <Link
-                to="/admin/pricing/features"
-                className="text-xs font-medium text-primary hover:underline no-underline"
-              >
-                + Quản lý thư viện tính năng
-              </Link>
-            </div>
-            <button
-              type="button"
-              disabled={savingMatrix || packages.length === 0}
-              onClick={handleSaveMatrix}
-              className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50 shadow-sm"
-            >
-              {savingMatrix ? 'Đang lưu...' : 'Lưu ma trận tính năng'}
-            </button>
-          </div>
-
-          {packages.length === 0 ? (
-            <div className="p-10 text-center text-sm text-gray-500">
-              Vui lòng thêm ít nhất 1 gói dịch vụ ở tab "Các gói dịch vụ" trước khi cấu hình ma trận.
-            </div>
-          ) : filteredFeatureGroups.length === 0 ? (
-            <div className="p-10 text-center text-sm text-gray-500">
-              Chưa có tính năng nào trong thư viện.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[760px]">
-                <thead>
-                  <tr className="bg-[#F7F9FC] dark:bg-[#1F2A37] border-b border-[#E6EBF1] dark:border-[#27303E]">
-                    <th className="py-3.5 px-4 text-xs font-bold uppercase text-gray-500 dark:text-gray-300 w-72">
-                      Tính năng so sánh
-                    </th>
-                    {packages.map((pkg: any) => (
-                      <th
-                        key={pkg.id}
-                        className="py-3.5 px-4 text-center text-sm font-bold text-[#111928] dark:text-white border-l border-[#E6EBF1] dark:border-[#27303E]"
-                      >
-                        <div>{pkg.name}</div>
-                        <div className="text-[11px] font-normal text-primary">
-                          {formatPricePreview(pkg)}
-                        </div>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E6EBF1] dark:divide-[#27303E] text-sm">
-                  {filteredFeatureGroups.map((group: any) => (
-                    <>
-                      <tr
-                        key={`grp_${group.groupName}`}
-                        className="bg-primary/[0.04] dark:bg-primary/10"
-                      >
-                        <td
-                          colSpan={packages.length + 1}
-                          className="py-2.5 px-4 text-xs font-bold uppercase tracking-wider text-primary"
-                        >
-                          {group.groupName}
-                        </td>
-                      </tr>
-                      {(group.features || []).map((feature: any) => (
-                        <tr
-                          key={feature.id}
-                          className="hover:bg-gray-50/60 dark:hover:bg-[#1F2A37]/30"
-                        >
-                          <td className="py-3 px-4 align-top">
-                            <div className="font-medium text-[#111928] dark:text-white">
-                              {feature.name}
-                            </div>
-                            <div className="text-[11px] text-gray-400">
-                              Kiểu: {feature.valueType}
-                              {feature.description ? ` · ${feature.description}` : ''}
-                            </div>
-                          </td>
-                          {packages.map((pkg: any) => {
-                            const key = `${pkg.id}_${feature.id}`;
-                            const cell = matrixMap[key] || {
-                              packageId: pkg.id,
-                              featureId: feature.id,
-                              isIncluded: false,
-                              valueText: '',
-                              valueNumber: '',
-                              sortOrder: feature.sortOrder ?? 0
-                            };
-                            return (
-                              <td
-                                key={key}
-                                className="py-3 px-3 border-l border-[#E6EBF1] dark:border-[#27303E] align-top"
-                              >
-                                <div className="flex flex-col gap-2">
-                                  <label className="inline-flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300 cursor-pointer">
-                                    <input
-                                      type="checkbox"
-                                      checked={cell.isIncluded}
-                                      onChange={(e) =>
-                                        updateCell(pkg.id, feature.id, feature.sortOrder, {
-                                          isIncluded: e.target.checked
-                                        })
-                                      }
-                                      className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-                                    />
-                                    <span>{cell.isIncluded ? 'Có bao gồm' : 'Không'}</span>
-                                  </label>
-
-                                  {feature.valueType === 'number' ? (
-                                    <input
-                                      type="number"
-                                      step="any"
-                                      value={cell.valueNumber}
-                                      onChange={(e) =>
-                                        updateCell(pkg.id, feature.id, feature.sortOrder, {
-                                          valueNumber: e.target.value,
-                                          isIncluded: e.target.value !== '' ? true : cell.isIncluded
-                                        })
-                                      }
-                                      placeholder="Nhập số..."
-                                      className="w-full rounded border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-2.5 py-1 text-xs text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                                    />
-                                  ) : (
-                                    <input
-                                      type="text"
-                                      value={cell.valueText}
-                                      onChange={(e) =>
-                                        updateCell(pkg.id, feature.id, feature.sortOrder, {
-                                          valueText: e.target.value,
-                                          isIncluded: e.target.value.trim() ? true : cell.isIncluded
-                                        })
-                                      }
-                                      placeholder={
-                                        feature.valueType === 'boolean'
-                                          ? 'Nhãn tùy chọn (VD: Có)...'
-                                          : 'Nhập giá trị hiển thị...'
-                                      }
-                                      className="w-full rounded border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-2.5 py-1 text-xs text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                                    />
-                                  )}
-                                </div>
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      ))}
-                    </>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {packages.length > 0 && filteredFeatureGroups.length > 0 && (
-            <div className="p-4 border-t border-[#E6EBF1] dark:border-[#27303E] flex justify-end">
-              <button
-                type="button"
-                disabled={savingMatrix}
-                onClick={handleSaveMatrix}
-                className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
-              >
-                {savingMatrix ? 'Đang lưu...' : 'Lưu ma trận tính năng'}
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Modal thêm/sửa gói */}
-      {pkgModalOpen && (
+      {/* Modal thêm / sửa gói */}
+      {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-xl border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-xl my-8">
+          <div className="w-full max-w-3xl rounded-xl border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-xl my-8">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#E6EBF1] dark:border-[#27303E]">
               <h3 className="text-lg font-bold text-[#111928] dark:text-white mb-0">
-                {editingPkgId ? 'Chỉnh sửa gói dịch vụ' : 'Thêm gói dịch vụ mới'}
+                {editingPlanId ? 'Chỉnh sửa gói dịch vụ' : 'Thêm gói dịch vụ mới'}
               </h3>
               <button
                 type="button"
-                onClick={() => setPkgModalOpen(false)}
+                onClick={() => setModalOpen(false)}
                 className="text-gray-400 hover:text-gray-600 text-lg"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handlePkgSubmit} className="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+            <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -656,117 +464,23 @@ function AdminPricingTableDetail() {
                   </label>
                   <input
                     type="text"
-                    value={pkgForm.name}
-                    onChange={(e) => setPkgForm({ ...pkgForm, name: e.target.value })}
-                    placeholder="VD: Website doanh nghiệp"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="VD: Website cơ bản"
                     className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
                     required
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Slug (tự tạo nếu để trống)
+                    Mã gói (code)
                   </label>
                   <input
                     type="text"
-                    value={pkgForm.slug}
-                    onChange={(e) => setPkgForm({ ...pkgForm, slug: e.target.value })}
-                    placeholder="website-doanh-nghiep"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Mô tả ngắn
-                </label>
-                <input
-                  type="text"
-                  value={pkgForm.shortDescription}
-                  onChange={(e) => setPkgForm({ ...pkgForm, shortDescription: e.target.value })}
-                  placeholder="Phù hợp cá nhân và doanh nghiệp nhỏ..."
-                  className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Kiểu giá
-                  </label>
-                  <select
-                    value={pkgForm.priceType}
-                    onChange={(e) => setPkgForm({ ...pkgForm, priceType: e.target.value })}
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  >
-                    <option value="fixed">Cố định (fixed)</option>
-                    <option value="from">Giá từ (from)</option>
-                    <option value="range">Khoảng giá (range)</option>
-                    <option value="contact">Liên hệ (contact)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Giá tối thiểu / cố định
-                  </label>
-                  <input
-                    type="number"
-                    value={pkgForm.priceMin}
-                    onChange={(e) => setPkgForm({ ...pkgForm, priceMin: e.target.value })}
-                    placeholder="5000000"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Giá tối đa (nếu range)
-                  </label>
-                  <input
-                    type="number"
-                    value={pkgForm.priceMax}
-                    onChange={(e) => setPkgForm({ ...pkgForm, priceMax: e.target.value })}
-                    placeholder="15000000"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Nhãn giá hiển thị
-                  </label>
-                  <input
-                    type="text"
-                    value={pkgForm.priceLabel}
-                    onChange={(e) => setPkgForm({ ...pkgForm, priceLabel: e.target.value })}
-                    placeholder="VD: Từ 5 triệu / Liên hệ"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Tiền tệ
-                  </label>
-                  <input
-                    type="text"
-                    value={pkgForm.currency}
-                    onChange={(e) => setPkgForm({ ...pkgForm, currency: e.target.value })}
-                    placeholder="VND"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Thời gian thực hiện
-                  </label>
-                  <input
-                    type="text"
-                    value={pkgForm.duration}
-                    onChange={(e) => setPkgForm({ ...pkgForm, duration: e.target.value })}
-                    placeholder="VD: 5-7 ngày"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                    value={form.code}
+                    onChange={(e) => setForm({ ...form, code: e.target.value })}
+                    placeholder="VD: BASIC, BUSINESS (tự tạo nếu trống)"
+                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm font-mono text-[#111928] dark:text-white focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
@@ -774,25 +488,25 @@ function AdminPricingTableDetail() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Chữ trên nút CTA
+                    Dòng định hướng (tagline)
                   </label>
                   <input
                     type="text"
-                    value={pkgForm.buttonText}
-                    onChange={(e) => setPkgForm({ ...pkgForm, buttonText: e.target.value })}
-                    placeholder="Tư vấn ngay"
+                    value={form.tagline}
+                    onChange={(e) => setForm({ ...form, tagline: e.target.value })}
+                    placeholder="VD: Lên sóng nhanh trên mẫu có sẵn"
                     className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Đường dẫn nút CTA (mặc định /contact)
+                    Nhãn nổi bật (badge_text)
                   </label>
                   <input
                     type="text"
-                    value={pkgForm.buttonUrl}
-                    onChange={(e) => setPkgForm({ ...pkgForm, buttonUrl: e.target.value })}
-                    placeholder="/contact hoặc https://..."
+                    value={form.badgeText}
+                    onChange={(e) => setForm({ ...form, badgeText: e.target.value })}
+                    placeholder="VD: Được chọn nhiều nhất"
                     className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
                   />
                 </div>
@@ -800,62 +514,251 @@ function AdminPricingTableDetail() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Mô tả chi tiết
+                  Mô tả ("Phù hợp với...")
                 </label>
                 <textarea
                   rows={2}
-                  value={pkgForm.description}
-                  onChange={(e) => setPkgForm({ ...pkgForm, description: e.target.value })}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
                   className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
                 />
               </div>
 
+              {/* Giá */}
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Kiểu giá
+                  </label>
+                  <select
+                    value={form.priceType}
+                    onChange={(e) => setForm({ ...form, priceType: e.target.value })}
+                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                  >
+                    <option value="from">Giá từ (from)</option>
+                    <option value="fixed">Cố định (fixed)</option>
+                    <option value="range">Khoảng giá (range)</option>
+                    <option value="contact">Liên hệ (contact)</option>
+                  </select>
+                </div>
+
+                {form.priceType !== 'contact' ? (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        {form.priceType === 'range' ? 'Giá từ (price_min) *' : 'Giá (price_min) *'}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={form.priceMin}
+                        onChange={(e) => setForm({ ...form, priceMin: e.target.value })}
+                        placeholder="4900000"
+                        className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        Giá đến (price_max)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        disabled={form.priceType !== 'range'}
+                        value={form.priceMax}
+                        onChange={(e) => setForm({ ...form, priceMax: e.target.value })}
+                        placeholder={form.priceType === 'range' ? '35000000' : 'Chỉ dùng khi range'}
+                        className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white disabled:opacity-50 focus:border-primary focus:outline-none"
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className="sm:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Nhãn thay thế giá (price_label)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.priceLabel}
+                      onChange={(e) => setForm({ ...form, priceLabel: e.target.value })}
+                      placeholder="VD: Liên hệ báo giá"
+                      className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Tiền tệ
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={3}
+                    value={form.currency}
+                    onChange={(e) => setForm({ ...form, currency: e.target.value })}
+                    placeholder="VND"
+                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm uppercase text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Thời gian bàn giao (delivery_text)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.deliveryText}
+                    onChange={(e) => setForm({ ...form, deliveryText: e.target.value })}
+                    placeholder="VD: Lên sóng sau 5–7 ngày"
+                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Nút CTA (cta_label)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.ctaLabel}
+                    onChange={(e) => setForm({ ...form, ctaLabel: e.target.value })}
+                    placeholder="VD: Chọn mẫu & bắt đầu"
+                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Link CTA (cta_url)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.ctaUrl}
+                    onChange={(e) => setForm({ ...form, ctaUrl: e.target.value })}
+                    placeholder="VD: /contact hoặc #form-contact"
+                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Bullet items: feature & bonus */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Features */}
+                <div className="rounded-lg border border-[#E6EBF1] dark:border-[#27303E] p-3.5 bg-[#F7F9FC]/60 dark:bg-[#1F2A37]/40 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">
+                      ✓ Hạng mục bao gồm (feature)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => addListRow('features')}
+                      className="text-xs font-semibold text-primary hover:underline"
+                    >
+                      + Thêm
+                    </button>
+                  </div>
+                  {form.features.map((val: string, idx: number) => (
+                    <div key={idx} className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={val}
+                        onChange={(e) => updateListField('features', idx, e.target.value)}
+                        placeholder="VD: 5–7 trang chuẩn responsive"
+                        className="flex-1 rounded border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-2.5 py-1.5 text-xs text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeListRow('features', idx)}
+                        className="px-2 py-1 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Bonuses */}
+                <div className="rounded-lg border border-[#E6EBF1] dark:border-[#27303E] p-3.5 bg-amber-50/40 dark:bg-amber-900/10 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase text-amber-700 dark:text-amber-400">
+                      🎁 Quà tặng / Ưu đãi (bonus)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => addListRow('bonuses')}
+                      className="text-xs font-semibold text-primary hover:underline"
+                    >
+                      + Thêm
+                    </button>
+                  </div>
+                  {form.bonuses.map((val: string, idx: number) => (
+                    <div key={idx} className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={val}
+                        onChange={(e) => updateListField('bonuses', idx, e.target.value)}
+                        placeholder="VD: Tặng hosting 1 năm"
+                        className="flex-1 rounded border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-2.5 py-1.5 text-xs text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeListRow('bonuses', idx)}
+                        className="px-2 py-1 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex flex-wrap items-center gap-6 pt-1">
-                <div className="w-28">
+                <div className="w-24">
                   <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
                     Thứ tự
                   </label>
                   <input
                     type="number"
-                    value={pkgForm.sortOrder}
-                    onChange={(e) => setPkgForm({ ...pkgForm, sortOrder: e.target.value })}
+                    value={form.sortOrder}
+                    onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
                     className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-1.5 text-sm text-[#111928] dark:text-white"
                   />
                 </div>
                 <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer mt-4">
                   <input
                     type="checkbox"
-                    checked={pkgForm.isFeatured}
-                    onChange={(e) => setPkgForm({ ...pkgForm, isFeatured: e.target.checked })}
+                    checked={form.isFeatured}
+                    onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
                     className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                   />
-                  Gói nổi bật (Phổ biến nhất)
+                  Gói nổi bật (is_featured)
                 </label>
                 <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer mt-4">
                   <input
                     type="checkbox"
-                    checked={pkgForm.isActive}
-                    onChange={(e) => setPkgForm({ ...pkgForm, isActive: e.target.checked })}
+                    checked={form.isActive}
+                    onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
                     className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                   />
-                  Đang hiển thị
+                  Đang hiển thị (is_active)
                 </label>
               </div>
 
               <div className="flex justify-end gap-2 pt-4 border-t border-[#E6EBF1] dark:border-[#27303E]">
                 <button
                   type="button"
-                  onClick={() => setPkgModalOpen(false)}
+                  onClick={() => setModalOpen(false)}
                   className="rounded-lg border border-[#E6EBF1] dark:border-[#27303E] px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  disabled={savingPkg}
+                  disabled={saving}
                   className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
                 >
-                  {savingPkg ? 'Đang lưu...' : editingPkgId ? 'Lưu gói' : 'Thêm gói'}
+                  {saving ? 'Đang lưu...' : editingPlanId ? 'Lưu gói' : 'Thêm gói'}
                 </button>
               </div>
             </form>
@@ -864,15 +767,15 @@ function AdminPricingTableDetail() {
       )}
 
       <ConfirmModal
-        show={!!pkgToDelete}
+        isOpen={!!planToDelete}
         title="Xóa gói dịch vụ"
-        message={`Bạn có chắc muốn xóa gói "${pkgToDelete?.name}"? Các thiết lập tính năng của gói này cũng sẽ bị xóa.`}
+        message={`Bạn có chắc muốn xóa gói "${planToDelete?.name}" (${planToDelete?.code})?`}
         confirmText="Xóa"
         cancelText="Hủy"
-        variant="danger"
-        loading={isDeletingPkg}
-        onConfirm={handleDeletePkgConfirm}
-        onCancel={() => setPkgToDelete(null)}
+        confirmVariant="danger"
+        loading={isDeleting}
+        onConfirm={handleDeleteConfirm}
+        onClose={() => setPlanToDelete(null)}
       />
     </div>
   );

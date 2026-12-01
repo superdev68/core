@@ -1,7 +1,9 @@
 package com.examplesimpleshop.ecommerce.controller;
 
+import com.examplesimpleshop.ecommerce.dto.ContactConsultServiceRequest;
 import com.examplesimpleshop.ecommerce.dto.ContactRequest;
 import com.examplesimpleshop.ecommerce.entity.Contact;
+import com.examplesimpleshop.ecommerce.entity.ContactConsultService;
 import com.examplesimpleshop.ecommerce.service.ContactService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -11,6 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/contacts")
+@CrossOrigin(origins = "*")
 public class ContactController {
 
     private final ContactService contactService;
@@ -45,5 +48,31 @@ public class ContactController {
     public void deleteContact(@PathVariable Long id) {
         contactService.deleteContact(id);
     }
-}
 
+    // ================= CONSULT SERVICES =================
+
+    @GetMapping("/services")
+    public List<ContactConsultService> getConsultServices(
+            @RequestParam(defaultValue = "false") boolean includeInactive) {
+        return contactService.getServices(includeInactive);
+    }
+
+    @PostMapping("/services")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ContactConsultService createConsultService(@Valid @RequestBody ContactConsultServiceRequest request) {
+        return contactService.createConsultService(request);
+    }
+
+    @PutMapping("/services/{id}")
+    public ContactConsultService updateConsultService(
+            @PathVariable Long id,
+            @Valid @RequestBody ContactConsultServiceRequest request) {
+        return contactService.updateConsultService(id, request);
+    }
+
+    @DeleteMapping("/services/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteConsultService(@PathVariable Long id) {
+        contactService.deleteConsultService(id);
+    }
+}

@@ -69,6 +69,16 @@ export const createOrder = (data) => api.post('/orders', data);
 export const updateOrderStatus = (id, status) => api.put(`/orders/${id}/status`, { status });
 
 export const getDashboardCounts = () => api.get('/dashboard/counts');
+export const getDashboardSummary = (params = {}) => api.get('/dashboard/summary', { params });
+export const getDashboardOrdersByStatus = () => api.get('/dashboard/orders-by-status');
+export const getDashboardBestSellingProducts = (params = {}) =>
+  api.get('/dashboard/products/best-selling', { params });
+export const getDashboardSlowMovingProducts = (params = {}) =>
+  api.get('/dashboard/products/slow-moving', { params });
+export const getDashboardInventory = (params = {}) =>
+  api.get('/dashboard/products/inventory', { params });
+export const getDashboardRevenue = (params = {}) =>
+  api.get('/dashboard/revenue', { params });
 
 export const getContacts = () => api.get('/contacts');
 export const createContact = (data) => api.post('/contacts', data);

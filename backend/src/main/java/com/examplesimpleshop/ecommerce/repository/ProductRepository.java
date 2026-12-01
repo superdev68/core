@@ -16,6 +16,7 @@ public interface ProductRepository extends JpaRepository<Product, String>, JpaSp
     boolean existsByCategoryIdAndDeletedDateIsNull(String categoryId);
     long countByCategoryIdAndDeletedDateIsNull(String categoryId);
     long countByDeletedDateIsNull();
+    List<Product> findAllByDeletedDateIsNull();
 
     Optional<Product> findByIdAndDeletedDateIsNull(String id);
     Optional<Product> findBySlug(String slug);

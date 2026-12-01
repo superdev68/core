@@ -141,3 +141,85 @@ export interface BlogTag {
   name: string;
   slug: string;
 }
+
+export interface DashboardSummary {
+  deliveredRevenue: number;
+  grossRevenue: number;
+  totalOrders: number;
+  deliveredOrders: number;
+  pendingOrders: number;
+  cancelledOrders: number;
+  totalCustomers: number;
+  totalUsers: number;
+  totalProducts: number;
+  totalStock: number;
+  outOfStockProducts: number;
+  lowStockProducts: number;
+  totalInventoryValue: number;
+  categories: number;
+  brands: number;
+  contacts: number;
+  blogPosts: number;
+}
+
+export interface OrderStatusStat {
+  status: 'PENDING' | 'CONFIRMED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | string;
+  count: number;
+  totalAmount: number;
+  percentage: number;
+}
+
+export interface ProductSalesStat {
+  productId: string;
+  name: string;
+  imageUrl?: string | null;
+  categoryName?: string | null;
+  brandName?: string | null;
+  price: number;
+  stock: number;
+  soldQuantity: number;
+  revenue: number;
+}
+
+export interface InventoryProductItem {
+  productId: string;
+  name: string;
+  imageUrl?: string | null;
+  categoryName?: string | null;
+  brandName?: string | null;
+  price: number;
+  stock: number;
+  stockValue: number;
+  stockStatus: 'OUT_OF_STOCK' | 'LOW_STOCK' | 'IN_STOCK' | string;
+}
+
+export interface InventoryStats {
+  totalProducts: number;
+  totalStockQuantity: number;
+  totalInventoryValue: number;
+  outOfStockCount: number;
+  lowStockCount: number;
+  inStockCount: number;
+  lowStockThreshold: number;
+  items: InventoryProductItem[];
+}
+
+export type RevenueGranularity = 'day' | 'month' | 'quarter' | 'year';
+
+export interface RevenuePoint {
+  key: string;
+  label: string;
+  deliveredRevenue: number;
+  grossRevenue: number;
+  orderCount: number;
+}
+
+export interface RevenueChartData {
+  granularity: RevenueGranularity | string;
+  year: number;
+  month?: number | null;
+  totalDeliveredRevenue: number;
+  totalGrossRevenue: number;
+  totalOrders: number;
+  points: RevenuePoint[];
+}

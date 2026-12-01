@@ -1,61 +1,66 @@
-import { useEffect, useState, useMemo, FormEvent } from 'react';
-import { getContacts, createContact, updateContactStatus, deleteContact } from '../services/api';
-import Loading from '../components/Loading';
-import ToastNotify, { useToast } from '../components/ToastNotify';
-import Pagination from '../components/Pagination';
-import ConfirmModal from '../components/ConfirmModal';
+import { useEffect, useState, useMemo, FormEvent } from "react";
+import {
+  getContacts,
+  createContact,
+  updateContactStatus,
+  deleteContact,
+} from "../services/api";
+import Loading from "../components/Loading";
+import ToastNotify, { useToast } from "../components/ToastNotify";
+import Pagination from "../components/Pagination";
+import ConfirmModal from "../components/ConfirmModal";
 
 const STATUS_CONFIG = {
   CANCELLED: {
-    label: 'Đã hủy',
-    color: '#b91c1c',
-    bg: '#fee2e2',
-    border: '#fca5a5',
-    dotColor: '#ef4444',
-    badgeClass: 'status-pill status-CANCELLED'
+    label: "Đã hủy",
+    color: "#b91c1c",
+    bg: "#fee2e2",
+    border: "#fca5a5",
+    dotColor: "#ef4444",
+    badgeClass: "status-pill status-CANCELLED",
   },
   PROCESSING: {
-    label: 'Đang xử lý',
-    color: '#b45309',
-    bg: '#fef3c7',
-    border: '#fcd34d',
-    dotColor: '#f59e0b',
-    badgeClass: 'status-pill status-PROCESSING'
+    label: "Đang xử lý",
+    color: "#b45309",
+    bg: "#fef3c7",
+    border: "#fcd34d",
+    dotColor: "#f59e0b",
+    badgeClass: "status-pill status-PROCESSING",
   },
   RESOLVED: {
-    label: 'Đã giải quyết',
-    color: '#15803d',
-    bg: '#dcfce7',
-    border: '#86efac',
-    dotColor: '#10b981',
-    badgeClass: 'status-pill status-RESOLVED'
+    label: "Đã giải quyết",
+    color: "#15803d",
+    bg: "#dcfce7",
+    border: "#86efac",
+    dotColor: "#10b981",
+    badgeClass: "status-pill status-RESOLVED",
   },
   NEW: {
-    label: 'Mới nhận',
-    color: '#475569',
-    bg: '#f1f5f9',
-    border: '#cbd5e1',
-    dotColor: '#94a3b8',
-    badgeClass: 'status-pill status-NEW'
-  }
+    label: "Mới nhận",
+    color: "#475569",
+    bg: "#f1f5f9",
+    border: "#cbd5e1",
+    dotColor: "#94a3b8",
+    badgeClass: "status-pill status-NEW",
+  },
 };
 
 const normalizeContactStatus = (status) => {
-  if (!status) return 'NEW';
+  if (!status) return "NEW";
   const s = String(status).toUpperCase().trim();
-  if (s === 'CANCELED') return 'CANCELLED';
-  if (s === 'PENDING') return 'PROCESSING';
-  if (s === 'OPEN') return 'NEW';
-  if (s === 'DONE' || s === 'COMPLETED') return 'RESOLVED';
+  if (s === "CANCELED") return "CANCELLED";
+  if (s === "PENDING") return "PROCESSING";
+  if (s === "OPEN") return "NEW";
+  if (s === "DONE" || s === "COMPLETED") return "RESOLVED";
   if (STATUS_CONFIG[s]) return s;
-  return 'NEW';
+  return "NEW";
 };
 
 const initialAddForm = {
-  name: '',
-  email: '',
-  phone: '',
-  message: ''
+  name: "",
+  email: "",
+  phone: "",
+  message: "",
 };
 
 interface AddFormErrors {
@@ -67,8 +72,8 @@ interface AddFormErrors {
 
 function AdminContacts() {
   const [contacts, setContacts] = useState([]);
-  const [keyword, setKeyword] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [keyword, setKeyword] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
@@ -95,7 +100,7 @@ function AdminContacts() {
         });
         setContacts(list);
       })
-      .catch(() => showNotify('Không thể tải danh sách liên hệ.', 'error'))
+      .catch(() => showNotify("Không thể tải danh sách liên hệ.", "error"))
       .finally(() => {
         if (!silent) setLoading(false);
       });
@@ -110,14 +115,20 @@ function AdminContacts() {
     setIsDeleting(true);
     try {
       await deleteContact(contactToDelete.id);
-      showNotify(`Đã xóa liên hệ của "${contactToDelete.name}" thành công!`, 'success');
+      showNotify(
+        `Đã xóa liên hệ của "${contactToDelete.name}" thành công!`,
+        "success",
+      );
       if (selectedContact && selectedContact.id === contactToDelete.id) {
         setSelectedContact(null);
       }
       setContactToDelete(null);
       loadContacts(true);
     } catch (err) {
-      showNotify(err.response?.data?.message || 'Không thể xóa liên hệ.', 'error');
+      showNotify(
+        err.response?.data?.message || "Không thể xóa liên hệ.",
+        "error",
+      );
     } finally {
       setIsDeleting(false);
     }
@@ -128,14 +139,17 @@ function AdminContacts() {
     try {
       await updateContactStatus(id, newStatus);
       setContacts((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, status: newStatus } : c))
+        prev.map((c) => (c.id === id ? { ...c, status: newStatus } : c)),
       );
       if (selectedContact && selectedContact.id === id) {
         setSelectedContact((prev) => ({ ...prev, status: newStatus }));
       }
-      showNotify(`Đã chuyển trạng thái sang "${STATUS_CONFIG[newStatus]?.label || newStatus}"`, 'success');
+      showNotify(
+        `Đã chuyển trạng thái sang "${STATUS_CONFIG[newStatus]?.label || newStatus}"`,
+        "success",
+      );
     } catch {
-      showNotify('Cập nhật trạng thái thất bại. Vui lòng thử lại.', 'error');
+      showNotify("Cập nhật trạng thái thất bại. Vui lòng thử lại.", "error");
     } finally {
       setUpdatingId(null);
     }
@@ -145,26 +159,26 @@ function AdminContacts() {
     e.preventDefault();
     const errors: AddFormErrors = {};
     if (!addForm.name.trim()) {
-      errors.name = 'Vui lòng nhập họ tên khách hàng.';
+      errors.name = "Vui lòng nhập họ tên khách hàng.";
     }
     if (!addForm.email.trim()) {
-      errors.email = 'Vui lòng nhập địa chỉ email.';
+      errors.email = "Vui lòng nhập địa chỉ email.";
     } else {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(addForm.email.trim())) {
-        errors.email = 'Email không hợp lệ. Vui lòng kiểm tra lại.';
+        errors.email = "Email không hợp lệ. Vui lòng kiểm tra lại.";
       }
     }
     if (!addForm.phone.trim()) {
-      errors.phone = 'Vui lòng nhập số điện thoại.';
+      errors.phone = "Vui lòng nhập số điện thoại.";
     } else {
-      const phoneClean = addForm.phone.replace(/[\s.-]/g, '');
+      const phoneClean = addForm.phone.replace(/[\s.-]/g, "");
       if (!/^\d{9,12}$/.test(phoneClean)) {
-        errors.phone = 'Số điện thoại không hợp lệ (cần từ 9 đến 12 chữ số).';
+        errors.phone = "Số điện thoại không hợp lệ (cần từ 9 đến 12 chữ số).";
       }
     }
     if (!addForm.message.trim()) {
-      errors.message = 'Vui lòng nhập nội dung liên hệ.';
+      errors.message = "Vui lòng nhập nội dung liên hệ.";
     }
 
     if (Object.keys(errors).length > 0) {
@@ -176,12 +190,18 @@ function AdminContacts() {
     setSubmitting(true);
     try {
       await createContact(addForm);
-      showNotify(`Đã thêm liên hệ của "${addForm.name}" thành công!`, 'success');
+      showNotify(
+        `Đã thêm liên hệ của "${addForm.name}" thành công!`,
+        "success",
+      );
       setAddForm(initialAddForm);
       setShowAddModal(false);
       loadContacts(true);
     } catch (err) {
-      showNotify(err.response?.data?.message || 'Không thể thêm liên hệ mới.', 'error');
+      showNotify(
+        err.response?.data?.message || "Không thể thêm liên hệ mới.",
+        "error",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -193,7 +213,7 @@ function AdminContacts() {
       NEW: 0,
       PROCESSING: 0,
       RESOLVED: 0,
-      CANCELLED: 0
+      CANCELLED: 0,
     };
     contacts.forEach((c) => {
       const normalized = normalizeContactStatus(c.status);
@@ -214,7 +234,7 @@ function AdminContacts() {
         (contact.phone && contact.phone.toLowerCase().includes(kw)) ||
         (contact.message && contact.message.toLowerCase().includes(kw));
       const normalized = normalizeContactStatus(contact.status);
-      const matchStatus = statusFilter === 'ALL' || normalized === statusFilter;
+      const matchStatus = statusFilter === "ALL" || normalized === statusFilter;
       return matchKeyword && matchStatus;
     });
   }, [contacts, keyword, statusFilter]);
@@ -233,11 +253,11 @@ function AdminContacts() {
   }, [totalPages, currentPage]);
 
   const formatDate = (dateStr) => {
-    if (!dateStr) return '—';
+    if (!dateStr) return "—";
     try {
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return dateStr;
-      const pad = (n) => String(n).padStart(2, '0');
+      const pad = (n) => String(n).padStart(2, "0");
       const hours = pad(d.getHours());
       const minutes = pad(d.getMinutes());
       const day = pad(d.getDate());
@@ -254,8 +274,12 @@ function AdminContacts() {
       {/* Tiêu đề & Nút thêm mới */}
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-[#111928] dark:text-white mb-1">Quản lý liên hệ</h2>
-          <p className="text-gray-500 dark:text-gray-400 text-sm mb-0">Quản lý danh sách và thông tin phản hồi từ khách hàng.</p>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white mb-1">
+            Quản lý liên hệ
+          </h2>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mb-0">
+            Quản lý danh sách và thông tin phản hồi từ khách hàng.
+          </p>
         </div>
         <button
           className="na-btn-primary"
@@ -287,94 +311,114 @@ function AdminContacts() {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
         <div
           className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
-            statusFilter === 'ALL'
-              ? 'border-primary bg-blue-50 dark:bg-primary/15'
-              : 'border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md'
+            statusFilter === "ALL"
+              ? "border-primary bg-blue-50 dark:bg-primary/15"
+              : "border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md"
           }`}
           onClick={() => {
-            setStatusFilter('ALL');
+            setStatusFilter("ALL");
             setCurrentPage(1);
           }}
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-semibold">Tất cả liên hệ</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400 font-semibold">
+              Tất cả liên hệ
+            </span>
             <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-600 dark:bg-gray-500 text-white">
               {counts.ALL}
             </span>
           </div>
-          <div className="text-2xl font-bold text-gray-900 dark:text-white">{counts.ALL}</div>
-        </div>
-
-        <div
-          className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
-            statusFilter === 'CANCELLED'
-              ? 'border-red-500 bg-red-50 dark:bg-red-500/15'
-              : 'border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md'
-          }`}
-          onClick={() => {
-            setStatusFilter('CANCELLED');
-            setCurrentPage(1);
-          }}
-        >
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-red-600 dark:text-red-400 font-semibold">Đã hủy</span>
-            <span className="status-dot bg-red-500" />
+          <div className="text-2xl font-bold text-gray-900 dark:text-white">
+            {counts.ALL}
           </div>
-          <div className="text-2xl font-bold text-red-600 dark:text-red-400">{counts.CANCELLED}</div>
         </div>
 
         <div
           className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
-            statusFilter === 'PROCESSING'
-              ? 'border-amber-500 bg-amber-50 dark:bg-amber-500/15'
-              : 'border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md'
+            statusFilter === "NEW"
+              ? "border-gray-400 bg-gray-100 dark:bg-gray-500/15 dark:border-gray-500"
+              : "border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md"
           }`}
           onClick={() => {
-            setStatusFilter('PROCESSING');
+            setStatusFilter("NEW");
             setCurrentPage(1);
           }}
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold">Đang xử lý</span>
-            <span className="status-dot bg-amber-500" />
-          </div>
-          <div className="text-2xl font-bold text-amber-700 dark:text-amber-400">{counts.PROCESSING}</div>
-        </div>
-
-        <div
-          className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
-            statusFilter === 'RESOLVED'
-              ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15'
-              : 'border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md'
-          }`}
-          onClick={() => {
-            setStatusFilter('RESOLVED');
-            setCurrentPage(1);
-          }}
-        >
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Đã giải quyết</span>
-            <span className="status-dot bg-emerald-500" />
-          </div>
-          <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">{counts.RESOLVED}</div>
-        </div>
-
-        <div
-          className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
-            statusFilter === 'NEW'
-              ? 'border-gray-400 bg-gray-100 dark:bg-gray-500/15 dark:border-gray-500'
-              : 'border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md'
-          }`}
-          onClick={() => {
-            setStatusFilter('NEW');
-            setCurrentPage(1);
-          }}
-        >
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-gray-600 dark:text-gray-400 font-semibold">Mới nhận</span>
+            <span className="text-xs text-gray-600 dark:text-gray-400 font-semibold">
+              Mới nhận
+            </span>
             <span className="status-dot bg-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-gray-600 dark:text-gray-400">{counts.NEW}</div>
+          <div className="text-2xl font-bold text-gray-600 dark:text-gray-400">
+            {counts.NEW}
+          </div>
+        </div>
+
+        <div
+          className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
+            statusFilter === "PROCESSING"
+              ? "border-amber-500 bg-amber-50 dark:bg-amber-500/15"
+              : "border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md"
+          }`}
+          onClick={() => {
+            setStatusFilter("PROCESSING");
+            setCurrentPage(1);
+          }}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold">
+              Đang xử lý
+            </span>
+            <span className="status-dot bg-amber-500" />
+          </div>
+          <div className="text-2xl font-bold text-amber-700 dark:text-amber-400">
+            {counts.PROCESSING}
+          </div>
+        </div>
+
+        <div
+          className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
+            statusFilter === "RESOLVED"
+              ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15"
+              : "border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md"
+          }`}
+          onClick={() => {
+            setStatusFilter("RESOLVED");
+            setCurrentPage(1);
+          }}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+              Đã giải quyết
+            </span>
+            <span className="status-dot bg-emerald-500" />
+          </div>
+          <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+            {counts.RESOLVED}
+          </div>
+        </div>
+
+        <div
+          className={`rounded-xl shadow-sm p-4 cursor-pointer transition-all border ${
+            statusFilter === "CANCELLED"
+              ? "border-red-500 bg-red-50 dark:bg-red-500/15"
+              : "border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] hover:shadow-md"
+          }`}
+          onClick={() => {
+            setStatusFilter("CANCELLED");
+            setCurrentPage(1);
+          }}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-red-600 dark:text-red-400 font-semibold">
+              Đã hủy
+            </span>
+            <span className="status-dot bg-red-500" />
+          </div>
+          <div className="text-2xl font-bold text-red-600 dark:text-red-400">
+            {counts.CANCELLED}
+          </div>
         </div>
       </div>
 
@@ -386,7 +430,7 @@ function AdminContacts() {
               <div className="relative">
                 <span
                   className="absolute top-1/2 -translate-y-1/2 text-gray-400 pl-3.5"
-                  style={{ pointerEvents: 'none' }}
+                  style={{ pointerEvents: "none" }}
                 >
                   <svg
                     width="16"
@@ -416,7 +460,7 @@ function AdminContacts() {
                     type="button"
                     className="absolute top-1/2 right-0 -translate-y-1/2 mr-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1"
                     onClick={() => {
-                      setKeyword('');
+                      setKeyword("");
                       setCurrentPage(1);
                     }}
                     title="Xóa tìm kiếm"
@@ -435,20 +479,26 @@ function AdminContacts() {
                   setCurrentPage(1);
                 }}
               >
-                <option value="ALL">Tất cả trạng thái ({contacts.length})</option>
-                <option value="CANCELLED">Đã hủy ({counts.CANCELLED})</option>
-                <option value="PROCESSING">Đang xử lý ({counts.PROCESSING})</option>
-                <option value="RESOLVED">Đã giải quyết ({counts.RESOLVED})</option>
+                <option value="ALL">
+                  Tất cả trạng thái ({contacts.length})
+                </option>
                 <option value="NEW">Mới nhận ({counts.NEW})</option>
+                <option value="PROCESSING">
+                  Đang xử lý ({counts.PROCESSING})
+                </option>
+                <option value="RESOLVED">
+                  Đã giải quyết ({counts.RESOLVED})
+                </option>
+                <option value="CANCELLED">Đã hủy ({counts.CANCELLED})</option>
               </select>
 
-              {(keyword || statusFilter !== 'ALL') && (
+              {(keyword || statusFilter !== "ALL") && (
                 <button
                   type="button"
                   className="px-3 py-2 rounded-xl border border-gray-300 dark:border-[#27303E] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37] whitespace-nowrap text-sm font-medium transition-colors"
                   onClick={() => {
-                    setKeyword('');
-                    setStatusFilter('ALL');
+                    setKeyword("");
+                    setStatusFilter("ALL");
                     setCurrentPage(1);
                   }}
                   title="Đặt lại bộ lọc"
@@ -469,7 +519,10 @@ function AdminContacts() {
             <table className="w-full min-w-[900px] text-sm text-left align-middle">
               <thead className="bg-[#F7F9FC] dark:bg-[#1F2A37] border-b border-[#E6EBF1] dark:border-[#27303E]">
                 <tr>
-                  <th style={{ width: '45px' }} className="px-3 py-3 text-center text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
+                  <th
+                    style={{ width: "45px" }}
+                    className="px-3 py-3 text-center text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap"
+                  >
                     #
                   </th>
                   <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
@@ -497,13 +550,20 @@ function AdminContacts() {
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-[#27303E]">
                 {paginatedContacts.map((contact, idx) => (
-                  <tr key={contact.id} className="hover:bg-[#F7F9FC] dark:hover:bg-[#182534] transition-colors group">
+                  <tr
+                    key={contact.id}
+                    className="hover:bg-[#F7F9FC] dark:hover:bg-[#182534] transition-colors group"
+                  >
                     <td className="px-3 py-3 text-center text-gray-400 dark:text-gray-500 text-xs font-semibold whitespace-nowrap">
                       {startIndex + idx + 1}
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
-                      <div className="font-bold text-gray-900 dark:text-white">{contact.name}</div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400">ID: #{contact.id}</div>
+                      <div className="font-bold text-gray-900 dark:text-white">
+                        {contact.name}
+                      </div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                        ID: #{contact.id}
+                      </div>
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
                       <a
@@ -540,15 +600,19 @@ function AdminContacts() {
                         <select
                           className={`status-select-pill status-${normalizeContactStatus(contact.status)}`}
                           value={normalizeContactStatus(contact.status)}
-                          onChange={(e) => handleStatusChange(contact.id, e.target.value)}
+                          onChange={(e) =>
+                            handleStatusChange(contact.id, e.target.value)
+                          }
                           disabled={updatingId === contact.id}
                           title="Chọn để đổi trạng thái"
                         >
-                          {Object.entries(STATUS_CONFIG).map(([key, itemConfig]) => (
-                            <option key={key} value={key}>
-                              {itemConfig.label}
-                            </option>
-                          ))}
+                          {Object.entries(STATUS_CONFIG).map(
+                            ([key, itemConfig]) => (
+                              <option key={key} value={key}>
+                                {itemConfig.label}
+                              </option>
+                            ),
+                          )}
                         </select>
                         {updatingId === contact.id && (
                           <span
@@ -609,9 +673,12 @@ function AdminContacts() {
                     <td colSpan={8} className="text-center py-12">
                       <div className="text-gray-500 dark:text-gray-400 py-3">
                         <div className="text-4xl mb-2">📭</div>
-                        <div className="font-semibold text-gray-900 dark:text-white">Không tìm thấy liên hệ nào.</div>
+                        <div className="font-semibold text-gray-900 dark:text-white">
+                          Không tìm thấy liên hệ nào.
+                        </div>
                         <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                          Thử tìm kiếm với từ khóa khác hoặc điều chỉnh bộ lọc trạng thái.
+                          Thử tìm kiếm với từ khóa khác hoặc điều chỉnh bộ lọc
+                          trạng thái.
                         </div>
                       </div>
                     </td>
@@ -644,7 +711,11 @@ function AdminContacts() {
         <div
           className="fixed inset-0 flex items-center justify-center p-4"
           tabIndex={-1}
-          style={{ backgroundColor: 'rgba(2, 13, 26, 0.65)', backdropFilter: 'blur(3px)', zIndex: 1055 }}
+          style={{
+            backgroundColor: "rgba(2, 13, 26, 0.65)",
+            backdropFilter: "blur(3px)",
+            zIndex: 1055,
+          }}
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedContact(null);
           }}
@@ -656,10 +727,14 @@ function AdminContacts() {
                   <h5 className="text-lg font-bold text-gray-900 dark:text-white mb-0">
                     Chi tiết liên hệ #{selectedContact.id}
                   </h5>
-                  <span className={`status-pill status-${normalizeContactStatus(selectedContact.status)}`}>
+                  <span
+                    className={`status-pill status-${normalizeContactStatus(selectedContact.status)}`}
+                  >
                     <span className="status-dot" />
                     <span>
-                      {STATUS_CONFIG[normalizeContactStatus(selectedContact.status)]?.label || selectedContact.status}
+                      {STATUS_CONFIG[
+                        normalizeContactStatus(selectedContact.status)
+                      ]?.label || selectedContact.status}
                     </span>
                   </span>
                 </div>
@@ -683,7 +758,9 @@ function AdminContacts() {
                         {selectedContact.name}
                       </div>
                       <div className="flex items-center justify-between mb-2 pb-2 border-b border-gray-200 dark:border-[#27303E]">
-                        <span className="text-gray-400 dark:text-gray-400 text-xs">Email:</span>
+                        <span className="text-gray-400 dark:text-gray-400 text-xs">
+                          Email:
+                        </span>
                         <a
                           href={`mailto:${selectedContact.email}`}
                           className="text-primary hover:underline font-medium text-xs"
@@ -692,7 +769,9 @@ function AdminContacts() {
                         </a>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-gray-400 dark:text-gray-400 text-xs">Điện thoại:</span>
+                        <span className="text-gray-400 dark:text-gray-400 text-xs">
+                          Điện thoại:
+                        </span>
                         <a
                           href={`tel:${selectedContact.phone}`}
                           className="text-emerald-600 dark:text-emerald-400 hover:underline font-bold text-xs"
@@ -709,53 +788,61 @@ function AdminContacts() {
                         <span>⏱️</span> THỜI GIAN & TRẠNG THÁI
                       </div>
                       <div className="mb-3 pb-2 border-b border-gray-200 dark:border-[#27303E]">
-                        <span className="text-gray-400 dark:text-gray-400 text-xs block">Thời điểm gửi:</span>
+                        <span className="text-gray-400 dark:text-gray-400 text-xs block">
+                          Thời điểm gửi:
+                        </span>
                         <span className="font-semibold text-gray-900 dark:text-white text-sm">
                           {formatDate(selectedContact.createdAt)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-gray-400 dark:text-gray-400 text-xs block mb-2">Chuyển trạng thái:</span>
+                        <span className="text-gray-400 dark:text-gray-400 text-xs block mb-2">
+                          Chuyển trạng thái:
+                        </span>
                         <div className="flex flex-wrap gap-2">
-                          {Object.entries(STATUS_CONFIG).map(([key, config]) => {
-                            const isActive = selectedContact.status === key;
-                            const activeCls =
-                              key === 'CANCELLED'
-                                ? 'bg-red-600 text-white shadow-sm'
-                                : key === 'PROCESSING'
-                                ? 'bg-amber-400 text-gray-900 shadow-sm'
-                                : key === 'RESOLVED'
-                                ? 'bg-emerald-600 text-white shadow-sm'
-                                : 'bg-gray-600 text-white shadow-sm';
-                            return (
-                              <button
-                                key={key}
-                                type="button"
-                                className={`text-xs rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 font-semibold transition-colors ${
-                                  isActive
-                                    ? activeCls
-                                    : 'border border-gray-300 dark:border-[#27303E] bg-white dark:bg-[#122031] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37]'
-                                }`}
-                                disabled={updatingId === selectedContact.id}
-                                onClick={() => handleStatusChange(selectedContact.id, key)}
-                              >
-                                <span
-                                  className="rounded-full inline-block"
-                                  style={{
-                                    width: '7px',
-                                    height: '7px',
-                                    backgroundColor: isActive
-                                      ? key === 'PROCESSING'
-                                        ? '#000'
-                                        : '#fff'
-                                      : config.dotColor
-                                  }}
-                                />
-                                {config.label}
-                                {isActive && <span>✓</span>}
-                              </button>
-                            );
-                          })}
+                          {Object.entries(STATUS_CONFIG).map(
+                            ([key, config]) => {
+                              const isActive = selectedContact.status === key;
+                              const activeCls =
+                                key === "CANCELLED"
+                                  ? "bg-red-600 text-white shadow-sm"
+                                  : key === "PROCESSING"
+                                    ? "bg-amber-400 text-gray-900 shadow-sm"
+                                    : key === "RESOLVED"
+                                      ? "bg-emerald-600 text-white shadow-sm"
+                                      : "bg-gray-600 text-white shadow-sm";
+                              return (
+                                <button
+                                  key={key}
+                                  type="button"
+                                  className={`text-xs rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 font-semibold transition-colors ${
+                                    isActive
+                                      ? activeCls
+                                      : "border border-gray-300 dark:border-[#27303E] bg-white dark:bg-[#122031] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37]"
+                                  }`}
+                                  disabled={updatingId === selectedContact.id}
+                                  onClick={() =>
+                                    handleStatusChange(selectedContact.id, key)
+                                  }
+                                >
+                                  <span
+                                    className="rounded-full inline-block"
+                                    style={{
+                                      width: "7px",
+                                      height: "7px",
+                                      backgroundColor: isActive
+                                        ? key === "PROCESSING"
+                                          ? "#000"
+                                          : "#fff"
+                                        : config.dotColor,
+                                    }}
+                                  />
+                                  {config.label}
+                                  {isActive && <span>✓</span>}
+                                </button>
+                              );
+                            },
+                          )}
                         </div>
                       </div>
                     </div>
@@ -769,10 +856,10 @@ function AdminContacts() {
                   <div
                     className="p-4 rounded-xl border border-gray-200 dark:border-[#27303E] bg-white dark:bg-[#1A2634] shadow-sm text-gray-900 dark:text-gray-100"
                     style={{
-                      whiteSpace: 'pre-wrap',
-                      lineHeight: '1.6',
-                      minHeight: '110px',
-                      fontSize: '15px'
+                      whiteSpace: "pre-wrap",
+                      lineHeight: "1.6",
+                      minHeight: "110px",
+                      fontSize: "15px",
                     }}
                   >
                     {selectedContact.message}
@@ -835,15 +922,22 @@ function AdminContacts() {
         <div
           className="fixed inset-0 flex items-center justify-center p-4"
           tabIndex={-1}
-          style={{ backgroundColor: 'rgba(2, 13, 26, 0.65)', backdropFilter: 'blur(3px)', zIndex: 1055 }}
+          style={{
+            backgroundColor: "rgba(2, 13, 26, 0.65)",
+            backdropFilter: "blur(3px)",
+            zIndex: 1055,
+          }}
           onClick={(e) => {
-            if (e.target === e.currentTarget && !submitting) setShowAddModal(false);
+            if (e.target === e.currentTarget && !submitting)
+              setShowAddModal(false);
           }}
         >
           <div className="w-full max-w-lg">
             <div className="bg-white dark:bg-[#122031] border border-[#E6EBF1] dark:border-[#27303E] rounded-2xl shadow-xl overflow-hidden">
               <div className="flex items-center justify-between bg-gray-50 dark:bg-[#1F2A37] border-b border-gray-200 dark:border-[#27303E] py-3.5 px-6">
-                <h5 className="text-lg font-bold text-gray-900 dark:text-white mb-0">Thêm liên hệ mới</h5>
+                <h5 className="text-lg font-bold text-gray-900 dark:text-white mb-0">
+                  Thêm liên hệ mới
+                </h5>
                 <button
                   type="button"
                   className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-lg"
@@ -853,7 +947,11 @@ function AdminContacts() {
                 </button>
               </div>
 
-              <form onSubmit={handleCreateContact} autoComplete="off" noValidate>
+              <form
+                onSubmit={handleCreateContact}
+                autoComplete="off"
+                noValidate
+              >
                 <div className="p-6">
                   <div className="mb-4">
                     <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
@@ -862,18 +960,21 @@ function AdminContacts() {
                     <input
                       className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none text-sm transition-colors ${
                         addFormErrors.name
-                          ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
-                          : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                          ? "border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30"
+                          : "border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary"
                       }`}
                       value={addForm.name}
                       onChange={(e) => {
                         setAddForm({ ...addForm, name: e.target.value });
-                        if (addFormErrors.name) setAddFormErrors((prev) => ({ ...prev, name: '' }));
+                        if (addFormErrors.name)
+                          setAddFormErrors((prev) => ({ ...prev, name: "" }));
                       }}
                       placeholder="Ví dụ: Nguyễn Văn A"
                     />
                     {addFormErrors.name && (
-                      <p className="text-red-500 text-xs mt-1 font-medium">{addFormErrors.name}</p>
+                      <p className="text-red-500 text-xs mt-1 font-medium">
+                        {addFormErrors.name}
+                      </p>
                     )}
                   </div>
 
@@ -885,18 +986,21 @@ function AdminContacts() {
                       type="email"
                       className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none text-sm transition-colors ${
                         addFormErrors.email
-                          ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
-                          : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                          ? "border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30"
+                          : "border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary"
                       }`}
                       value={addForm.email}
                       onChange={(e) => {
                         setAddForm({ ...addForm, email: e.target.value });
-                        if (addFormErrors.email) setAddFormErrors((prev) => ({ ...prev, email: '' }));
+                        if (addFormErrors.email)
+                          setAddFormErrors((prev) => ({ ...prev, email: "" }));
                       }}
                       placeholder="example@gmail.com"
                     />
                     {addFormErrors.email && (
-                      <p className="text-red-500 text-xs mt-1 font-medium">{addFormErrors.email}</p>
+                      <p className="text-red-500 text-xs mt-1 font-medium">
+                        {addFormErrors.email}
+                      </p>
                     )}
                   </div>
 
@@ -908,18 +1012,21 @@ function AdminContacts() {
                       type="tel"
                       className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none text-sm transition-colors ${
                         addFormErrors.phone
-                          ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
-                          : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                          ? "border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30"
+                          : "border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary"
                       }`}
                       value={addForm.phone}
                       onChange={(e) => {
                         setAddForm({ ...addForm, phone: e.target.value });
-                        if (addFormErrors.phone) setAddFormErrors((prev) => ({ ...prev, phone: '' }));
+                        if (addFormErrors.phone)
+                          setAddFormErrors((prev) => ({ ...prev, phone: "" }));
                       }}
                       placeholder="0912345678"
                     />
                     {addFormErrors.phone && (
-                      <p className="text-red-500 text-xs mt-1 font-medium">{addFormErrors.phone}</p>
+                      <p className="text-red-500 text-xs mt-1 font-medium">
+                        {addFormErrors.phone}
+                      </p>
                     )}
                   </div>
 
@@ -930,19 +1037,25 @@ function AdminContacts() {
                     <textarea
                       className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none text-sm transition-colors ${
                         addFormErrors.message
-                          ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
-                          : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                          ? "border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30"
+                          : "border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary"
                       }`}
                       rows={4}
                       value={addForm.message}
                       onChange={(e) => {
                         setAddForm({ ...addForm, message: e.target.value });
-                        if (addFormErrors.message) setAddFormErrors((prev) => ({ ...prev, message: '' }));
+                        if (addFormErrors.message)
+                          setAddFormErrors((prev) => ({
+                            ...prev,
+                            message: "",
+                          }));
                       }}
                       placeholder="Nhập nội dung cần tư vấn hoặc ghi chú..."
                     />
                     {addFormErrors.message && (
-                      <p className="text-red-500 text-xs mt-1 font-medium">{addFormErrors.message}</p>
+                      <p className="text-red-500 text-xs mt-1 font-medium">
+                        {addFormErrors.message}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -964,7 +1077,7 @@ function AdminContacts() {
                     {submitting && (
                       <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     )}
-                    <span>{submitting ? 'Đang lưu...' : '+ Lưu liên hệ'}</span>
+                    <span>{submitting ? "Đang lưu..." : "+ Lưu liên hệ"}</span>
                   </button>
                 </div>
               </form>

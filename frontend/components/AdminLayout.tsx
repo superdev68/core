@@ -226,20 +226,20 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
     }
     if (pathname.startsWith("/admin/blog/categories")) {
       return {
-        title: "Blog Categories",
-        subtitle: "Organize news and article topics",
+        title: "Danh mục bài viết",
+        subtitle: "Phân loại và sắp xếp các chủ đề tin tức, bài viết",
       };
     }
     if (pathname.startsWith("/admin/blog/authors")) {
       return {
-        title: "Blog Authors",
-        subtitle: "Manage content creators and editors",
+        title: "Tác giả",
+        subtitle: "Quản lý người sáng tạo nội dung và biên tập viên",
       };
     }
     if (pathname.startsWith("/admin/blog")) {
       return {
-        title: "Blog Posts",
-        subtitle: "Publish and manage editorial articles",
+        title: "Bài viết",
+        subtitle: "Đăng tải và quản lý bài viết",
       };
     }
     if (pathname.startsWith("/admin/contacts")) {
@@ -521,7 +521,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                       d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
                     />
                   </svg>
-                  <span>Blog & News</span>
+                  <span>Bài viết & Tin tức</span>
                   <svg
                     className={`ml-auto w-4 h-4 transition-transform duration-200 ${
                       openMenus.blog ? "rotate-180" : ""
@@ -549,7 +549,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                         )}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                        <span>All Posts</span>
+                        <span>Bài viết</span>
                       </Link>
                     </li>
                     <li>
@@ -560,7 +560,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                         )}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                        <span>Categories</span>
+                        <span>Danh mục</span>
                       </Link>
                     </li>
                     <li>
@@ -571,7 +571,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                         )}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                        <span>Authors</span>
+                        <span>Tác giả</span>
                       </Link>
                     </li>
                   </ul>

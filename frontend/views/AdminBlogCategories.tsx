@@ -1,21 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from '../lib/router';
+import { useEffect, useRef, useState } from "react";
+import { Link } from "../lib/router";
 import {
   createBlogCategory,
   deleteBlogCategory,
   getAdminBlogCategories,
-  updateBlogCategory
-} from '../services/api';
-import Loading from '../components/Loading';
-import ToastNotify, { useToast } from '../components/ToastNotify';
-import ConfirmModal from '../components/ConfirmModal';
+  updateBlogCategory,
+} from "../services/api";
+import Loading from "../components/Loading";
+import ToastNotify, { useToast } from "../components/ToastNotify";
+import ConfirmModal from "../components/ConfirmModal";
 
 const emptyForm = {
-  name: '',
-  slug: '',
-  parentId: '',
-  description: '',
-  sortOrder: 0
+  name: "",
+  slug: "",
+  parentId: "",
+  description: "",
+  sortOrder: 0,
 };
 
 function AdminBlogCategories() {
@@ -32,7 +32,9 @@ function AdminBlogCategories() {
     setLoading(true);
     getAdminBlogCategories()
       .then((res) => setCategories(res.data || []))
-      .catch(() => showNotify('Không thể tải danh sách danh mục blog.', 'error'))
+      .catch(() =>
+        showNotify("Không thể tải danh sách danh mục blog.", "error"),
+      )
       .finally(() => setLoading(false));
   };
 
@@ -43,11 +45,11 @@ function AdminBlogCategories() {
   const handleEdit = (cat: any) => {
     setEditingId(cat.id);
     setForm({
-      name: cat.name || '',
-      slug: cat.slug || '',
-      parentId: cat.parent?.id || cat.parentId || '',
-      description: cat.description || '',
-      sortOrder: cat.sortOrder || 0
+      name: cat.name || "",
+      slug: cat.slug || "",
+      parentId: cat.parent?.id || cat.parentId || "",
+      description: cat.description || "",
+      sortOrder: cat.sortOrder || 0,
     });
   };
 
@@ -59,7 +61,7 @@ function AdminBlogCategories() {
   const handleSubmit = async (e: any) => {
     e.preventDefault();
     if (!form.name.trim()) {
-      showNotify('Vui lòng nhập tên danh mục.', 'error');
+      showNotify("Vui lòng nhập tên danh mục.", "error");
       return;
     }
 
@@ -67,22 +69,23 @@ function AdminBlogCategories() {
     const payload = {
       ...form,
       parentId: form.parentId ? Number(form.parentId) : null,
-      sortOrder: Number(form.sortOrder) || 0
+      sortOrder: Number(form.sortOrder) || 0,
     };
 
     try {
       if (editingId) {
         await updateBlogCategory(editingId, payload);
-        showNotify('Cập nhật danh mục thành công!');
+        showNotify("Cập nhật danh mục thành công!");
       } else {
         await createBlogCategory(payload);
-        showNotify('Tạo mới danh mục thành công!');
+        showNotify("Tạo mới danh mục thành công!");
       }
       handleCancel();
       loadCategories();
     } catch (err: any) {
-      const msg = err.response?.data?.message || 'Có lỗi xảy ra khi lưu danh mục.';
-      showNotify(msg, 'error');
+      const msg =
+        err.response?.data?.message || "Có lỗi xảy ra khi lưu danh mục.";
+      showNotify(msg, "error");
     } finally {
       setSaving(false);
     }
@@ -96,12 +99,12 @@ function AdminBlogCategories() {
       if (editingId === categoryToDelete.id) {
         handleCancel();
       }
-      showNotify('Đã xóa danh mục thành công!');
+      showNotify("Đã xóa danh mục thành công!");
       setCategoryToDelete(null);
       loadCategories();
     } catch (err: any) {
-      const msg = err.response?.data?.message || 'Không thể xóa danh mục.';
-      showNotify(msg, 'error');
+      const msg = err.response?.data?.message || "Không thể xóa danh mục.";
+      showNotify(msg, "error");
     } finally {
       setIsDeleting(false);
     }
@@ -114,14 +117,15 @@ function AdminBlogCategories() {
       {/* Header chuẩn NextAdmin */}
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-[#111928] dark:text-white mb-1">Blog Categories</h2>
-          <p className="text-gray-500 dark:text-gray-400 text-sm mb-0">Quản lý phân loại và danh mục bài viết blog.</p>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white mb-1">
+            Danh mục bài viết
+          </h2>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mb-0">
+            Quản lý phân loại và danh mục bài viết.
+          </p>
         </div>
         <div className="flex gap-2">
-          <Link
-            to="/admin/blog"
-            className="na-btn-outline"
-          >
+          <Link to="/admin/blog" className="na-btn-outline">
             ← Quản lý Bài viết
           </Link>
         </div>
@@ -130,10 +134,10 @@ function AdminBlogCategories() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Form thêm / sửa (bên trái) */}
         <div className="lg:col-span-4">
-          <div className="na-card sticky" style={{ top: '80px' }}>
+          <div className="na-card sticky" style={{ top: "80px" }}>
             <div className="px-6 py-4 border-b border-[#E6EBF1] dark:border-[#27303E]">
               <h5 className="text-base font-bold text-[#111928] dark:text-white mb-0">
-                {editingId ? 'Chỉnh sửa danh mục' : 'Thêm danh mục mới'}
+                {editingId ? "Chỉnh sửa danh mục" : "Thêm danh mục mới"}
               </h5>
             </div>
             <div className="p-6">
@@ -166,13 +170,19 @@ function AdminBlogCategories() {
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">Danh mục cha</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                    Danh mục cha
+                  </label>
                   <select
                     className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                     value={form.parentId}
-                    onChange={(e) => setForm({ ...form, parentId: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, parentId: e.target.value })
+                    }
                   >
-                    <option value="">-- Là danh mục gốc (không có cha) --</option>
+                    <option value="">
+                      -- Là danh mục gốc (không có cha) --
+                    </option>
                     {categories
                       .filter((c) => !editingId || c.id !== editingId)
                       .map((c) => (
@@ -191,7 +201,9 @@ function AdminBlogCategories() {
                     type="number"
                     className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                     value={form.sortOrder}
-                    onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, sortOrder: e.target.value })
+                    }
                   />
                 </div>
 
@@ -204,7 +216,9 @@ function AdminBlogCategories() {
                     rows={3}
                     placeholder="Mô tả ngắn gọn về chủ đề bài viết trong danh mục này..."
                     value={form.description}
-                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, description: e.target.value })
+                    }
                   ></textarea>
                 </div>
 
@@ -214,7 +228,11 @@ function AdminBlogCategories() {
                     className="px-4 py-2 rounded-xl text-sm font-medium bg-primary hover:bg-primary-hover text-white flex-grow transition-colors disabled:opacity-60"
                     disabled={saving}
                   >
-                    {saving ? 'Đang lưu...' : editingId ? 'Cập nhật' : 'Thêm mới'}
+                    {saving
+                      ? "Đang lưu..."
+                      : editingId
+                        ? "Cập nhật"
+                        : "Thêm mới"}
                   </button>
                   {editingId && (
                     <button
@@ -240,36 +258,48 @@ function AdminBlogCategories() {
               </div>
             ) : categories.length === 0 ? (
               <div className="py-12 text-center text-gray-400 dark:text-gray-500">
-                <h5 className="text-lg font-semibold text-gray-700 dark:text-gray-300">Chưa có danh mục blog nào</h5>
-                <p className="text-xs">Vui lòng điền form bên trái để tạo danh mục đầu tiên.</p>
+                <h5 className="text-lg font-semibold text-gray-700 dark:text-gray-300">
+                  Chưa có danh mục blog nào
+                </h5>
+                <p className="text-xs">
+                  Vui lòng điền form bên trái để tạo danh mục đầu tiên.
+                </p>
               </div>
             ) : (
               <div className="overflow-x-auto custom-brand-scrollbar">
                 <table className="w-full min-w-[580px] text-sm text-left align-middle">
                   <thead className="bg-[#F7F9FC] dark:bg-[#1F2A37] text-gray-600 dark:text-gray-300 border-b border-[#E6EBF1] dark:border-[#27303E] whitespace-nowrap">
                     <tr>
-                      <th style={{ width: '45px' }} className="px-3 py-3 text-center font-semibold">
+                      <th
+                        style={{ width: "45px" }}
+                        className="px-3 py-3 text-center font-semibold"
+                      >
                         #
                       </th>
                       <th className="px-3 py-3 font-semibold">Tên danh mục</th>
                       <th className="px-3 py-3 font-semibold">Slug</th>
                       <th className="px-3 py-3 font-semibold">Mô tả</th>
                       <th
-                        style={{ width: '150px' }}
+                        style={{ width: "150px" }}
                         className="py-3 pl-2 pr-5 font-semibold text-right whitespace-nowrap sticky right-0 bg-[#F7F9FC] dark:bg-[#1F2A37] z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]"
                       >
-                        Actions
+                        Hành động
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 dark:divide-[#27303E]">
                     {categories.map((cat, idx) => (
-                      <tr key={cat.id} className="hover:bg-[#F7F9FC] dark:hover:bg-[#182534] transition-colors group">
+                      <tr
+                        key={cat.id}
+                        className="hover:bg-[#F7F9FC] dark:hover:bg-[#182534] transition-colors group"
+                      >
                         <td className="px-3 py-3 text-center text-gray-400 text-xs font-semibold whitespace-nowrap">
                           {idx + 1}
                         </td>
                         <td className="px-3 py-3">
-                          <div className="font-semibold text-gray-900 dark:text-white">{cat.name}</div>
+                          <div className="font-semibold text-gray-900 dark:text-white">
+                            {cat.name}
+                          </div>
                           {cat.parent && (
                             <div className="text-xs text-gray-400 dark:text-gray-400">
                               ↳ Danh mục cha: {cat.parent.name}
@@ -281,8 +311,11 @@ function AdminBlogCategories() {
                             /{cat.slug}
                           </span>
                         </td>
-                        <td className="px-3 py-3 text-xs text-gray-500 dark:text-gray-400 max-w-[200px] truncate" title={cat.description}>
-                          {cat.description || '—'}
+                        <td
+                          className="px-3 py-3 text-xs text-gray-500 dark:text-gray-400 max-w-[200px] truncate"
+                          title={cat.description}
+                        >
+                          {cat.description || "—"}
                         </td>
                         <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-[#122031] group-hover:bg-[#F7F9FC] dark:group-hover:bg-[#182534] transition-colors z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.3)]">
                           <div className="inline-flex gap-2">

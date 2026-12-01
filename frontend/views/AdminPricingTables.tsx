@@ -29,6 +29,7 @@ function AdminPricingTables() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<any>(emptyForm);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const [tableToDelete, setTableToDelete] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -57,6 +58,7 @@ function AdminPricingTables() {
   const openCreateModal = () => {
     setEditingId(null);
     setForm(emptyForm);
+    setFormErrors({});
     setModalOpen(true);
   };
 
@@ -69,16 +71,35 @@ function AdminPricingTables() {
       description: tbl.description || '',
       isActive: tbl.isActive !== false
     });
+    setFormErrors({});
     setModalOpen(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const errors: Record<string, string> = {};
     if (!form.name.trim()) {
-      showNotify('Vui lòng nhập tên bảng giá.', 'error');
+      errors.name = 'Vui lòng nhập tên bảng giá.';
+    } else if (form.name.trim().length > 150) {
+      errors.name = 'Tên bảng giá không được vượt quá 150 ký tự.';
+    }
+    if (form.code.trim()) {
+      if (form.code.trim().length > 50) {
+        errors.code = 'Mã bảng giá không được vượt quá 50 ký tự.';
+      } else if (!/^[A-Za-z0-9_-]+$/.test(form.code.trim())) {
+        errors.code = 'Mã bảng giá chỉ gồm chữ không dấu, số, "_" hoặc "-".';
+      }
+    }
+    if (form.heading && form.heading.trim().length > 255) {
+      errors.heading = 'Tiêu đề H2 không được vượt quá 255 ký tự.';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
       return;
     }
 
+    setFormErrors({});
     setSaving(true);
     const payload = {
       code: form.code.trim() || null,
@@ -266,99 +287,145 @@ function AdminPricingTables() {
 
       {/* Modal thêm/sửa bảng giá */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-xl border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-xl">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E6EBF1] dark:border-[#27303E]">
+        <div
+          className="fixed inset-0 flex items-center justify-center p-4"
+          tabIndex={-1}
+          style={{
+            backgroundColor: 'rgba(2, 13, 26, 0.65)',
+            backdropFilter: 'blur(3px)',
+            zIndex: 1055
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !saving) setModalOpen(false);
+          }}
+        >
+          <div className="w-full max-w-lg rounded-2xl border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between bg-gray-50 dark:bg-[#1F2A37] px-6 py-3.5 border-b border-gray-200 dark:border-[#27303E]">
               <h3 className="text-lg font-bold text-[#111928] dark:text-white mb-0">
                 {editingId ? 'Chỉnh sửa bảng giá' : 'Thêm bảng giá mới'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 text-lg"
+                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-lg"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                  Mã bảng giá (code)
+            <form onSubmit={handleSubmit} autoComplete="off" noValidate>
+              <div className="p-6 space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                    Mã bảng giá (code)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.code}
+                    onChange={(e) => {
+                      setForm({ ...form, code: e.target.value });
+                      if (formErrors.code) setFormErrors((prev) => ({ ...prev, code: '' }));
+                    }}
+                    placeholder="VD: WEBSITE_DESIGN (để trống sẽ tự tạo)"
+                    className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none text-sm font-mono transition-colors ${
+                      formErrors.code
+                        ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
+                        : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                    }`}
+                  />
+                  {formErrors.code && (
+                    <p className="text-red-500 text-xs mt-1 font-medium">{formErrors.code}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                    Tên bảng giá (nhãn nhỏ trên tiêu đề) <span className="text-red-600">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={form.name}
+                    onChange={(e) => {
+                      setForm({ ...form, name: e.target.value });
+                      if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: '' }));
+                    }}
+                    placeholder="VD: Bảng giá thiết kế website"
+                    className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none text-sm transition-colors ${
+                      formErrors.name
+                        ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
+                        : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                    }`}
+                  />
+                  {formErrors.name && (
+                    <p className="text-red-500 text-xs mt-1 font-medium">{formErrors.name}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                    Tiêu đề H2 (heading)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.heading}
+                    onChange={(e) => {
+                      setForm({ ...form, heading: e.target.value });
+                      if (formErrors.heading) setFormErrors((prev) => ({ ...prev, heading: '' }));
+                    }}
+                    placeholder="VD: Chọn gói website phù hợp với doanh nghiệp của bạn"
+                    className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none text-sm transition-colors ${
+                      formErrors.heading
+                        ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
+                        : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                    }`}
+                  />
+                  {formErrors.heading && (
+                    <p className="text-red-500 text-xs mt-1 font-medium">{formErrors.heading}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                    Mô tả ngắn (description)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    placeholder="Đoạn mô tả ngắn dưới tiêu đề..."
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm transition-colors"
+                  />
+                </div>
+
+                <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.isActive}
+                    onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+                    className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                  />
+                  Đang hiển thị (is_active)
                 </label>
-                <input
-                  type="text"
-                  value={form.code}
-                  onChange={(e) => setForm({ ...form, code: e.target.value })}
-                  placeholder="VD: WEBSITE_DESIGN (để trống sẽ tự tạo)"
-                  className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm font-mono text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                  Tên bảng giá (nhãn nhỏ trên tiêu đề) <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="VD: Bảng giá thiết kế website"
-                  className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                  Tiêu đề H2 (heading)
-                </label>
-                <input
-                  type="text"
-                  value={form.heading}
-                  onChange={(e) => setForm({ ...form, heading: e.target.value })}
-                  placeholder="VD: Chọn gói website phù hợp với doanh nghiệp của bạn"
-                  className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                  Mô tả ngắn (description)
-                </label>
-                <textarea
-                  rows={3}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Đoạn mô tả ngắn dưới tiêu đề..."
-                  className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                />
-              </div>
-
-              <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={form.isActive}
-                  onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-                />
-                Đang hiển thị (is_active)
-              </label>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#E6EBF1] dark:border-[#27303E]">
+              <div className="bg-gray-50 dark:bg-[#1F2A37] border-t border-gray-200 dark:border-[#27303E] py-3.5 px-6 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-lg border border-[#E6EBF1] dark:border-[#27303E] px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300"
+                  disabled={saving}
+                  className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 dark:border-[#27303E] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37] transition-colors"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
+                  className="px-4 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary/90 text-white inline-flex items-center gap-1.5 transition-colors disabled:opacity-60"
                 >
-                  {saving ? 'Đang lưu...' : editingId ? 'Lưu thay đổi' : 'Tạo bảng giá'}
+                  {saving && (
+                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  )}
+                  <span>{saving ? 'Đang lưu...' : editingId ? 'Lưu thay đổi' : '+ Tạo bảng giá'}</span>
                 </button>
               </div>
             </form>

@@ -61,6 +61,7 @@ function AdminPricingTableDetail() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPlanId, setEditingPlanId] = useState<number | null>(null);
   const [form, setForm] = useState<any>(emptyPlanForm);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
   const [planToDelete, setPlanToDelete] = useState<any>(null);
@@ -93,6 +94,7 @@ function AdminPricingTableDetail() {
       features: [''],
       bonuses: ['']
     });
+    setFormErrors({});
     setModalOpen(true);
   };
 
@@ -125,6 +127,7 @@ function AdminPricingTableDetail() {
       features: featureList.length > 0 ? featureList : [''],
       bonuses: bonusList.length > 0 ? bonusList : ['']
     });
+    setFormErrors({});
     setModalOpen(true);
   };
 
@@ -149,24 +152,59 @@ function AdminPricingTableDetail() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const errors: Record<string, string> = {};
+
     if (!form.name.trim()) {
-      showNotify('Vui lòng nhập tên gói.', 'error');
-      return;
+      errors.name = 'Vui lòng nhập tên gói dịch vụ.';
+    } else if (form.name.trim().length > 150) {
+      errors.name = 'Tên gói không được vượt quá 150 ký tự.';
     }
-    if ((form.priceType === 'from' || form.priceType === 'fixed') && form.priceMin === '') {
-      showNotify('Vui lòng nhập giá (price_min).', 'error');
-      return;
+
+    if (form.code.trim()) {
+      if (form.code.trim().length > 50) {
+        errors.code = 'Mã gói không được vượt quá 50 ký tự.';
+      } else if (!/^[A-Za-z0-9_-]+$/.test(form.code.trim())) {
+        errors.code = 'Mã gói chỉ gồm chữ không dấu, số, "_" hoặc "-".';
+      }
     }
+
+    if (form.priceType === 'from' || form.priceType === 'fixed') {
+      if (form.priceMin === '' || form.priceMin === null) {
+        errors.priceMin = 'Vui lòng nhập giá gói.';
+      } else if (Number(form.priceMin) < 0 || Number.isNaN(Number(form.priceMin))) {
+        errors.priceMin = 'Giá gói phải là số không âm.';
+      }
+    }
+
     if (form.priceType === 'range') {
-      if (form.priceMin === '' || form.priceMax === '') {
-        showNotify('Kiểu khoảng giá (range) cần nhập cả giá tối thiểu và giá tối đa.', 'error');
-        return;
+      if (form.priceMin === '' || form.priceMin === null) {
+        errors.priceMin = 'Vui lòng nhập giá tối thiểu.';
+      } else if (Number(form.priceMin) < 0 || Number.isNaN(Number(form.priceMin))) {
+        errors.priceMin = 'Giá tối thiểu phải là số không âm.';
       }
-      if (Number(form.priceMax) < Number(form.priceMin)) {
-        showNotify('Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu.', 'error');
-        return;
+      if (form.priceMax === '' || form.priceMax === null) {
+        errors.priceMax = 'Vui lòng nhập giá tối đa.';
+      } else if (Number(form.priceMax) < 0 || Number.isNaN(Number(form.priceMax))) {
+        errors.priceMax = 'Giá tối đa phải là số không âm.';
+      } else if (
+        form.priceMin !== '' &&
+        !Number.isNaN(Number(form.priceMin)) &&
+        Number(form.priceMax) < Number(form.priceMin)
+      ) {
+        errors.priceMax = 'Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu.';
       }
     }
+
+    if (form.currency && form.currency.trim().length > 3) {
+      errors.currency = 'Mã tiền tệ tối đa 3 ký tự (VD: VND, USD).';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
+    setFormErrors({});
 
     const items = [
       ...(form.features || [])
@@ -441,324 +479,398 @@ function AdminPricingTableDetail() {
 
       {/* Modal thêm / sửa gói */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-3xl rounded-xl border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-xl my-8">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E6EBF1] dark:border-[#27303E]">
+        <div
+          className="fixed inset-0 flex items-center justify-center p-4 overflow-y-auto"
+          tabIndex={-1}
+          style={{
+            backgroundColor: 'rgba(2, 13, 26, 0.65)',
+            backdropFilter: 'blur(3px)',
+            zIndex: 1055
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !saving) setModalOpen(false);
+          }}
+        >
+          <div className="w-full max-w-3xl rounded-2xl border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-xl my-8 overflow-hidden">
+            <div className="flex items-center justify-between bg-gray-50 dark:bg-[#1F2A37] px-6 py-3.5 border-b border-gray-200 dark:border-[#27303E]">
               <h3 className="text-lg font-bold text-[#111928] dark:text-white mb-0">
                 {editingPlanId ? 'Chỉnh sửa gói dịch vụ' : 'Thêm gói dịch vụ mới'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 text-lg"
+                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-lg"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Tên gói <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="VD: Website cơ bản"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Mã gói (code)
-                  </label>
-                  <input
-                    type="text"
-                    value={form.code}
-                    onChange={(e) => setForm({ ...form, code: e.target.value })}
-                    placeholder="VD: BASIC, BUSINESS (tự tạo nếu trống)"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm font-mono text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Dòng định hướng (tagline)
-                  </label>
-                  <input
-                    type="text"
-                    value={form.tagline}
-                    onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-                    placeholder="VD: Lên sóng nhanh trên mẫu có sẵn"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Nhãn nổi bật (badge_text)
-                  </label>
-                  <input
-                    type="text"
-                    value={form.badgeText}
-                    onChange={(e) => setForm({ ...form, badgeText: e.target.value })}
-                    placeholder="VD: Được chọn nhiều nhất"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Mô tả ("Phù hợp với...")
-                </label>
-                <textarea
-                  rows={2}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3.5 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                />
-              </div>
-
-              {/* Giá */}
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Kiểu giá
-                  </label>
-                  <select
-                    value={form.priceType}
-                    onChange={(e) => setForm({ ...form, priceType: e.target.value })}
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  >
-                    <option value="from">Giá từ (from)</option>
-                    <option value="fixed">Cố định (fixed)</option>
-                    <option value="range">Khoảng giá (range)</option>
-                    <option value="contact">Liên hệ (contact)</option>
-                  </select>
-                </div>
-
-                {form.priceType !== 'contact' ? (
-                  <>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {form.priceType === 'range' ? 'Giá từ (price_min) *' : 'Giá (price_min) *'}
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={form.priceMin}
-                        onChange={(e) => setForm({ ...form, priceMin: e.target.value })}
-                        placeholder="4900000"
-                        className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        Giá đến (price_max)
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        disabled={form.priceType !== 'range'}
-                        value={form.priceMax}
-                        onChange={(e) => setForm({ ...form, priceMax: e.target.value })}
-                        placeholder={form.priceType === 'range' ? '35000000' : 'Chỉ dùng khi range'}
-                        className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white disabled:opacity-50 focus:border-primary focus:outline-none"
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <div className="sm:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Nhãn thay thế giá (price_label)
+            <form onSubmit={handleSubmit} autoComplete="off" noValidate>
+              <div className="p-6 space-y-4 max-h-[76vh] overflow-y-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                      Tên gói <span className="text-red-600">*</span>
                     </label>
                     <input
                       type="text"
-                      value={form.priceLabel}
-                      onChange={(e) => setForm({ ...form, priceLabel: e.target.value })}
-                      placeholder="VD: Liên hệ báo giá"
-                      className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                      value={form.name}
+                      onChange={(e) => {
+                        setForm({ ...form, name: e.target.value });
+                        if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: '' }));
+                      }}
+                      placeholder="VD: Website cơ bản"
+                      className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none text-sm transition-colors ${
+                        formErrors.name
+                          ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
+                          : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                      }`}
+                    />
+                    {formErrors.name && (
+                      <p className="text-red-500 text-xs mt-1 font-medium">{formErrors.name}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                      Mã gói (code)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.code}
+                      onChange={(e) => {
+                        setForm({ ...form, code: e.target.value });
+                        if (formErrors.code) setFormErrors((prev) => ({ ...prev, code: '' }));
+                      }}
+                      placeholder="VD: BASIC, BUSINESS (tự tạo nếu trống)"
+                      className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none text-sm font-mono transition-colors ${
+                        formErrors.code
+                          ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
+                          : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                      }`}
+                    />
+                    {formErrors.code && (
+                      <p className="text-red-500 text-xs mt-1 font-medium">{formErrors.code}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                      Dòng định hướng (tagline)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.tagline}
+                      onChange={(e) => setForm({ ...form, tagline: e.target.value })}
+                      placeholder="VD: Lên sóng nhanh trên mẫu có sẵn"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm transition-colors"
                     />
                   </div>
-                )}
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Tiền tệ
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={3}
-                    value={form.currency}
-                    onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                    placeholder="VND"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm uppercase text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Thời gian bàn giao (delivery_text)
-                  </label>
-                  <input
-                    type="text"
-                    value={form.deliveryText}
-                    onChange={(e) => setForm({ ...form, deliveryText: e.target.value })}
-                    placeholder="VD: Lên sóng sau 5–7 ngày"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Nút CTA (cta_label)
-                  </label>
-                  <input
-                    type="text"
-                    value={form.ctaLabel}
-                    onChange={(e) => setForm({ ...form, ctaLabel: e.target.value })}
-                    placeholder="VD: Chọn mẫu & bắt đầu"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Link CTA (cta_url)
-                  </label>
-                  <input
-                    type="text"
-                    value={form.ctaUrl}
-                    onChange={(e) => setForm({ ...form, ctaUrl: e.target.value })}
-                    placeholder="VD: /contact hoặc #form-contact"
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-2 text-sm text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Bullet items: feature & bonus */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Features */}
-                <div className="rounded-lg border border-[#E6EBF1] dark:border-[#27303E] p-3.5 bg-[#F7F9FC]/60 dark:bg-[#1F2A37]/40 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">
-                      ✓ Hạng mục bao gồm (feature)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => addListRow('features')}
-                      className="text-xs font-semibold text-primary hover:underline"
-                    >
-                      + Thêm
-                    </button>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                      Nhãn nổi bật (badge_text)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.badgeText}
+                      onChange={(e) => setForm({ ...form, badgeText: e.target.value })}
+                      placeholder="VD: Được chọn nhiều nhất"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm transition-colors"
+                    />
                   </div>
-                  {form.features.map((val: string, idx: number) => (
-                    <div key={idx} className="flex items-center gap-1.5">
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                    Mô tả ("Phù hợp với...")
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm transition-colors"
+                  />
+                </div>
+
+                {/* Giá */}
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                      Kiểu giá
+                    </label>
+                    <select
+                      value={form.priceType}
+                      onChange={(e) => {
+                        setForm({ ...form, priceType: e.target.value });
+                        setFormErrors((prev) => ({ ...prev, priceMin: '', priceMax: '' }));
+                      }}
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm transition-colors"
+                    >
+                      <option value="from">Giá từ (from)</option>
+                      <option value="fixed">Cố định (fixed)</option>
+                      <option value="range">Khoảng giá (range)</option>
+                      <option value="contact">Liên hệ (contact)</option>
+                    </select>
+                  </div>
+
+                  {form.priceType !== 'contact' ? (
+                    <>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                          {form.priceType === 'range' ? 'Giá từ' : 'Giá'}{' '}
+                          <span className="text-red-600">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={form.priceMin}
+                          onChange={(e) => {
+                            setForm({ ...form, priceMin: e.target.value });
+                            if (formErrors.priceMin)
+                              setFormErrors((prev) => ({ ...prev, priceMin: '' }));
+                          }}
+                          placeholder="4900000"
+                          className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none text-sm transition-colors ${
+                            formErrors.priceMin
+                              ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
+                              : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                          }`}
+                        />
+                        {formErrors.priceMin && (
+                          <p className="text-red-500 text-xs mt-1 font-medium">
+                            {formErrors.priceMin}
+                          </p>
+                        )}
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                          Giá đến {form.priceType === 'range' && <span className="text-red-600">*</span>}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          disabled={form.priceType !== 'range'}
+                          value={form.priceMax}
+                          onChange={(e) => {
+                            setForm({ ...form, priceMax: e.target.value });
+                            if (formErrors.priceMax)
+                              setFormErrors((prev) => ({ ...prev, priceMax: '' }));
+                          }}
+                          placeholder={form.priceType === 'range' ? '35000000' : 'Chỉ dùng khi range'}
+                          className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 disabled:opacity-50 focus:outline-none text-sm transition-colors ${
+                            formErrors.priceMax
+                              ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
+                              : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                          }`}
+                        />
+                        {formErrors.priceMax && (
+                          <p className="text-red-500 text-xs mt-1 font-medium">
+                            {formErrors.priceMax}
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="sm:col-span-2">
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                        Nhãn thay thế giá (price_label)
+                      </label>
                       <input
                         type="text"
-                        value={val}
-                        onChange={(e) => updateListField('features', idx, e.target.value)}
-                        placeholder="VD: 5–7 trang chuẩn responsive"
-                        className="flex-1 rounded border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-2.5 py-1.5 text-xs text-[#111928] dark:text-white focus:border-primary focus:outline-none"
+                        value={form.priceLabel}
+                        onChange={(e) => setForm({ ...form, priceLabel: e.target.value })}
+                        placeholder="VD: Liên hệ báo giá"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm transition-colors"
                       />
-                      <button
-                        type="button"
-                        onClick={() => removeListRow('features', idx)}
-                        className="px-2 py-1 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
-                      >
-                        ✕
-                      </button>
                     </div>
-                  ))}
-                </div>
+                  )}
 
-                {/* Bonuses */}
-                <div className="rounded-lg border border-[#E6EBF1] dark:border-[#27303E] p-3.5 bg-amber-50/40 dark:bg-amber-900/10 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-amber-700 dark:text-amber-400">
-                      🎁 Quà tặng / Ưu đãi (bonus)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => addListRow('bonuses')}
-                      className="text-xs font-semibold text-primary hover:underline"
-                    >
-                      + Thêm
-                    </button>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                      Tiền tệ
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={3}
+                      value={form.currency}
+                      onChange={(e) => {
+                        setForm({ ...form, currency: e.target.value });
+                        if (formErrors.currency)
+                          setFormErrors((prev) => ({ ...prev, currency: '' }));
+                      }}
+                      placeholder="VND"
+                      className={`w-full px-3 py-2 border rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white uppercase focus:outline-none text-sm transition-colors ${
+                        formErrors.currency
+                          ? 'border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30'
+                          : 'border-gray-300 dark:border-[#27303E] focus:ring-2 focus:ring-primary/25 focus:border-primary'
+                      }`}
+                    />
+                    {formErrors.currency && (
+                      <p className="text-red-500 text-xs mt-1 font-medium">{formErrors.currency}</p>
+                    )}
                   </div>
-                  {form.bonuses.map((val: string, idx: number) => (
-                    <div key={idx} className="flex items-center gap-1.5">
-                      <input
-                        type="text"
-                        value={val}
-                        onChange={(e) => updateListField('bonuses', idx, e.target.value)}
-                        placeholder="VD: Tặng hosting 1 năm"
-                        className="flex-1 rounded border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-2.5 py-1.5 text-xs text-[#111928] dark:text-white focus:border-primary focus:outline-none"
-                      />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                      Thời gian bàn giao
+                    </label>
+                    <input
+                      type="text"
+                      value={form.deliveryText}
+                      onChange={(e) => setForm({ ...form, deliveryText: e.target.value })}
+                      placeholder="VD: Lên sóng sau 5–7 ngày"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                      Nút CTA (cta_label)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.ctaLabel}
+                      onChange={(e) => setForm({ ...form, ctaLabel: e.target.value })}
+                      placeholder="VD: Trao đổi cùng ZShop"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                      Link CTA (cta_url)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.ctaUrl}
+                      onChange={(e) => setForm({ ...form, ctaUrl: e.target.value })}
+                      placeholder="VD: /contact"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm transition-colors"
+                    />
+                  </div>
+                </div>
+
+                {/* Bullet items: feature & bonus */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="rounded-xl border border-gray-200 dark:border-[#27303E] p-3.5 bg-gray-50 dark:bg-[#1A2634] space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">
+                        ✓ Hạng mục bao gồm (feature)
+                      </span>
                       <button
                         type="button"
-                        onClick={() => removeListRow('bonuses', idx)}
-                        className="px-2 py-1 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                        onClick={() => addListRow('features')}
+                        className="text-xs font-semibold text-primary hover:underline"
                       >
-                        ✕
+                        + Thêm
                       </button>
                     </div>
-                  ))}
-                </div>
-              </div>
+                    {form.features.map((val: string, idx: number) => (
+                      <div key={idx} className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={val}
+                          onChange={(e) => updateListField('features', idx, e.target.value)}
+                          placeholder="VD: 5–7 trang chuẩn responsive"
+                          className="flex-1 px-2.5 py-1.5 border border-gray-300 dark:border-[#27303E] rounded-lg bg-white dark:bg-[#122031] text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeListRow('features', idx)}
+                          className="px-2 py-1 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
 
-              <div className="flex flex-wrap items-center gap-6 pt-1">
-                <div className="w-24">
-                  <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                    Thứ tự
+                  <div className="rounded-xl border border-amber-200/70 dark:border-amber-500/20 p-3.5 bg-amber-50/40 dark:bg-amber-900/10 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase text-amber-700 dark:text-amber-400">
+                        🎁 Quà tặng / Ưu đãi (bonus)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => addListRow('bonuses')}
+                        className="text-xs font-semibold text-primary hover:underline"
+                      >
+                        + Thêm
+                      </button>
+                    </div>
+                    {form.bonuses.map((val: string, idx: number) => (
+                      <div key={idx} className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={val}
+                          onChange={(e) => updateListField('bonuses', idx, e.target.value)}
+                          placeholder="VD: Tặng hosting 1 năm"
+                          className="flex-1 px-2.5 py-1.5 border border-gray-300 dark:border-[#27303E] rounded-lg bg-white dark:bg-[#122031] text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeListRow('bonuses', idx)}
+                          className="px-2 py-1 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-6 pt-1">
+                  <div className="w-24">
+                    <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                      Thứ tự
+                    </label>
+                    <input
+                      type="number"
+                      value={form.sortOrder}
+                      onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-gray-300 dark:border-[#27303E] rounded-xl bg-white dark:bg-[#122031] text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                    />
+                  </div>
+                  <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer mt-4">
+                    <input
+                      type="checkbox"
+                      checked={form.isFeatured}
+                      onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
+                      className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                    />
+                    Gói nổi bật (is_featured)
                   </label>
-                  <input
-                    type="number"
-                    value={form.sortOrder}
-                    onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
-                    className="w-full rounded-lg border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] px-3 py-1.5 text-sm text-[#111928] dark:text-white"
-                  />
+                  <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer mt-4">
+                    <input
+                      type="checkbox"
+                      checked={form.isActive}
+                      onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+                      className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                    />
+                    Đang hiển thị (is_active)
+                  </label>
                 </div>
-                <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer mt-4">
-                  <input
-                    type="checkbox"
-                    checked={form.isFeatured}
-                    onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
-                    className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-                  />
-                  Gói nổi bật (is_featured)
-                </label>
-                <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer mt-4">
-                  <input
-                    type="checkbox"
-                    checked={form.isActive}
-                    onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                    className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-                  />
-                  Đang hiển thị (is_active)
-                </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-4 border-t border-[#E6EBF1] dark:border-[#27303E]">
+              <div className="bg-gray-50 dark:bg-[#1F2A37] border-t border-gray-200 dark:border-[#27303E] py-3.5 px-6 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-lg border border-[#E6EBF1] dark:border-[#27303E] px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300"
+                  disabled={saving}
+                  className="px-4 py-2 text-sm font-medium rounded-xl border border-gray-300 dark:border-[#27303E] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1F2A37] transition-colors"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
+                  className="px-4 py-2 text-sm font-medium rounded-xl bg-primary hover:bg-primary/90 text-white inline-flex items-center gap-1.5 transition-colors disabled:opacity-60"
                 >
-                  {saving ? 'Đang lưu...' : editingPlanId ? 'Lưu gói' : 'Thêm gói'}
+                  {saving && (
+                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  )}
+                  <span>{saving ? 'Đang lưu...' : editingPlanId ? 'Lưu gói' : '+ Thêm gói'}</span>
                 </button>
               </div>
             </form>

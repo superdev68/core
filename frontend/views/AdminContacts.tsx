@@ -637,7 +637,7 @@ function AdminContacts() {
                   <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
                     ĐIỆN THOẠI
                   </th>
-                  <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap">
+                  <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold whitespace-nowrap min-w-[170px]">
                     DỊCH VỤ TƯ VẤN
                   </th>
                   <th className="px-3 py-3 text-gray-500 dark:text-gray-400 text-xs font-bold min-w-[180px]">
@@ -694,12 +694,13 @@ function AdminContacts() {
                     </td>
                     <td className="px-3 py-3">
                       {Array.isArray(contact.services) && contact.services.length > 0 ? (
-                        <div className="flex flex-wrap gap-1 max-w-[200px]">
+                        <div className="flex flex-wrap gap-1.5 min-w-[160px] max-w-[260px]">
                           {contact.services.map((svc: any) => (
                             <span
                               key={svc.id}
-                              className="inline-flex rounded-full bg-teal-50 dark:bg-teal-500/15 px-2 py-0.5 text-[11px] font-medium text-teal-700 dark:text-teal-300"
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-teal-200 dark:border-teal-500/30 bg-teal-50 dark:bg-teal-500/15 px-2.5 py-1 text-[11px] font-semibold leading-none text-teal-700 dark:text-teal-300"
                             >
+                              <span className="h-1.5 w-1.5 rounded-full bg-teal-500 dark:bg-teal-400 shrink-0" />
                               {svc.name}
                             </span>
                           ))}

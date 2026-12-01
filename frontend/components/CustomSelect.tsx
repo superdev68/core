@@ -4,7 +4,7 @@ function CustomSelect({
   value,
   onChange,
   options = [],
-  placeholder = 'Select an option...',
+  placeholder = 'Chọn một mục...',
   disabled = false,
   maxHeight = '280px',
   searchable = true,

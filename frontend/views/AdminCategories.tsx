@@ -156,7 +156,7 @@ function AdminCategories() {
 
   const parentOptions = useMemo(() => {
     return [
-      { value: '', label: '-- None (Root Category) --' },
+      { value: '', label: '-- Không có (Danh mục gốc) --' },
       ...availableParents.map((cat) => ({
         value: cat.id,
         label: cat.name
@@ -166,13 +166,13 @@ function AdminCategories() {
 
   const filterOptions = useMemo(() => {
     return [
-      { value: '', label: 'All Categories' },
-      { value: 'root', label: 'Root Categories Only' },
+      { value: '', label: 'Tất cả danh mục' },
+      { value: 'root', label: 'Chỉ danh mục gốc' },
       ...categories
         .filter((c) => !c.parentId)
         .map((root) => ({
           value: root.id,
-          label: `Sub of ${root.name}`
+          label: `Con của ${root.name}`
         }))
     ];
   }, [categories]);
@@ -196,14 +196,14 @@ function AdminCategories() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <nav className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-            <Link to="/admin" className="hover:text-primary">Dashboard</Link>
+            <Link to="/admin" className="hover:text-primary">Tổng quan</Link>
             <span>/</span>
-            <span className="text-primary font-semibold">Categories</span>
+            <span className="text-primary font-semibold">Danh mục</span>
           </nav>
-          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Category Management</h2>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Quản lý danh mục</h2>
         </div>
         <Link to="/categories" className="na-btn-outline self-start sm:self-auto">
-          Store Categories
+          Xem danh mục cửa hàng
         </Link>
       </div>
 
@@ -215,11 +215,11 @@ function AdminCategories() {
           <form onSubmit={handleSubmit} className="na-card sticky top-24 overflow-hidden">
             <div className="border-b border-[#E6EBF1] dark:border-[#27303E] px-6 py-4 flex items-center justify-between">
               <h5 className="text-base font-bold text-[#111928] dark:text-white mb-0">
-                {editingId ? 'Edit Category' : 'Add New Category'}
+                {editingId ? 'Chỉnh sửa danh mục' : 'Thêm danh mục mới'}
               </h5>
               {editingId && (
                 <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                  Editing
+                  Đang chỉnh sửa
                 </span>
               )}
             </div>
@@ -227,12 +227,12 @@ function AdminCategories() {
             <div className="p-6 space-y-4">
               <div>
                 <label className="na-label">
-                  Category Name <span className="text-[#F23030]">*</span>
+                  Tên danh mục <span className="text-[#F23030]">*</span>
                 </label>
                 <input
                   type="text"
                   className="na-input"
-                  placeholder="e.g. MacBook Pro, Accessories..."
+                  placeholder="VD: MacBook Pro, Phụ kiện..."
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   required
@@ -240,12 +240,12 @@ function AdminCategories() {
               </div>
 
               <div>
-                <label className="na-label">Parent Category</label>
+                <label className="na-label">Danh mục cha</label>
                 <CustomSelect
                   value={form.parentId}
                   onChange={(val) => setForm({ ...form, parentId: val })}
                   options={parentOptions}
-                  placeholder="-- None (Root Category) --"
+                  placeholder="-- Không có (Danh mục gốc) --"
                   maxHeight="250px"
                   searchable={true}
                 />
@@ -255,11 +255,11 @@ function AdminCategories() {
               </div>
 
               <div>
-                <label className="na-label">Description</label>
+                <label className="na-label">Mô tả</label>
                 <textarea
                   className="na-input"
                   rows={3}
-                  placeholder="Brief description about this category..."
+                  placeholder="Mô tả ngắn về danh mục này..."
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                 ></textarea>
@@ -278,12 +278,12 @@ function AdminCategories() {
                         role="status"
                         aria-hidden="true"
                       ></span>
-                      Saving...
+                      Đang lưu...
                     </>
                   ) : editingId ? (
-                    'Update Category'
+                    'Cập nhật danh mục'
                   ) : (
-                    'Create Category'
+                    'Tạo danh mục'
                   )}
                 </button>
                 {editingId && (
@@ -296,7 +296,7 @@ function AdminCategories() {
                       setForm(emptyForm);
                     }}
                   >
-                    Cancel
+                    Hủy
                   </button>
                 )}
               </div>
@@ -313,7 +313,7 @@ function AdminCategories() {
                   <input
                     type="text"
                     className="na-input py-2"
-                    placeholder="Search by name or description..."
+                    placeholder="Tìm theo tên hoặc mô tả..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
@@ -324,7 +324,7 @@ function AdminCategories() {
                     value={parentFilter}
                     onChange={(val) => setParentFilter(val)}
                     options={filterOptions}
-                    placeholder="All Categories"
+                    placeholder="Tất cả danh mục"
                     maxHeight="220px"
                     searchable={true}
                   />
@@ -334,7 +334,7 @@ function AdminCategories() {
                     type="submit"
                     className="na-btn-primary w-full py-2"
                   >
-                    Filter
+                    Lọc
                   </button>
                 </div>
               </form>
@@ -353,15 +353,15 @@ function AdminCategories() {
                     <thead>
                       <tr>
                         <th style={{ width: '50px' }} className="na-table-th text-center">#</th>
-                        <th className="na-table-th min-w-[160px]">Category Name</th>
-                        <th className="na-table-th">Hierarchy</th>
-                        <th className="na-table-th">Products</th>
-                        <th className="na-table-th">Description</th>
+                        <th className="na-table-th min-w-[160px]">Tên danh mục</th>
+                        <th className="na-table-th">Phân cấp</th>
+                        <th className="na-table-th">Sản phẩm</th>
+                        <th className="na-table-th">Mô tả</th>
                         <th
                           style={{ width: '140px' }}
                           className="na-table-th text-right pr-6 sticky right-0 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]"
                         >
-                          Actions
+                          Thao tác
                         </th>
                       </tr>
                     </thead>
@@ -392,13 +392,13 @@ function AdminCategories() {
                               </span>
                             ) : (
                               <span className="inline-flex items-center px-2.5 py-0.5 rounded-[6px] text-xs font-semibold bg-[#F7F9FC] dark:bg-[#1F2A37] text-gray-600 dark:text-gray-300 border border-[#E6EBF1] dark:border-[#27303E]">
-                                Root
+                                Danh mục gốc
                               </span>
                             )}
                           </td>
                           <td className="px-4 py-3.5 whitespace-nowrap">
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#22AD5C]/10 text-[#22AD5C]">
-                              {category.productCount || 0} items
+                              {category.productCount || 0} sản phẩm
                             </span>
                           </td>
                           <td
@@ -414,7 +414,7 @@ function AdminCategories() {
                                 type="button"
                                 className="p-2 rounded-[7px] text-primary hover:bg-primary/10 transition-colors"
                                 onClick={() => editCategory(category)}
-                                title="Edit Category"
+                                title="Chỉnh sửa danh mục"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -424,7 +424,7 @@ function AdminCategories() {
                                 type="button"
                                 className="p-2 rounded-[7px] text-[#F23030] hover:bg-[#F23030]/10 transition-colors"
                                 onClick={() => setCategoryToDelete(category)}
-                                title="Delete Category"
+                                title="Xóa danh mục"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

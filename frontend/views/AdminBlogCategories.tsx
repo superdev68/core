@@ -324,14 +324,14 @@ function AdminBlogCategories() {
                               className="px-3 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
                               onClick={() => handleEdit(cat)}
                             >
-                              Edit
+                              Sửa
                             </button>
                             <button
                               type="button"
                               className="px-3 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
                               onClick={() => setCategoryToDelete(cat)}
                             >
-                              Delete
+                              Xóa
                             </button>
                           </div>
                         </td>

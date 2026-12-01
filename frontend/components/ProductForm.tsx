@@ -605,22 +605,22 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
       <form onSubmit={handleSubmit} className="na-card p-6 md:p-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
           <div className="md:col-span-6">
-            <label className={labelCls}>Product Name *</label>
+            <label className={labelCls}>Tên sản phẩm *</label>
             <input className={inputCls} name="name" value={form.name} onChange={handleChange} required />
           </div>
 
           <div className="md:col-span-6">
-            <label className={labelCls}>Slug (SEO Friendly URL)</label>
+            <label className={labelCls}>Đường dẫn thân thiện (Slug)</label>
             <input className={inputCls} name="slug" value={form.slug} onChange={handleChange} placeholder="Tự sinh từ tên nếu để trống" />
           </div>
 
           <div className="md:col-span-4">
-            <label className={labelCls}>Price (₫) *</label>
+            <label className={labelCls}>Giá bán (₫) *</label>
             <input className={inputCls} type="number" min="0" step="1000" name="price" value={form.price} onChange={handleChange} required placeholder="VD: 1000000" />
           </div>
 
           <div className="md:col-span-4">
-            <label className={labelCls}>Discount (%) - Giảm giá</label>
+            <label className={labelCls}>Giảm giá (%)</label>
             <input
               className={inputCls}
               type="number"
@@ -663,12 +663,12 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
           )}
 
           <div className="md:col-span-4">
-            <label className={labelCls}>Stock *</label>
+            <label className={labelCls}>Tồn kho *</label>
             <input className={inputCls} type="number" min="0" name="stock" value={form.stock} onChange={handleChange} required />
           </div>
 
           <div className="md:col-span-4">
-            <label className={labelCls}>Star Rating</label>
+            <label className={labelCls}>Đánh giá sao</label>
             <select className={inputCls} name="starRating" value={form.starRating} onChange={handleChange}>
               <option value="5">5 ⭐⭐⭐⭐⭐</option>
               <option value="4">4 ⭐⭐⭐⭐</option>
@@ -679,9 +679,9 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
           </div>
 
           <div className="md:col-span-4">
-            <label className={labelCls}>Category *</label>
+            <label className={labelCls}>Danh mục *</label>
             <select className={inputCls} name="categoryId" value={form.categoryId} onChange={handleChange} required>
-              <option value="">-- Select category --</option>
+              <option value="">-- Chọn danh mục --</option>
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>{category.name}</option>
               ))}
@@ -689,9 +689,9 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
           </div>
 
           <div className="md:col-span-6">
-            <label className={labelCls}>Brand</label>
+            <label className={labelCls}>Thương hiệu</label>
             <select className={inputCls} name="brandId" value={form.brandId} onChange={handleChange}>
-              <option value="">-- Select brand (Optional) --</option>
+              <option value="">-- Chọn thương hiệu (Tùy chọn) --</option>
               {brands.map((brand) => (
                 <option key={brand.id} value={brand.id}>{brand.name}</option>
               ))}
@@ -708,13 +708,13 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                 checked={form.isOffer}
                 onChange={handleChange}
               />
-              <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Special Offer / Hot Deal</span>
+              <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Ưu đãi đặc biệt / Khuyến mãi nổi bật</span>
             </label>
           </div>
 
           {/* PHẦN UPLOAD VÀ XEM TRƯỚC ẢNH ĐẠI DIỆN CHÍNH */}
           <div className="md:col-span-6">
-            <label className={labelCls}>Primary Product Image</label>
+            <label className={labelCls}>Ảnh đại diện sản phẩm</label>
             <div className="mb-2">
               <input
                 type="file"
@@ -763,7 +763,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                 <img
                   src={resolveImageUrl(form.imageUrl)}
                   referrerPolicy="no-referrer"
-                  alt="Product preview"
+                  alt="Xem trước sản phẩm"
                   className="p-1 bg-white dark:bg-[#1A2634] border border-gray-200 dark:border-[#27303E] rounded-xl"
                   style={{ width: '130px', height: '130px', objectFit: 'cover' }}
                   onError={(e: any) => {
@@ -786,7 +786,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
 
           {/* PHẦN GALLERY / ẢNH PHỤ */}
           <div className="md:col-span-6">
-            <label className={labelCls}>Gallery Images (Ảnh chi tiết)</label>
+            <label className={labelCls}>Thư viện ảnh (Ảnh chi tiết)</label>
             <div className="mb-2">
               <input
                 type="file"
@@ -868,7 +868,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
               <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
                 <div>
                   <h5 className="mb-0 font-bold text-primary flex items-center gap-2 text-lg">
-                    <span>⚙️</span> Thông số kỹ thuật (Specifications)
+                    <span>⚙️</span> Thông số kỹ thuật
                   </h5>
                   <small className="text-gray-500 dark:text-gray-400 text-xs">
                     Các thông số này sẽ hiển thị trực tiếp ở mục &quot;Chi tiết sản phẩm&quot; phía khách hàng.
@@ -982,9 +982,9 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                       <table className="w-full text-sm text-left align-middle">
                         <thead className="bg-gray-50 dark:bg-[#1F2A37] text-gray-700 dark:text-gray-200 border-b border-gray-200 dark:border-[#27303E]">
                           <tr>
-                            <th className="px-3 py-2.5 font-semibold" style={{ width: '32%' }}>Tên thông số (Key)</th>
+                            <th className="px-3 py-2.5 font-semibold" style={{ width: '32%' }}>Tên thông số</th>
                             <th className="px-3 py-2.5 font-semibold" style={{ width: '20%' }}>Loại dữ liệu</th>
-                            <th className="px-3 py-2.5 font-semibold" style={{ width: '40%' }}>Giá trị (Value)</th>
+                            <th className="px-3 py-2.5 font-semibold" style={{ width: '40%' }}>Giá trị</th>
                             <th className="px-3 py-2.5 font-semibold text-center" style={{ width: '8%' }}>Xóa</th>
                           </tr>
                         </thead>
@@ -1035,8 +1035,8 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                                     value={item.type}
                                     onChange={(e) => handleSpecChange(index, 'type', e.target.value)}
                                   >
-                                    <option value="text">Văn bản (Text)</option>
-                                    <option value="boolean">Có / Không (Boolean)</option>
+                                    <option value="text">Văn bản</option>
+                                    <option value="boolean">Có / Không</option>
                                   </select>
                                 </td>
 
@@ -1047,8 +1047,8 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
                                       value={item.value === 'true' || item.value === true ? 'true' : 'false'}
                                       onChange={(e) => handleSpecChange(index, 'value', e.target.value)}
                                     >
-                                      <option value="true">Có (True)</option>
-                                      <option value="false">Không (False)</option>
+                                      <option value="true">Có</option>
+                                      <option value="false">Không</option>
                                     </select>
                                   ) : (
                                     <input
@@ -1097,7 +1097,7 @@ function ProductForm({ categories = [], brands = [], initialProduct, onSubmit, s
           </div>
 
           <div className="md:col-span-12">
-            <label className={labelCls}>Description</label>
+            <label className={labelCls}>Mô tả sản phẩm</label>
             <textarea className={inputCls} rows={4} name="description" value={form.description} onChange={handleChange}></textarea>
           </div>
         </div>

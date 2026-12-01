@@ -259,11 +259,11 @@ function AdminBrands() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <nav className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-            <Link to="/admin" className="hover:text-primary">Dashboard</Link>
+            <Link to="/admin" className="hover:text-primary">Tổng quan</Link>
             <span>/</span>
-            <span className="text-primary font-semibold">Brands</span>
+            <span className="text-primary font-semibold">Thương hiệu</span>
           </nav>
-          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Brand Management</h2>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Quản lý thương hiệu</h2>
         </div>
       </div>
 
@@ -359,7 +359,7 @@ function AdminBrands() {
                   {filePreview || form.imageUrl ? (
                     <img
                       src={filePreview || resolveImageUrl(form.imageUrl)}
-                      alt={form.name || 'Brand preview'}
+                      alt={form.name || 'Xem trước thương hiệu'}
                       style={{ maxHeight: '64px', maxWidth: '180px', objectFit: 'contain' }}
                       onError={(e) => {
                         e.currentTarget.style.display = 'none';
@@ -495,11 +495,11 @@ function AdminBrands() {
                   <table className="w-full text-sm text-left align-middle border-collapse">
                     <thead className="sticky-table-header">
                       <tr style={{ height: `${HEADER_HEIGHT}px` }}>
-                        <th className="na-table-th text-center" style={{ width: '75px' }}>Order</th>
+                        <th className="na-table-th text-center" style={{ width: '75px' }}>Thứ tự</th>
                         <th className="na-table-th text-center" style={{ width: '105px' }}>Logo</th>
-                        <th className="na-table-th">Brand</th>
-                        <th className="na-table-th text-center" style={{ width: '130px' }}>Status</th>
-                        <th className="na-table-th text-right pr-6" style={{ width: '120px' }}>Actions</th>
+                        <th className="na-table-th">Thương hiệu</th>
+                        <th className="na-table-th text-center" style={{ width: '130px' }}>Trạng thái</th>
+                        <th className="na-table-th text-right pr-6" style={{ width: '120px' }}>Thao tác</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E6EBF1] dark:divide-[#27303E]">
@@ -550,7 +550,7 @@ function AdminBrands() {
                                   : 'bg-gray-500/10 text-gray-500 dark:text-gray-400 hover:bg-gray-500/20'
                               }`}
                             >
-                              {brand.active ? '● Active' : '○ Hidden'}
+                              {brand.active ? '● Đang hiển thị' : '○ Đang ẩn'}
                             </button>
                           </td>
                           <td className="text-right py-2 pl-3 pr-6 whitespace-nowrap">

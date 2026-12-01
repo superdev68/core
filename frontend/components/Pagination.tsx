@@ -146,7 +146,7 @@ function Pagination({
               title="Trang trước"
               aria-label="Trang trước"
             >
-              Prev
+              Trước
             </button>
 
             {pageNumbers.map((item, idx) => (
@@ -184,7 +184,7 @@ function Pagination({
               title="Trang sau"
               aria-label="Trang sau"
             >
-              Next
+              Sau
             </button>
           </div>
         </nav>

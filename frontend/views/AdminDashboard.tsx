@@ -39,7 +39,7 @@ function AdminDashboard() {
         if (countsRes.status === 'fulfilled' && countsRes.value?.data) {
           setCounts(countsRes.value.data);
         } else {
-          setError('Could not load dashboard counts.');
+          setError('Không thể tải dữ liệu thống kê tổng quan.');
         }
         if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value?.data)) {
           setOrders(ordersRes.value.data);
@@ -93,13 +93,13 @@ function AdminDashboard() {
   }, [orders]);
 
   if (loading) {
-    return <Loading message="Loading NextAdmin dashboard..." />;
+    return <Loading message="Đang tải bảng điều khiển..." />;
   }
 
   // NextAdmin 4 Primary Overview KPI Cards
   const kpiCards = [
     {
-      label: 'Total Products',
+      label: 'Tổng sản phẩm',
       value: counts.products.toLocaleString('vi-VN'),
       growth: '+4.5%',
       isPositive: true,
@@ -112,7 +112,7 @@ function AdminDashboard() {
       )
     },
     {
-      label: 'Total Revenue',
+      label: 'Tổng doanh thu',
       value: totalRevenue > 0 ? `₫${(totalRevenue / 1000000).toFixed(1)}M` : `₫0`,
       subValue: `₫${totalRevenue.toLocaleString('vi-VN')}`,
       growth: '+12.4%',
@@ -126,7 +126,7 @@ function AdminDashboard() {
       )
     },
     {
-      label: 'Total Orders',
+      label: 'Tổng đơn hàng',
       value: counts.orders.toLocaleString('vi-VN'),
       growth: '+2.8%',
       isPositive: true,
@@ -139,7 +139,7 @@ function AdminDashboard() {
       )
     },
     {
-      label: 'Total Users',
+      label: 'Tổng người dùng',
       value: counts.users.toLocaleString('vi-VN'),
       growth: '+3.2%',
       isPositive: true,
@@ -155,20 +155,20 @@ function AdminDashboard() {
 
   // Secondary quick modules bar
   const secondaryStats = [
-    { label: 'Categories', count: counts.categories, to: '/admin/categories', color: 'text-primary bg-primary/10' },
-    { label: 'Partner Brands', count: counts.brands ?? 0, to: '/admin/brands', color: 'text-emerald-600 bg-emerald-500/10' },
-    { label: 'Blog Articles', count: counts.blogPosts ?? 0, to: '/admin/blog', color: 'text-amber-600 bg-amber-500/10' },
-    { label: 'Customer Contacts', count: counts.contacts ?? 0, to: '/admin/contacts', color: 'text-rose-600 bg-rose-500/10' },
+    { label: 'Danh mục', count: counts.categories, to: '/admin/categories', color: 'text-primary bg-primary/10' },
+    { label: 'Thương hiệu', count: counts.brands ?? 0, to: '/admin/brands', color: 'text-emerald-600 bg-emerald-500/10' },
+    { label: 'Bài viết', count: counts.blogPosts ?? 0, to: '/admin/blog', color: 'text-amber-600 bg-amber-500/10' },
+    { label: 'Liên hệ', count: counts.contacts ?? 0, to: '/admin/contacts', color: 'text-rose-600 bg-rose-500/10' },
   ];
 
   const weeklyBars = [
-    { day: 'Sat', sales: 68, revenue: 85 },
-    { day: 'Sun', sales: 75, revenue: 90 },
-    { day: 'Mon', sales: 54, revenue: 72 },
-    { day: 'Tue', sales: 82, revenue: 95 },
-    { day: 'Wed', sales: 48, revenue: 65 },
-    { day: 'Thu', sales: 78, revenue: 88 },
-    { day: 'Fri', sales: 92, revenue: 100 },
+    { day: 'T7', sales: 68, revenue: 85 },
+    { day: 'CN', sales: 75, revenue: 90 },
+    { day: 'T2', sales: 54, revenue: 72 },
+    { day: 'T3', sales: 82, revenue: 95 },
+    { day: 'T4', sales: 48, revenue: 65 },
+    { day: 'T5', sales: 78, revenue: 88 },
+    { day: 'T6', sales: 92, revenue: 100 },
   ];
 
   return (
@@ -221,10 +221,10 @@ function AdminDashboard() {
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
               <h3 className="text-lg font-bold text-[#111928] dark:text-white mb-0.5">
-                Payments Overview
+                Tổng quan doanh thu
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 mb-0">
-                Revenue & Orders performance across periods
+                Hiệu suất doanh thu & đơn hàng theo thời gian
               </p>
             </div>
 
@@ -238,7 +238,7 @@ function AdminDashboard() {
                     : 'text-gray-500 dark:text-gray-400 hover:text-[#111928]'
                 }`}
               >
-                Monthly
+                Theo tháng
               </button>
               <button
                 type="button"
@@ -249,7 +249,7 @@ function AdminDashboard() {
                     : 'text-gray-500 dark:text-gray-400 hover:text-[#111928]'
                 }`}
               >
-                Yearly
+                Theo năm
               </button>
             </div>
           </div>
@@ -335,18 +335,18 @@ function AdminDashboard() {
 
               {/* Data Points */}
               {[
-                { x: 40, y: 155, label: 'Jan' },
-                { x: 98, y: 132, label: 'Feb' },
-                { x: 156, y: 122, label: 'Mar' },
-                { x: 214, y: 88, label: 'Apr' },
-                { x: 272, y: 82, label: 'May' },
-                { x: 330, y: 86, label: 'Jun' },
-                { x: 388, y: 58, label: 'Jul' },
-                { x: 446, y: 74, label: 'Aug' },
-                { x: 504, y: 68, label: 'Sep' },
-                { x: 562, y: 48, label: 'Oct' },
-                { x: 620, y: 56, label: 'Nov' },
-                { x: 680, y: 40, label: 'Dec' },
+                { x: 40, y: 155, label: 'Th1' },
+                { x: 98, y: 132, label: 'Th2' },
+                { x: 156, y: 122, label: 'Th3' },
+                { x: 214, y: 88, label: 'Th4' },
+                { x: 272, y: 82, label: 'Th5' },
+                { x: 330, y: 86, label: 'Th6' },
+                { x: 388, y: 58, label: 'Th7' },
+                { x: 446, y: 74, label: 'Th8' },
+                { x: 504, y: 68, label: 'Th9' },
+                { x: 562, y: 48, label: 'Th10' },
+                { x: 620, y: 56, label: 'Th11' },
+                { x: 680, y: 40, label: 'Th12' },
               ].map((pt) => (
                 <g key={pt.label}>
                   <circle
@@ -373,7 +373,7 @@ function AdminDashboard() {
           <div className="mt-4 grid grid-cols-2 divide-x divide-[#E6EBF1] dark:divide-[#27303E] rounded-[10px] border border-[#E6EBF1] dark:border-[#27303E] bg-[#F7F9FC] dark:bg-[#1F2A37]/60 py-3.5 text-center">
             <div className="px-3">
               <span className="block text-xs font-medium text-gray-500 dark:text-gray-400">
-                Received Amount
+                Doanh thu đã thu
               </span>
               <span className="mt-1 block text-lg font-bold text-[#111928] dark:text-white">
                 ₫{deliveredRevenue.toLocaleString('vi-VN')}
@@ -381,7 +381,7 @@ function AdminDashboard() {
             </div>
             <div className="px-3">
               <span className="block text-xs font-medium text-gray-500 dark:text-gray-400">
-                Total Order Value
+                Tổng giá trị đơn hàng
               </span>
               <span className="mt-1 block text-lg font-bold text-primary">
                 ₫{totalRevenue.toLocaleString('vi-VN')}
@@ -395,20 +395,20 @@ function AdminDashboard() {
           <div className="flex items-center justify-between gap-2 mb-5">
             <div>
               <h3 className="text-lg font-bold text-[#111928] dark:text-white mb-0.5">
-                Profit This Week
+                Hoạt động tuần này
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 mb-0">
-                Weekly store activity & conversions
+                Hoạt động cửa hàng & chuyển đổi trong tuần
               </p>
             </div>
             <div className="flex items-center gap-4 text-xs font-semibold">
               <span className="flex items-center gap-1.5 text-[#111928] dark:text-gray-200">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#5750F1]" />
-                Sales
+                Bán hàng
               </span>
               <span className="flex items-center gap-1.5 text-[#111928] dark:text-gray-200">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#0ABEF9]" />
-                Revenue
+                Doanh thu
               </span>
             </div>
           </div>
@@ -460,17 +460,17 @@ function AdminDashboard() {
           <div className="flex items-center justify-between px-6 py-5 border-b border-[#E6EBF1] dark:border-[#27303E]">
             <div>
               <h3 className="text-lg font-bold text-[#111928] dark:text-white mb-0.5">
-                Top Products
+                Sản phẩm nổi bật
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 mb-0">
-                High-value store products and inventory status
+                Sản phẩm giá trị cao và tình trạng tồn kho
               </p>
             </div>
             <Link
               to="/admin/products"
               className="text-xs font-semibold text-primary hover:underline"
             >
-              View All Products →
+              Xem tất cả sản phẩm →
             </Link>
           </div>
 
@@ -478,11 +478,11 @@ function AdminDashboard() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr>
-                  <th className="na-table-th pl-6">Product Name</th>
-                  <th className="na-table-th">Category</th>
-                  <th className="na-table-th">Price</th>
-                  <th className="na-table-th">Stock</th>
-                  <th className="na-table-th pr-6 text-right">Action</th>
+                  <th className="na-table-th pl-6">Tên sản phẩm</th>
+                  <th className="na-table-th">Danh mục</th>
+                  <th className="na-table-th">Giá bán</th>
+                  <th className="na-table-th">Tồn kho</th>
+                  <th className="na-table-th pr-6 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E6EBF1] dark:divide-[#27303E]">
@@ -507,13 +507,13 @@ function AdminDashboard() {
                             {product.name}
                           </div>
                           <div className="text-xs text-gray-500 dark:text-gray-400">
-                            {product.brand?.name || 'Apple / Brand'}
+                            {product.brand?.name || 'Chưa có thương hiệu'}
                           </div>
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-3.5 text-sm text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                      {product.category?.name || 'Uncategorized'}
+                      {product.category?.name || 'Chưa phân loại'}
                     </td>
                     <td className="px-4 py-3.5 text-sm font-semibold text-[#22AD5C] whitespace-nowrap">
                       ₫{Number(product.price || 0).toLocaleString('vi-VN')}
@@ -528,7 +528,7 @@ function AdminDashboard() {
                             : 'bg-[#F23030]/10 text-[#F23030]'
                         }`}
                       >
-                        {product.stock} in stock
+                        Còn {product.stock}
                       </span>
                     </td>
                     <td className="py-3.5 pl-4 pr-6 text-right whitespace-nowrap">
@@ -536,7 +536,7 @@ function AdminDashboard() {
                         to={`/admin/products/edit/${product.id}`}
                         className="inline-flex items-center rounded-[6px] border border-[#E6EBF1] dark:border-[#27303E] px-2.5 py-1 text-xs font-medium text-[#111928] dark:text-gray-200 hover:border-primary hover:text-primary transition-colors"
                       >
-                        Edit
+                        Sửa
                       </Link>
                     </td>
                   </tr>
@@ -558,13 +558,13 @@ function AdminDashboard() {
           <div>
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold text-[#111928] dark:text-white mb-0">
-                Customer Chats
+                Liên hệ khách hàng
               </h3>
               <Link
                 to="/admin/contacts"
                 className="text-xs font-semibold text-primary hover:underline"
               >
-                All Contacts →
+                Tất cả liên hệ →
               </Link>
             </div>
 
@@ -592,7 +592,7 @@ function AdminDashboard() {
                         </h5>
                         {isNew && (
                           <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
-                            New
+                            Mới
                           </span>
                         )}
                       </div>
@@ -617,10 +617,10 @@ function AdminDashboard() {
             <div className="mt-6 pt-5 border-t border-[#E6EBF1] dark:border-[#27303E]">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                  Latest Orders
+                  Đơn hàng gần đây
                 </span>
                 <Link to="/admin/orders" className="text-xs font-semibold text-primary hover:underline">
-                  Manage →
+                  Quản lý →
                 </Link>
               </div>
               <div className="space-y-2.5">

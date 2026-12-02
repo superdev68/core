@@ -170,7 +170,7 @@ export default function RichTextEditor({
         'highlight',
         'findAndReplace'
       ],
-      shouldNotGroupWhenFull: false
+      shouldNotGroupWhenFull: true
     },
     heading: {
       options: [
@@ -234,9 +234,23 @@ export default function RichTextEditor({
         .custom-ckeditor-wrapper {
           --ck-z-default: 1060;
           --ck-z-modal: 1070;
+          width: 100%;
+          max-width: 100%;
+        }
+        .custom-ckeditor-wrapper .ck.ck-editor {
+          width: 100%;
+          max-width: 100%;
+        }
+        .custom-ckeditor-wrapper .ck-toolbar__items {
+          flex-wrap: wrap !important;
+          row-gap: 4px;
+        }
+        .custom-ckeditor-wrapper .ck.ck-dropdown__panel {
+          max-width: min(92vw, 480px);
         }
         .custom-ckeditor-wrapper .ck-editor__editable_inline {
           min-height: ${minHeight};
+          padding: 12px 16px;
           font-family: inherit;
           font-size: 15px;
           line-height: 1.6;

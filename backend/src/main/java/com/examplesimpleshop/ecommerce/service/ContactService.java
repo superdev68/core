@@ -49,9 +49,12 @@ public class ContactService {
 
         Contact saved = contactRepository.save(contact);
         // publish contact created event.
+        List<String> serviceNames = saved.getServices().stream()
+                .map(ContactConsultService::getName)
+                .toList();
         eventPublisher.publishEvent(new ContactCreatedEvent(
                 saved.getId(), saved.getName(), saved.getEmail(),
-                saved.getPhone(), saved.getMessage(), saved.getCreatedAt()));
+                saved.getPhone(), saved.getMessage(), saved.getCreatedAt(), saved.getCompanyName(), serviceNames));
         return saved;
     }
 

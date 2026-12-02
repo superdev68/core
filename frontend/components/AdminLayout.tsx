@@ -45,6 +45,30 @@ const QUICK_SEARCH_ROUTES = [
     category: "Cửa hàng",
   },
   {
+    label: "Danh sách Template",
+    desc: "Quản lý kho giao diện template",
+    to: "/admin/templates",
+    category: "Templates",
+  },
+  {
+    label: "Thêm Template mới",
+    desc: "Đăng tải giao diện template mới",
+    to: "/admin/templates/add",
+    category: "Templates",
+  },
+  {
+    label: "Tác giả Template (Creators)",
+    desc: "Quản lý tác giả thiết kế template",
+    to: "/admin/templates/creators",
+    category: "Templates",
+  },
+  {
+    label: "Thẻ Template (Tags)",
+    desc: "Quản lý thẻ phân loại template",
+    to: "/admin/templates/tags",
+    category: "Templates",
+  },
+  {
     label: "Quản lý đơn hàng",
     desc: "Theo dõi và xử lý đơn hàng",
     to: "/admin/orders",
@@ -103,6 +127,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
   const [darkMode, setDarkMode] = useState(false);
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
     ecommerce: true,
+    templates: pathname.startsWith("/admin/templates"),
     blog: pathname.startsWith("/admin/blog"),
     pricing: pathname.startsWith("/admin/pricing"),
   });
@@ -246,6 +271,36 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
     }
     if (pathname.startsWith("/admin/orders")) {
       return { title: "Đơn hàng", subtitle: "Theo dõi và xử lý đơn hàng khách hàng" };
+    }
+    if (pathname.startsWith("/admin/templates/creators")) {
+      return {
+        title: "Tác giả Template",
+        subtitle: "Quản lý các nhà thiết kế / creators cho kho template",
+      };
+    }
+    if (pathname.startsWith("/admin/templates/tags")) {
+      return {
+        title: "Thẻ Template",
+        subtitle: "Quản lý từ khóa / thẻ phân loại template",
+      };
+    }
+    if (pathname.startsWith("/admin/templates/add")) {
+      return {
+        title: "Thêm Template mới",
+        subtitle: "Tạo mới giao diện mẫu cho kho template",
+      };
+    }
+    if (pathname.startsWith("/admin/templates/edit")) {
+      return {
+        title: "Chỉnh sửa Template",
+        subtitle: "Cập nhật thông tin và hình ảnh của template",
+      };
+    }
+    if (pathname.startsWith("/admin/templates")) {
+      return {
+        title: "Kho Templates",
+        subtitle: "Quản lý danh sách template giao diện hiển thị trên trang chủ",
+      };
     }
     if (pathname.startsWith("/admin/blog/categories")) {
       return {
@@ -519,6 +574,85 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
                         <span>Banner</span>
+                      </Link>
+                    </li>
+                  </ul>
+                )}
+              </li>
+
+              {/* Templates Collapsible Menu */}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => toggleSubmenu("templates")}
+                  className={`w-full ${navItemClass(isPrefixActive("/admin/templates"))}`}
+                >
+                  <svg
+                    className="w-5 h-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"
+                    />
+                  </svg>
+                  <span>Templates</span>
+                  <svg
+                    className={`ml-auto w-4 h-4 transition-transform duration-200 ${
+                      openMenus.templates ? "rotate-180" : ""
+                    }`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
+
+                {openMenus.templates && (
+                  <ul className="mt-1.5 flex flex-col gap-1 list-none p-0 m-0">
+                    <li>
+                      <Link
+                        to="/admin/templates"
+                        className={subNavItemClass(
+                          isExactActive("/admin/templates") ||
+                            pathname.startsWith("/admin/templates/add") ||
+                            pathname.startsWith("/admin/templates/edit"),
+                        )}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
+                        <span>Danh sách Template</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/admin/templates/creators"
+                        className={subNavItemClass(
+                          isPrefixActive("/admin/templates/creators"),
+                        )}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
+                        <span>Tác giả (Creators)</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/admin/templates/tags"
+                        className={subNavItemClass(
+                          isPrefixActive("/admin/templates/tags"),
+                        )}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
+                        <span>Thẻ (Tags)</span>
                       </Link>
                     </li>
                   </ul>

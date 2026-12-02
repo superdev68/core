@@ -192,4 +192,26 @@ export const createPricingPlan = (data) => api.post('/admin/pricing/plans', data
 export const updatePricingPlan = (id, data) => api.put(`/admin/pricing/plans/${id}`, data);
 export const deletePricingPlan = (id) => api.delete(`/admin/pricing/plans/${id}`);
 
+// ================= TEMPLATE APIS =================
+export const getAdminTemplates = (params = {}) => api.get('/admin/templates', { params });
+export const getAdminTemplate = (id) => api.get(`/admin/templates/${id}`);
+export const createTemplate = (data) => api.post('/admin/templates', data);
+export const updateTemplate = (id, data) => api.put(`/admin/templates/${id}`, data);
+export const updateTemplateStatus = (id, status) =>
+  api.patch(`/admin/templates/${id}/status`, null, { params: { status } });
+export const deleteTemplate = (id) => api.delete(`/admin/templates/${id}`);
+
+export const getAdminTemplateCreators = () => api.get('/admin/templates/creators');
+export const createTemplateCreator = (data) => api.post('/admin/templates/creators', data);
+export const updateTemplateCreator = (id, data) => api.put(`/admin/templates/creators/${id}`, data);
+export const deleteTemplateCreator = (id) => api.delete(`/admin/templates/creators/${id}`);
+
+export const getAdminTemplateTags = () => api.get('/admin/templates/tags');
+export const createTemplateTag = (data) => api.post('/admin/templates/tags', data);
+export const updateTemplateTag = (id, data) => api.put(`/admin/templates/tags/${id}`, data);
+export const deleteTemplateTag = (id) => api.delete(`/admin/templates/tags/${id}`);
+export const uploadTemplateImage = (file) => uploadImage(file, 'templates');
+export const uploadTemplateImageFromUrl = (url) => uploadImageFromUrl(url, 'templates');
+
+
 

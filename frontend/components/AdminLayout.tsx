@@ -9,58 +9,58 @@ interface AdminLayoutProps {
 
 const QUICK_SEARCH_ROUTES = [
   {
-    label: "Dashboard Overview",
+    label: "Tổng quan bảng điều khiển",
     desc: "Thống kê tổng quan hệ thống",
     to: "/admin",
-    category: "Main",
+    category: "Chính",
   },
   {
-    label: "Product List",
+    label: "Danh sách sản phẩm",
     desc: "Quản lý danh sách sản phẩm",
     to: "/admin/products",
-    category: "E-Commerce",
+    category: "Cửa hàng",
   },
   {
-    label: "Add New Product",
+    label: "Thêm sản phẩm mới",
     desc: "Thêm sản phẩm mới vào cửa hàng",
     to: "/admin/products/add",
-    category: "E-Commerce",
+    category: "Cửa hàng",
   },
   {
-    label: "Category Management",
+    label: "Quản lý danh mục",
     desc: "Quản lý danh mục phân cấp",
     to: "/admin/categories",
-    category: "E-Commerce",
+    category: "Cửa hàng",
   },
   {
-    label: "Brand Management",
+    label: "Quản lý thương hiệu",
     desc: "Quản lý thương hiệu & logo",
     to: "/admin/brands",
-    category: "E-Commerce",
+    category: "Cửa hàng",
   },
   {
-    label: "Order Management",
+    label: "Quản lý đơn hàng",
     desc: "Theo dõi và xử lý đơn hàng",
     to: "/admin/orders",
-    category: "Sales",
+    category: "Bán hàng",
   },
   {
-    label: "Blog Posts",
+    label: "Bài viết tin tức",
     desc: "Quản lý bài viết tin tức & công nghệ",
     to: "/admin/blog",
-    category: "Content",
+    category: "Nội dung",
   },
   {
-    label: "Blog Categories",
-    desc: "Chuyên mục bài viết blog",
+    label: "Danh mục bài viết",
+    desc: "Chuyên mục bài viết tin tức",
     to: "/admin/blog/categories",
-    category: "Content",
+    category: "Nội dung",
   },
   {
-    label: "Blog Authors",
+    label: "Tác giả bài viết",
     desc: "Quản lý tác giả viết bài",
     to: "/admin/blog/authors",
-    category: "Content",
+    category: "Nội dung",
   },
   {
     label: "Bảng giá dịch vụ",
@@ -69,22 +69,22 @@ const QUICK_SEARCH_ROUTES = [
     category: "Pricing",
   },
   {
-    label: "Customer Contacts",
+    label: "Liên hệ khách hàng",
     desc: "Xử lý phản hồi & liên hệ khách hàng",
     to: "/admin/contacts",
-    category: "CRM",
+    category: "Khách hàng",
   },
   {
     label: "Người dùng đã đăng ký",
     desc: "Danh sách tài khoản người dùng",
     to: "/admin/users",
-    category: "CRM",
+    category: "Khách hàng",
   },
   {
-    label: "Storefront Home",
+    label: "Trang chủ cửa hàng",
     desc: "Xem giao diện trang chủ khách hàng",
     to: "/",
-    category: "Store",
+    category: "Trang web",
   },
 ];
 
@@ -194,45 +194,45 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
   const getPageMeta = () => {
     if (pathname === "/admin") {
       return {
-        title: "Dashboard",
-        subtitle: "NextAdmin E-Commerce Overview & Analytics",
+        title: "Tổng quan",
+        subtitle: "Thống kê và báo cáo tổng quan hệ thống",
       };
     }
     if (pathname === "/admin/products/add") {
-      return { title: "Add Product", subtitle: "Create a new product listing" };
+      return { title: "Thêm sản phẩm", subtitle: "Tạo mới thông tin sản phẩm" };
     }
     if (pathname.startsWith("/admin/products/edit")) {
       return {
-        title: "Edit Product",
-        subtitle: "Update product specifications and pricing",
+        title: "Chỉnh sửa sản phẩm",
+        subtitle: "Cập nhật thông số kỹ thuật và giá bán",
       };
     }
     if (pathname.startsWith("/admin/products")) {
       return {
-        title: "Products",
-        subtitle: "Manage store inventory & specifications",
+        title: "Sản phẩm",
+        subtitle: "Quản lý kho hàng & thông số sản phẩm",
       };
     }
     if (pathname.startsWith("/admin/categories")) {
       return {
-        title: "Categories",
-        subtitle: "Manage hierarchical product categories",
+        title: "Danh mục",
+        subtitle: "Quản lý danh mục sản phẩm phân cấp",
       };
     }
     if (pathname.startsWith("/admin/brands")) {
       return {
-        title: "Brands",
-        subtitle: "Manage partner brands and display order",
+        title: "Thương hiệu",
+        subtitle: "Quản lý thương hiệu đối tác và thứ tự hiển thị",
       };
     }
     if (pathname.startsWith("/admin/orders/")) {
       return {
-        title: "Order Details",
-        subtitle: "View customer order items and status",
+        title: "Chi tiết đơn hàng",
+        subtitle: "Xem danh sách sản phẩm và trạng thái đơn hàng",
       };
     }
     if (pathname.startsWith("/admin/orders")) {
-      return { title: "Orders", subtitle: "Track and process customer orders" };
+      return { title: "Đơn hàng", subtitle: "Theo dõi và xử lý đơn hàng khách hàng" };
     }
     if (pathname.startsWith("/admin/blog/categories")) {
       return {
@@ -273,7 +273,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
         subtitle: "Tài khoản đã đăng ký và quyền hạn theo vai trò",
       };
     }
-    return { title: "Admin Panel", subtitle: "NextAdmin Management Console" };
+    return { title: "Trang quản trị", subtitle: "Hệ thống quản lý cửa hàng" };
   };
 
   const pageMeta = getPageMeta();
@@ -348,7 +348,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                 Next<span className="text-primary">Admin</span>
               </span>
               <span className="block text-[11px] font-medium text-gray-400 dark:text-gray-400 -mt-0.5">
-                SimpleShop Console
+                Hệ thống quản trị
               </span>
             </div>
           </Link>
@@ -357,7 +357,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
             type="button"
             onClick={() => setSidebarOpen(false)}
             className="block lg:hidden rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-dark-2"
-            aria-label="Close sidebar"
+            aria-label="Đóng thanh bên"
           >
             <svg
               className="w-5 h-5"
@@ -380,7 +380,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
           {/* Group 1: MAIN MENU */}
           <div className="mb-6">
             <h3 className="mb-3 ml-3.5 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-              MAIN MENU
+              MENU CHÍNH
             </h3>
 
             <ul className="flex flex-col gap-1.5 list-none p-0 m-0">
@@ -402,7 +402,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                     <rect x="14" y="12" width="7" height="9" rx="1.5" />
                     <rect x="3" y="16" width="7" height="5" rx="1.5" />
                   </svg>
-                  <span>Dashboard</span>
+                  <span>Tổng quan</span>
                   <span className="ml-auto rounded-full bg-primary/10 dark:bg-primary/25 px-2 py-0.5 text-[10px] font-semibold text-primary dark:text-primary-light">
                     Pro
                   </span>
@@ -433,7 +433,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                       d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
                     />
                   </svg>
-                  <span>E-Commerce</span>
+                  <span>Cửa hàng</span>
                   <svg
                     className={`ml-auto w-4 h-4 transition-transform duration-200 ${
                       openMenus.ecommerce ? "rotate-180" : ""
@@ -462,7 +462,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                         )}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                        <span>Products</span>
+                        <span>Sản phẩm</span>
                       </Link>
                     </li>
                     {/* <li>
@@ -471,7 +471,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                         className={subNavItemClass(isExactActive('/admin/products/add'))}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                        <span>Add Product</span>
+                        <span>Thêm sản phẩm</span>
                       </Link>
                     </li> */}
                     <li>
@@ -482,7 +482,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                         )}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                        <span>Categories</span>
+                        <span>Danh mục</span>
                       </Link>
                     </li>
                     <li>
@@ -493,7 +493,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                         )}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
-                        <span>Brands</span>
+                        <span>Thương hiệu</span>
                       </Link>
                     </li>
                   </ul>
@@ -519,7 +519,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                       d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
                     />
                   </svg>
-                  <span>Orders</span>
+                  <span>Đơn hàng</span>
                 </Link>
               </li>
 
@@ -628,7 +628,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
           {/* Group 2: CRM & MANAGEMENT */}
           <div className="mb-6">
             <h3 className="mb-3 ml-3.5 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-              CRM & USERS
+              KHÁCH HÀNG & TÀI KHOẢN
             </h3>
 
             <ul className="flex flex-col gap-1.5 list-none p-0 m-0">
@@ -694,7 +694,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                 type="button"
                 onClick={() => setSidebarOpen(!sidebarOpen)}
                 className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#1F2A37] text-[#111928] dark:text-white lg:hidden hover:bg-gray-50"
-                aria-label="Toggle Sidebar"
+                aria-label="Mở/đóng thanh bên"
               >
                 <svg
                   className="w-5 h-5"
@@ -753,7 +753,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                       setSearchQuery(e.target.value);
                       setSearchFocused(true);
                     }}
-                    placeholder="Search pages, actions..."
+                    placeholder="Tìm kiếm trang, chức năng..."
                     className="w-full rounded-full border border-[#E6EBF1] dark:border-[#27303E] bg-[#F7F9FC] dark:bg-[#1F2A37] py-2 pl-10 pr-10 text-sm text-[#111928] dark:text-white placeholder:text-gray-400 focus:border-primary focus:bg-white dark:focus:bg-[#122031] focus:outline-none transition-colors"
                   />
                   {searchQuery && (
@@ -771,7 +771,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                 {searchFocused && (
                   <div className="absolute left-0 right-0 mt-2 rounded-[10px] border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-dropdown py-2 z-50 max-h-80 overflow-y-auto custom-brand-scrollbar">
                     <div className="px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                      Quick Navigation
+                      Điều hướng nhanh
                     </div>
                     {filteredSearchRoutes.length === 0 ? (
                       <div className="px-4 py-3 text-xs text-gray-500 text-center">
@@ -817,7 +817,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                     : "Chuyển sang giao diện Tối"
                 }
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E6EBF1] dark:border-[#27303E] bg-[#F7F9FC] dark:bg-[#1F2A37] text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors"
-                aria-label="Toggle theme"
+                aria-label="Chuyển đổi giao diện"
               >
                 {darkMode ? (
                   <svg
@@ -856,7 +856,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                   type="button"
                   onClick={() => setNotifOpen(!notifOpen)}
                   className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#E6EBF1] dark:border-[#27303E] bg-[#F7F9FC] dark:bg-[#1F2A37] text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors"
-                  aria-label="Notifications"
+                  aria-label="Thông báo"
                 >
                   <span className="absolute right-2 top-2 flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
@@ -881,10 +881,10 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                   <div className="absolute right-0 mt-2.5 w-80 rounded-[10px] border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-dropdown z-50 overflow-hidden">
                     <div className="flex items-center justify-between border-b border-[#E6EBF1] dark:border-[#27303E] px-4 py-3">
                       <span className="text-sm font-bold text-[#111928] dark:text-white">
-                        Notifications
+                        Thông báo
                       </span>
                       <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                        Quick Actions
+                        Thao tác nhanh
                       </span>
                     </div>
                     <div className="divide-y divide-[#E6EBF1] dark:divide-[#27303E]">
@@ -956,7 +956,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                   </div>
                   <div className="hidden text-left lg:block">
                     <span className="block text-sm font-semibold text-[#111928] dark:text-white leading-tight">
-                      {user?.name || "Administrator"}
+                      {user?.name || "Quản trị viên"}
                     </span>
                     <span className="block text-xs font-medium text-gray-500 dark:text-gray-400">
                       {user?.email || "admin@simpleshop.com"}
@@ -983,7 +983,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                   <div className="absolute right-0 mt-2.5 w-60 rounded-[10px] border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] shadow-dropdown z-50 overflow-hidden">
                     <div className="border-b border-[#E6EBF1] dark:border-[#27303E] px-4 py-3">
                       <div className="text-sm font-bold text-[#111928] dark:text-white truncate">
-                        {user?.name || "Admin User"}
+                        {user?.name || "Quản trị viên"}
                       </div>
                       <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
                         {user?.email || "admin@simpleshop.com"}
@@ -1035,7 +1035,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                             strokeWidth="2"
                           />
                         </svg>
-                        Dashboard Overview
+                        Tổng quan hệ thống
                       </Link>
                       <Link
                         to="/admin/users"
@@ -1055,7 +1055,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                             d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                           />
                         </svg>
-                        User Accounts
+                        Tài khoản người dùng
                       </Link>
                       <Link
                         to="/"
@@ -1075,7 +1075,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                             d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
                           />
                         </svg>
-                        Return to Storefront
+                        Quay lại cửa hàng
                       </Link>
                     </div>
 
@@ -1098,7 +1098,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                             d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
                           />
                         </svg>
-                        Log Out
+                        Đăng xuất
                       </button>
                     </div>
                   </div>

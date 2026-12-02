@@ -105,11 +105,11 @@ function AdminProducts() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <nav className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-            <Link to="/admin" className="hover:text-primary">Dashboard</Link>
+            <Link to="/admin" className="hover:text-primary">Tổng quan</Link>
             <span>/</span>
-            <span className="text-primary font-semibold">Products</span>
+            <span className="text-primary font-semibold">Sản phẩm</span>
           </nav>
-          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Product Management</h2>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Quản lý sản phẩm</h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -118,13 +118,13 @@ function AdminProducts() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
             </svg>
-            Store Catalog
+            Xem cửa hàng
           </Link>
           <Link to="/admin/products/add" className="na-btn-primary">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-            Add Product
+            Thêm sản phẩm
           </Link>
         </div>
       </div>
@@ -137,7 +137,7 @@ function AdminProducts() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 md:px-6 border-b border-[#E6EBF1] dark:border-[#27303E]">
           <div>
             <h3 className="text-base font-bold text-[#111928] dark:text-white mb-0.5">
-              All Products ({filtered.length})
+              Tất cả sản phẩm ({filtered.length})
             </h3>
             <p className="text-xs text-gray-500 dark:text-gray-400 mb-0">
               Quản lý danh sách, giá bán, tồn kho và thông số kỹ thuật sản phẩm.
@@ -172,16 +172,16 @@ function AdminProducts() {
                 <thead>
                   <tr>
                     <th style={{ width: '50px' }} className="na-table-th text-center">#</th>
-                    <th className="na-table-th min-w-[240px]">Product</th>
-                    <th className="na-table-th">Brand</th>
-                    <th className="na-table-th">Category</th>
-                    <th className="na-table-th">Price / Discount</th>
-                    <th className="na-table-th">Stock</th>
+                    <th className="na-table-th min-w-[240px]">Sản phẩm</th>
+                    <th className="na-table-th">Thương hiệu</th>
+                    <th className="na-table-th">Danh mục</th>
+                    <th className="na-table-th">Giá bán / Giảm giá</th>
+                    <th className="na-table-th">Tồn kho</th>
                     <th
                       style={{ width: '165px' }}
                       className="na-table-th text-right pr-6 sticky right-0 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]"
                     >
-                      Actions
+                      Thao tác
                     </th>
                   </tr>
                 </thead>
@@ -217,7 +217,7 @@ function AdminProducts() {
                               <span className="truncate">/{product.slug || '—'}</span>
                               {product.isOffer && (
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F23030]/10 text-[#F23030] shrink-0">
-                                  Hot Deal
+                                  Ưu đãi nổi bật
                                 </span>
                               )}
                             </div>
@@ -286,7 +286,7 @@ function AdminProducts() {
                           <Link
                             className="p-2 rounded-[7px] text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-3 hover:text-[#111928] dark:hover:text-white transition-colors"
                             to={`/products/${product.id}`}
-                            title="View in Storefront"
+                            title="Xem trên cửa hàng"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -296,7 +296,7 @@ function AdminProducts() {
                           <Link
                             className="p-2 rounded-[7px] text-primary hover:bg-primary/10 transition-colors"
                             to={`/admin/products/edit/${product.id}`}
-                            title="Edit Product"
+                            title="Chỉnh sửa sản phẩm"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -306,7 +306,7 @@ function AdminProducts() {
                             type="button"
                             className="p-2 rounded-[7px] text-[#F23030] hover:bg-[#F23030]/10 transition-colors"
                             onClick={() => setProductToDelete(product)}
-                            title="Delete Product"
+                            title="Xóa sản phẩm"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

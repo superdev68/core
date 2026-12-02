@@ -165,7 +165,7 @@ function AdminBlogAuthors() {
 
                 <div className="mb-4">
                   <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
-                    Ảnh đại diện (Avatar)
+                    Ảnh đại diện
                   </label>
                   <div className="flex items-center border border-gray-300 dark:border-[#27303E] rounded-xl overflow-hidden bg-white dark:bg-[#122031] mb-2 focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary">
                     <input
@@ -192,7 +192,7 @@ function AdminBlogAuthors() {
                     <div className="flex items-center gap-2.5 p-2 bg-gray-50 dark:bg-[#1F2A37] rounded-xl">
                       <img
                         src={resolveImageUrl(form.avatarUrl)}
-                        alt="Avatar preview"
+                        alt="Xem trước ảnh đại diện"
                         className="rounded-full object-cover border border-gray-200 dark:border-[#27303E]"
                         style={{ width: "44px", height: "44px" }}
                       />
@@ -314,14 +314,14 @@ function AdminBlogAuthors() {
                               className="px-3 py-1.5 text-xs font-medium rounded-xl border border-primary text-primary hover:bg-primary hover:text-white transition-colors"
                               onClick={() => handleEdit(a)}
                             >
-                              Edit
+                              Sửa
                             </button>
                             <button
                               type="button"
                               className="px-3 py-1.5 text-xs font-medium rounded-xl border border-red-500 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
                               onClick={() => setAuthorToDelete(a)}
                             >
-                              Delete
+                              Xóa
                             </button>
                           </div>
                         </td>

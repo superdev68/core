@@ -7,6 +7,14 @@ import Pagination from '../components/Pagination';
 
 const statuses = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
 
+const ORDER_STATUS_LABELS: Record<string, string> = {
+  PENDING: 'Chờ xác nhận',
+  CONFIRMED: 'Đã xác nhận',
+  SHIPPED: 'Đang giao hàng',
+  DELIVERED: 'Đã giao hàng',
+  CANCELLED: 'Đã hủy',
+};
+
 function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +37,7 @@ function AdminOrders() {
         });
         setOrders(list);
       })
-      .catch(() => setError('Could not load orders.'))
+      .catch(() => setError('Không thể tải danh sách đơn hàng.'))
       .finally(() => {
         if (!silent) setLoading(false);
       });
@@ -44,7 +52,7 @@ function AdminOrders() {
       await updateOrderStatus(order.id, status);
       loadOrders(true);
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not update order status.');
+      setError(err.response?.data?.message || 'Không thể cập nhật trạng thái đơn hàng.');
     }
   };
 
@@ -94,11 +102,11 @@ function AdminOrders() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <nav className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-            <Link to="/admin" className="hover:text-primary">Dashboard</Link>
+            <Link to="/admin" className="hover:text-primary">Tổng quan</Link>
             <span>/</span>
-            <span className="text-primary font-semibold">Orders</span>
+            <span className="text-primary font-semibold">Đơn hàng</span>
           </nav>
-          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Order Management</h2>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Quản lý đơn hàng</h2>
         </div>
       </div>
 
@@ -133,7 +141,7 @@ function AdminOrders() {
                 <option value="ALL">Tất cả trạng thái ({orders.length})</option>
                 {statuses.map((status) => (
                   <option key={status} value={status}>
-                    {status}
+                    {ORDER_STATUS_LABELS[status] || status}
                   </option>
                 ))}
               </select>
@@ -149,16 +157,16 @@ function AdminOrders() {
               <table className="w-full min-w-[760px] text-sm text-left align-middle border-collapse">
                 <thead>
                   <tr>
-                    <th style={{ width: '90px' }} className="na-table-th pl-6">Order ID</th>
-                    <th className="na-table-th min-w-[170px]">Customer</th>
-                    <th className="na-table-th">Order Date</th>
-                    <th className="na-table-th">Total Amount</th>
-                    <th style={{ width: '175px' }} className="na-table-th">Status</th>
+                    <th style={{ width: '90px' }} className="na-table-th pl-6">Mã đơn</th>
+                    <th className="na-table-th min-w-[170px]">Khách hàng</th>
+                    <th className="na-table-th">Ngày đặt</th>
+                    <th className="na-table-th">Tổng tiền</th>
+                    <th style={{ width: '175px' }} className="na-table-th">Trạng thái</th>
                     <th
                       style={{ width: '100px' }}
                       className="na-table-th text-right pr-6 sticky right-0 z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]"
                     >
-                      Action
+                      Thao tác
                     </th>
                   </tr>
                 </thead>
@@ -203,7 +211,7 @@ function AdminOrders() {
                               value={status}
                               className="bg-white dark:bg-[#122031] text-[#111928] dark:text-white"
                             >
-                              {status}
+                              {ORDER_STATUS_LABELS[status] || status}
                             </option>
                           ))}
                         </select>
@@ -213,7 +221,7 @@ function AdminOrders() {
                           className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-[7px] bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors"
                           to={`/admin/orders/${order.id}`}
                         >
-                          Details
+                          Chi tiết
                         </Link>
                       </td>
                     </tr>

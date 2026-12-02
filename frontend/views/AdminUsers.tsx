@@ -21,7 +21,7 @@ function AdminUsers() {
         const list = Array.isArray(response.data) ? response.data : [];
         setUsers(list);
       })
-      .catch(() => setError("Could not load users."))
+      .catch(() => setError("Không thể tải danh sách người dùng."))
       .finally(() => setLoading(false));
   };
 

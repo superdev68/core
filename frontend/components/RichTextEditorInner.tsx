@@ -174,7 +174,7 @@ export default function RichTextEditor({
     },
     heading: {
       options: [
-        { model: 'paragraph', title: 'Đoạn văn (Normal)', class: 'ck-heading_paragraph' },
+        { model: 'paragraph', title: 'Đoạn văn (Thường)', class: 'ck-heading_paragraph' },
         { model: 'heading1', view: 'h1', title: 'Tiêu đề H1 (Chính)', class: 'ck-heading_heading1' },
         { model: 'heading2', view: 'h2', title: 'Tiêu đề H2 (Mục lớn)', class: 'ck-heading_heading2' },
         { model: 'heading3', view: 'h3', title: 'Tiêu đề H3 (Mục nhỏ)', class: 'ck-heading_heading3' },

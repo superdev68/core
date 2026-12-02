@@ -44,17 +44,17 @@ function AddProduct() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <nav className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-            <Link to="/admin" className="hover:text-primary">Dashboard</Link>
+            <Link to="/admin" className="hover:text-primary">Tổng quan</Link>
             <span>/</span>
-            <Link to="/admin/products" className="hover:text-primary">Products</Link>
+            <Link to="/admin/products" className="hover:text-primary">Sản phẩm</Link>
             <span>/</span>
-            <span className="text-primary font-semibold">Add Product</span>
+            <span className="text-primary font-semibold">Thêm sản phẩm</span>
           </nav>
-          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Add New Product</h2>
+          <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Thêm sản phẩm mới</h2>
         </div>
 
         <Link to="/admin/products" className="na-btn-outline self-start sm:self-auto">
-          ← Back to Products
+          ← Quay lại danh sách
         </Link>
       </div>
 
@@ -67,7 +67,7 @@ function AddProduct() {
           categories={categories}
           brands={brands}
           onSubmit={handleSubmit}
-          submitLabel="Create Product"
+          submitLabel="Tạo sản phẩm"
         />
       )}
     </div>

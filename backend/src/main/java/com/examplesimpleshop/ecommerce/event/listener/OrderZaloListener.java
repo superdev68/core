@@ -111,17 +111,24 @@ public class OrderZaloListener {
     @Async("zaloExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onContactCreated(ContactCreatedEvent e) {
+        String services = (e.services() == null || e.services().isEmpty())
+                ? "-"
+                : String.join(", ", e.services());
         String text = """
-                📩 LIÊN HỆ MỚI
-                Họ tên: %s
-                SĐT: %s
-                Email: %s
-                Nội dung: %s
-                Thời gian: %s
-                """.formatted(
+            📩 LIÊN HỆ MỚI
+            Họ tên: %s
+            Doanh nghiệp/brand: %s
+            SĐT: %s
+            Email: %s
+            Dịch vụ cần tư vấn: %s
+            Nội dung: %s
+            Thời gian: %s
+            """.formatted(
                 orDash(e.name()),
+                orDash(e.companyName()),
                 orDash(e.phone()),
                 orDash(e.email()),
+                services,
                 truncate(orDash(e.message())),
                 e.createdAt() == null ? "-" : e.createdAt().format(TIME_FMT));
         try {

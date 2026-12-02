@@ -74,6 +74,11 @@ export const getContacts = () => api.get('/contacts');
 export const createContact = (data) => api.post('/contacts', data);
 export const updateContactStatus = (id, status) => api.patch(`/contacts/${id}/status?status=${status}`);
 export const deleteContact = (id) => api.delete(`/contacts/${id}`);
+export const getContactServices = (includeInactive = false) =>
+  api.get('/contacts/services', { params: { includeInactive } });
+export const createContactService = (data) => api.post('/contacts/services', data);
+export const updateContactService = (id, data) => api.put(`/contacts/services/${id}`, data);
+export const deleteContactService = (id) => api.delete(`/contacts/services/${id}`);
 
 export const getBrands = (params = {}) => api.get('/brands', { params });
 export const getBrand = (id) => api.get(`/brands/${id}`);
@@ -146,4 +151,17 @@ export const deleteBlogTag = (id) => api.delete(`/admin/blog/tags/${id}`);
 
 export const getAdminBlogStats = () => api.get('/admin/blog/stats');
 export const uploadBlogImage = (file) => uploadImage(file, 'blog');
+
+// ================= PRICING APIS =================
+export const getAdminPricingTables = (params = {}) => api.get('/admin/pricing/tables', { params });
+export const getAdminPricingTableDetail = (id) => api.get(`/admin/pricing/tables/${id}`);
+export const createPricingTable = (data) => api.post('/admin/pricing/tables', data);
+export const updatePricingTable = (id, data) => api.put(`/admin/pricing/tables/${id}`, data);
+export const deletePricingTable = (id) => api.delete(`/admin/pricing/tables/${id}`);
+
+export const getAdminPricingPlans = (tableId) => api.get(`/admin/pricing/tables/${tableId}/plans`);
+export const createPricingPlan = (data) => api.post('/admin/pricing/plans', data);
+export const updatePricingPlan = (id, data) => api.put(`/admin/pricing/plans/${id}`, data);
+export const deletePricingPlan = (id) => api.delete(`/admin/pricing/plans/${id}`);
+
 

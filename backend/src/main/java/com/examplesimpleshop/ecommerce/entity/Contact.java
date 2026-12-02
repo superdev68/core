@@ -2,6 +2,8 @@ package com.examplesimpleshop.ecommerce.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "contacts")
@@ -14,6 +16,9 @@ public class Contact {
     @Column(nullable = false)
     private String name;
 
+    @Column(name = "company_name", length = 255)
+    private String companyName;
+
     @Column(nullable = false)
     private String email;
 
@@ -22,6 +27,15 @@ public class Contact {
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String message;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "contact_service_mappings",
+        joinColumns = @JoinColumn(name = "contact_id"),
+        inverseJoinColumns = @JoinColumn(name = "service_id")
+    )
+    @OrderBy("sortOrder ASC, id ASC")
+    private List<ContactConsultService> services = new ArrayList<>();
 
     @Column(nullable = false, length = 20)
     private String status = "NEW";
@@ -115,6 +129,22 @@ public class Contact {
 
     public void setDeletedDate(LocalDateTime deletedDate) {
         this.deletedDate = deletedDate;
+    }
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+
+    public List<ContactConsultService> getServices() {
+        return services;
+    }
+
+    public void setServices(List<ContactConsultService> services) {
+        this.services = services != null ? services : new ArrayList<>();
     }
 }
 

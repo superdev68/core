@@ -63,6 +63,12 @@ const QUICK_SEARCH_ROUTES = [
     category: "Nội dung",
   },
   {
+    label: "Bảng giá dịch vụ",
+    desc: "Quản lý bảng giá, gói dịch vụ và hạng mục đi kèm",
+    to: "/admin/pricing",
+    category: "Pricing",
+  },
+  {
     label: "Liên hệ khách hàng",
     desc: "Xử lý phản hồi & liên hệ khách hàng",
     to: "/admin/contacts",
@@ -92,6 +98,7 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
     ecommerce: true,
     blog: pathname.startsWith("/admin/blog"),
+    pricing: pathname.startsWith("/admin/pricing"),
   });
 
   // Header states
@@ -146,6 +153,9 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
     }
     if (pathname.startsWith("/admin/blog")) {
       setOpenMenus((prev) => ({ ...prev, blog: true }));
+    }
+    if (pathname.startsWith("/admin/pricing")) {
+      setOpenMenus((prev) => ({ ...prev, pricing: true }));
     }
     setSidebarOpen(false);
   }, [pathname]);
@@ -240,6 +250,18 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
       return {
         title: "Bài viết",
         subtitle: "Đăng tải và quản lý bài viết",
+      };
+    }
+    if (pathname.startsWith("/admin/pricing/")) {
+      return {
+        title: "Chi tiết bảng giá",
+        subtitle: "Quản lý các gói dịch vụ, hạng mục và ưu đãi đi kèm",
+      };
+    }
+    if (pathname.startsWith("/admin/pricing")) {
+      return {
+        title: "Bảng giá",
+        subtitle: "Quản lý các khối bảng giá và gói dịch vụ",
       };
     }
     if (pathname.startsWith("/admin/contacts")) {
@@ -576,6 +598,29 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                     </li>
                   </ul>
                 )}
+              </li>
+
+              {/* Pricing */}
+              <li>
+                <Link
+                  to="/admin/pricing"
+                  className={navItemClass(isPrefixActive("/admin/pricing"))}
+                >
+                  <svg
+                    className="w-5 h-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                    />
+                  </svg>
+                  <span>Bảng giá</span>
+                </Link>
               </li>
             </ul>
           </div>

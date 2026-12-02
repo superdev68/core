@@ -39,6 +39,12 @@ const QUICK_SEARCH_ROUTES = [
     category: "Cửa hàng",
   },
   {
+    label: "Quản lý banner",
+    desc: "Quản lý banner slider trang chủ",
+    to: "/admin/banners",
+    category: "Cửa hàng",
+  },
+  {
     label: "Quản lý đơn hàng",
     desc: "Theo dõi và xử lý đơn hàng",
     to: "/admin/orders",
@@ -147,7 +153,8 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
     if (
       pathname.startsWith("/admin/products") ||
       pathname.startsWith("/admin/categories") ||
-      pathname.startsWith("/admin/brands")
+      pathname.startsWith("/admin/brands") ||
+      pathname.startsWith("/admin/banners")
     ) {
       setOpenMenus((prev) => ({ ...prev, ecommerce: true }));
     }
@@ -223,6 +230,12 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
       return {
         title: "Thương hiệu",
         subtitle: "Quản lý thương hiệu đối tác và thứ tự hiển thị",
+      };
+    }
+    if (pathname.startsWith("/admin/banners")) {
+      return {
+        title: "Banner",
+        subtitle: "Quản lý banner slider trang chủ và thứ tự hiển thị",
       };
     }
     if (pathname.startsWith("/admin/orders/")) {
@@ -417,7 +430,8 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                   className={`w-full ${navItemClass(
                     isPrefixActive("/admin/products") ||
                       isPrefixActive("/admin/categories") ||
-                      isPrefixActive("/admin/brands"),
+                      isPrefixActive("/admin/brands") ||
+                      isPrefixActive("/admin/banners"),
                   )}`}
                 >
                   <svg
@@ -494,6 +508,17 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
                         <span>Thương hiệu</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/admin/banners"
+                        className={subNavItemClass(
+                          isPrefixActive("/admin/banners"),
+                        )}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
+                        <span>Banner</span>
                       </Link>
                     </li>
                   </ul>

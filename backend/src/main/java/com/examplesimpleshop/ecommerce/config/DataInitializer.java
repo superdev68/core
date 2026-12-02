@@ -19,6 +19,7 @@ public class DataInitializer {
                                      ProductRepository productRepository,
                                      UserRepository userRepository,
                                      BrandRepository brandRepository,
+                                     BannerRepository bannerRepository,
                                      AuthorRepository authorRepository,
                                      BlogCategoryRepository blogCategoryRepository,
                                      TagRepository tagRepository,
@@ -136,6 +137,59 @@ public class DataInitializer {
                     brandRepository.save(brand);
                 }
             });
+
+            if (bannerRepository.count() == 0) {
+                bannerRepository.saveAll(List.of(
+                        new Banner(
+                                "Trải nghiệm tuyệt vời nhất",
+                                "Chúng tôi mang đến trải nghiệm tốt nhất với những thương hiệu nổi tiếng. Với chế độ bảo hành 18 tháng, bạn có thể hoàn toàn yên tâm khi lựa chọn.",
+                                "/images/slider-img/digital-banner.webp",
+                                "/",
+                                true,
+                                1
+                        ),
+                        new Banner(
+                                "Đa dạng sự lựa chọn",
+                                "Khi vẻ đẹp kết hợp cùng tính tiện dụng, chúng tôi chuyên cung cấp các sản phẩm văn phòng phẩm và bộ dụng cụ văn phòng đẹp mắt, chất lượng cao.",
+                                "/images/slider-img/stationery-banner.webp",
+                                "/",
+                                true,
+                                2
+                        ),
+                        new Banner(
+                                "Giải trí và phát triển khả năng sáng tạo",
+                                "Các sản phẩm chất lượng cao, an toàn và chống dị ứng, mang đến những khoảnh khắc vui vẻ.",
+                                "/images/slider-img/toy-banner.webp",
+                                "/",
+                                true,
+                                3
+                        ),
+                        new Banner(
+                                "Không gian sống hiện đại",
+                                "Tận hưởng những khoảnh khắc hạnh phúc và bình yên bên những người thân yêu với các sản phẩm được thiết kế theo những xu hướng mới nhất và nổi bật nhất.",
+                                "/images/slider-img/house-banner.webp",
+                                "/",
+                                true,
+                                4
+                        ),
+                        new Banner(
+                                "Vẻ đẹp và sự thoải mái",
+                                "Bạn sẽ tìm thấy những chất liệu tốt nhất, thiết kế thời thượng nhất và các thương hiệu nổi tiếng với mức giá hợp lý. Hãy luôn tự tin và nổi bật giữa đám đông.",
+                                "/images/slider-img/fashion-banner.webp",
+                                "/",
+                                true,
+                                5
+                        ),
+                        new Banner(
+                                "Tôn lên vẻ đẹp của bạn",
+                                "Sản phẩm không gây dị ứng, phù hợp với mọi loại da. Các sản phẩm từ những thương hiệu nổi tiếng thế giới, được giới thiệu với tiêu chuẩn chất lượng cao.",
+                                "/images/slider-img/beauty-banner.webp",
+                                "/",
+                                true,
+                                6
+                        )
+                ));
+            }
 
             // Khởi tạo dữ liệu mẫu cho Blog nếu chưa có
             if (postRepository.count() == 0) {

@@ -17,6 +17,7 @@ function AdminDashboard() {
     users: 0,
     orders: 0,
     brands: 0,
+    banners: 0,
     contacts: 0,
     blogPosts: 0
   });
@@ -157,6 +158,7 @@ function AdminDashboard() {
   const secondaryStats = [
     { label: 'Danh mục', count: counts.categories, to: '/admin/categories', color: 'text-primary bg-primary/10' },
     { label: 'Thương hiệu', count: counts.brands ?? 0, to: '/admin/brands', color: 'text-emerald-600 bg-emerald-500/10' },
+    { label: 'Banner', count: counts.banners ?? 0, to: '/admin/banners', color: 'text-sky-600 bg-sky-500/10' },
     { label: 'Bài viết', count: counts.blogPosts ?? 0, to: '/admin/blog', color: 'text-amber-600 bg-amber-500/10' },
     { label: 'Liên hệ', count: counts.contacts ?? 0, to: '/admin/contacts', color: 'text-rose-600 bg-rose-500/10' },
   ];
@@ -434,7 +436,7 @@ function AdminDashboard() {
           </div>
 
           {/* Quick Module Links inside Profit Card Footer */}
-          <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             {secondaryStats.map((st) => (
               <Link
                 key={st.label}

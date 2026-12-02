@@ -1,5 +1,6 @@
 package com.examplesimpleshop.ecommerce.service;
 
+import com.examplesimpleshop.ecommerce.repository.BannerRepository;
 import com.examplesimpleshop.ecommerce.repository.BrandRepository;
 import com.examplesimpleshop.ecommerce.repository.CategoryRepository;
 import com.examplesimpleshop.ecommerce.repository.ContactRepository;
@@ -19,18 +20,20 @@ public class DashboardService {
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
     private final BrandRepository brandRepository;
+    private final BannerRepository bannerRepository;
     private final ContactRepository contactRepository;
     private final PostRepository postRepository;
 
     public DashboardService(ProductRepository productRepository, CategoryRepository categoryRepository,
                             UserRepository userRepository, OrderRepository orderRepository,
-                            BrandRepository brandRepository, ContactRepository contactRepository,
-                            PostRepository postRepository) {
+                            BrandRepository brandRepository, BannerRepository bannerRepository,
+                            ContactRepository contactRepository, PostRepository postRepository) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.userRepository = userRepository;
         this.orderRepository = orderRepository;
         this.brandRepository = brandRepository;
+        this.bannerRepository = bannerRepository;
         this.contactRepository = contactRepository;
         this.postRepository = postRepository;
     }
@@ -42,6 +45,7 @@ public class DashboardService {
                 "users", userRepository.countByDeletedDateIsNull(),
                 "orders", orderRepository.countByDeletedDateIsNull(),
                 "brands", brandRepository.countByDeletedDateIsNull(),
+                "banners", bannerRepository.countByDeletedDateIsNull(),
                 "contacts", contactRepository.countByDeletedDateIsNull(),
                 "blogPosts", postRepository.countByDeletedDateIsNull()
         );

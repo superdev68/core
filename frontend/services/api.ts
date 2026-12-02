@@ -108,6 +108,34 @@ export const uploadBrandImage = async (file) => {
   return response.data;
 };
 
+export const getBanners = (params = {}) => api.get('/banners', { params });
+export const getBanner = (id) => api.get(`/banners/${id}`);
+export const createBanner = (data) =>
+  api.post(
+    '/banners',
+    data,
+    data instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined
+  );
+export const updateBanner = (id, data) =>
+  api.put(
+    `/banners/${id}`,
+    data,
+    data instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined
+  );
+export const toggleBannerActive = (id) => api.patch(`/banners/${id}/toggle-active`);
+export const deleteBanner = (id) => api.delete(`/banners/${id}`);
+export const uploadBannerImage = async (file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const response = await api.post('/banners/upload', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
+  return response.data;
+};
+
 export const uploadImage = async (file, folder = 'products') => {
   const formData = new FormData();
   formData.append('file', file);

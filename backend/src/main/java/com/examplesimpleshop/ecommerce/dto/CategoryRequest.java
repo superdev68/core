@@ -16,7 +16,27 @@ public class CategoryRequest {
     @Size(max = 500, message = "Description must not exceed 500 characters")
     private String description;
 
+    @Size(max = 500, message = "Link must not exceed 500 characters")
+    private String link;
+
+    @Size(max = 500, message = "Icon must not exceed 500 characters")
+    private String icon;
+
     private String parentId;
+
+    public String getCleanLink() {
+        if (link == null || link.trim().isEmpty()) {
+            return null;
+        }
+        return link.trim();
+    }
+
+    public String getCleanIcon() {
+        if (icon == null || icon.trim().isEmpty()) {
+            return null;
+        }
+        return icon.trim();
+    }
 
     public String getCleanParentId() {
         if (parentId == null || parentId.trim().isEmpty()) {

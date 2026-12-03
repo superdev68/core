@@ -25,6 +25,12 @@ public class Category extends BaseEntity {
     @Column(length = 500)
     private String description;
 
+    @Column(length = 500)
+    private String link;
+
+    @Column(length = 500)
+    private String icon;
+
     @Column(name = "parent_id")
     private String parentId;
 

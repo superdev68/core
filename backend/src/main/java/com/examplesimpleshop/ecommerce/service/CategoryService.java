@@ -64,6 +64,8 @@ public class CategoryService {
                     c.getId(),
                     c.getName(),
                     c.getDescription(),
+                    c.getLink(),
+                    c.getIcon(),
                     c.getParentId(),
                     c.getParentName(),
                     c.getProductCount(),
@@ -126,6 +128,8 @@ public class CategoryService {
         Category category = new Category();
         category.setName(name);
         category.setDescription(request.getDescription());
+        category.setLink(request.getCleanLink());
+        category.setIcon(parentId == null ? request.getCleanIcon() : null);
         category.setParentId(parentId);
 
         Category saved = categoryRepository.save(category);
@@ -138,6 +142,8 @@ public class CategoryService {
         CategoryRequest request = new CategoryRequest();
         request.setName(category.getName());
         request.setDescription(category.getDescription());
+        request.setLink(category.getLink());
+        request.setIcon(category.getIcon());
         request.setParentId(category.getParentId());
         return create(request);
     }
@@ -171,6 +177,8 @@ public class CategoryService {
 
         category.setName(name);
         category.setDescription(request.getDescription());
+        category.setLink(request.getCleanLink());
+        category.setIcon(parentId == null ? request.getCleanIcon() : null);
         category.setParentId(parentId);
 
         Category saved = categoryRepository.save(category);
@@ -183,6 +191,8 @@ public class CategoryService {
         CategoryRequest request = new CategoryRequest();
         request.setName(input.getName());
         request.setDescription(input.getDescription());
+        request.setLink(input.getLink());
+        request.setIcon(input.getIcon());
         request.setParentId(input.getParentId());
         return update(id, request);
     }

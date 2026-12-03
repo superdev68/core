@@ -13,6 +13,8 @@ public class CategoryTreeResponse {
     private String id;
     private String name;
     private String description;
+    private String link;
+    private String icon;
     private String parentId;
     private String parentName;
     private Long productCount = 0L;
@@ -24,12 +26,14 @@ public class CategoryTreeResponse {
     public CategoryTreeResponse() {
     }
 
-    public CategoryTreeResponse(String id, String name, String description, String parentId,
+    public CategoryTreeResponse(String id, String name, String description, String link, String icon, String parentId,
                                 String parentName, Long productCount, Long subCategoryCount,
                                 LocalDateTime createdDate, LocalDateTime modifiedDate) {
         this.id = id;
         this.name = name;
         this.description = description;
+        this.link = link;
+        this.icon = icon;
         this.parentId = parentId;
         this.parentName = parentName;
         this.productCount = productCount != null ? productCount : 0L;

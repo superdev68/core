@@ -195,6 +195,7 @@ const renderAdminCategoryIcon = (iconValue: string, className = 'w-4 h-4') => {
 
 function AdminCategories() {
   const [categories, setCategories] = useState([]);
+  const [allCategories, setAllCategories] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -216,11 +217,23 @@ function AdminCategories() {
     if (parentId) params.parentId = parentId;
 
     return getCategories(params)
-      .then((response) => setCategories(Array.isArray(response.data) ? response.data : []))
+      .then((response) => {
+        const list = Array.isArray(response.data) ? response.data : [];
+        setCategories(list);
+        if (!keyword && !parentId) {
+          setAllCategories(list);
+        }
+      })
       .catch(() => showNotify('Không thể tải danh sách danh mục.', 'error'))
       .finally(() => {
         if (!silent) setLoading(false);
       });
+  };
+
+  const loadAllCategories = () => {
+    return getCategories({})
+      .then((response) => setAllCategories(Array.isArray(response.data) ? response.data : []))
+      .catch(() => {});
   };
 
   useEffect(() => {
@@ -243,7 +256,7 @@ function AdminCategories() {
       return;
     }
 
-    const isDuplicate = categories.some(
+    const isDuplicate = allCategories.some(
       (c) => c.name && c.name.trim().toLowerCase() === trimmedName.toLowerCase() && c.id !== editingId
     );
     if (isDuplicate) {
@@ -276,7 +289,10 @@ function AdminCategories() {
       }
       setForm(emptyForm);
       setEditingId(null);
-      await loadCategories(searchTerm, parentFilter, true);
+      await Promise.all([
+        loadCategories(searchTerm, parentFilter, true),
+        ...(searchTerm || parentFilter ? [loadAllCategories()] : [])
+      ]);
     } catch (err) {
       let msg = err.response?.data?.message || 'Không thể lưu danh mục.';
       if (typeof msg === 'string') {
@@ -345,7 +361,10 @@ function AdminCategories() {
       }
       showNotify(`Đã xóa danh mục "${catName || 'này'}" thành công!`, 'success');
       setCategoryToDelete(null);
-      await loadCategories(searchTerm, parentFilter, true);
+      await Promise.all([
+        loadCategories(searchTerm, parentFilter, true),
+        ...(searchTerm || parentFilter ? [loadAllCategories()] : [])
+      ]);
     } catch (err) {
       let msg = err.response?.data?.message || 'Không thể xóa danh mục.';
       if (typeof msg === 'string') {
@@ -365,8 +384,20 @@ function AdminCategories() {
   };
 
   const availableParents = useMemo(() => {
-    return categories.filter((c) => !editingId || c.id !== editingId);
-  }, [categories, editingId]);
+    if (!editingId) return allCategories;
+    const excludedIds = new Set([editingId]);
+    let added = true;
+    while (added) {
+      added = false;
+      for (const c of allCategories) {
+        if (c.parentId && excludedIds.has(c.parentId) && !excludedIds.has(c.id)) {
+          excludedIds.add(c.id);
+          added = true;
+        }
+      }
+    }
+    return allCategories.filter((c) => !excludedIds.has(c.id));
+  }, [allCategories, editingId]);
 
   const parentOptions = useMemo(() => {
     return [
@@ -382,14 +413,14 @@ function AdminCategories() {
     return [
       { value: '', label: 'Tất cả danh mục' },
       { value: 'root', label: 'Chỉ danh mục gốc' },
-      ...categories
+      ...allCategories
         .filter((c) => !c.parentId)
         .map((root) => ({
           value: root.id,
           label: `Con của ${root.name}`
         }))
     ];
-  }, [categories]);
+  }, [allCategories]);
 
   const totalPages = Math.max(1, Math.ceil(categories.length / pageSize));
   const validCurrentPage = Math.min(Math.max(1, currentPage), totalPages);

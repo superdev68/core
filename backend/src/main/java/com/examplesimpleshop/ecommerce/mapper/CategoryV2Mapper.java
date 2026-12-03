@@ -49,6 +49,8 @@ public class CategoryV2Mapper {
                 updatedAt,
                 title,
                 category.getDescription(),
+                category.getLink(),
+                category.getIcon(),
                 new CategoryV2Response.SlugV2("slug", slugCurrent),
                 parents
         );

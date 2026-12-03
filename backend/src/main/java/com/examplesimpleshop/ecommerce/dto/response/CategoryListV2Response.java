@@ -23,6 +23,8 @@ public record CategoryListV2Response(
             @JsonProperty("_updatedAt") @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss'Z'", timezone = "UTC") LocalDateTime updatedAt,
             String title,
             String description,
+            String link,
+            String icon,
             SlugV2 slug,
             List<ParentRefV2> parents
     ) {

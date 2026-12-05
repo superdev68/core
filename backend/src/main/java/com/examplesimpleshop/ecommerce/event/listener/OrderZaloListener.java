@@ -3,6 +3,7 @@ package com.examplesimpleshop.ecommerce.event.listener;
 import com.examplesimpleshop.ecommerce.event.ContactCreatedEvent;
 import com.examplesimpleshop.ecommerce.event.OrderCreatedEvent;
 import com.examplesimpleshop.ecommerce.event.OrderPaidEvent;
+import com.examplesimpleshop.ecommerce.event.TemplateOrderCreatedEvent;
 import com.examplesimpleshop.ecommerce.ext.ZaloBotClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
@@ -136,6 +138,54 @@ public class OrderZaloListener {
         } catch (Exception ex) {
             log.error("Gửi Zalo thất bại cho contact {}", e.contactId(), ex);
         }
+    }
+
+    @Async("zaloExecutor")
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onTemplateOrderCreated(TemplateOrderCreatedEvent e) {
+        String priceText = formatTemplatePrice(e.price(), e.currency());
+        String text = """
+            🎨 ĐẶT HÀNG TEMPLATE MỚI
+            Mã yêu cầu: #%d
+            Template: %s
+            Giá: %s
+            Khách hàng: %s
+            SĐT: %s
+            Email: %s
+            Ghi chú: %s
+            Thời gian: %s
+            """.formatted(
+                e.orderId(),
+                orDash(e.templateTitle()),
+                priceText,
+                orDash(e.customerName()),
+                orDash(e.phone()),
+                orDash(e.email()),
+                truncate(orDash(e.note())),
+                e.createdAt() == null ? "-" : e.createdAt().format(TIME_FMT));
+        try {
+            zaloBotClient.sendToGroup(text);
+        } catch (Exception ex) {
+            log.error("Gửi Zalo thất bại cho đơn template {}", e.orderId(), ex);
+        }
+    }
+
+    private String formatTemplatePrice(BigDecimal price, String currency) {
+        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
+            return "Miễn phí";
+        }
+        String cur = currency == null ? "USD" : currency.trim().toUpperCase(Locale.ROOT);
+        if ("VND".equals(cur)) {
+            return VND.format(price.setScale(0, RoundingMode.HALF_UP)) + "đ";
+        }
+        NumberFormat usFmt = NumberFormat.getInstance(Locale.US);
+        String formatted = price.stripTrailingZeros().scale() <= 0
+                ? usFmt.format(price.setScale(0, RoundingMode.HALF_UP))
+                : usFmt.format(price);
+        if ("EUR".equals(cur)) {
+            return "€" + formatted;
+        }
+        return "$" + formatted;
     }
 
     private String orDash(String s) {

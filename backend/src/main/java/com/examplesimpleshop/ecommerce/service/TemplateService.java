@@ -2,11 +2,14 @@ package com.examplesimpleshop.ecommerce.service;
 
 import com.examplesimpleshop.ecommerce.dto.template.CreatorRequest;
 import com.examplesimpleshop.ecommerce.dto.template.TemplateImageRequest;
+import com.examplesimpleshop.ecommerce.dto.template.TemplateOrderRequest;
 import com.examplesimpleshop.ecommerce.dto.template.TemplateRequest;
 import com.examplesimpleshop.ecommerce.dto.template.TemplateTagRequest;
 import com.examplesimpleshop.ecommerce.entity.*;
+import com.examplesimpleshop.ecommerce.event.TemplateOrderCreatedEvent;
 import com.examplesimpleshop.ecommerce.repository.*;
 import com.examplesimpleshop.ecommerce.util.SlugUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,15 +25,21 @@ public class TemplateService {
     private final CreatorRepository creatorRepository;
     private final TemplateTagRepository templateTagRepository;
     private final CategoryRepository categoryRepository;
+    private final TemplateOrderRepository templateOrderRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public TemplateService(TemplateRepository templateRepository,
                            CreatorRepository creatorRepository,
                            TemplateTagRepository templateTagRepository,
-                           CategoryRepository categoryRepository) {
+                           CategoryRepository categoryRepository,
+                           TemplateOrderRepository templateOrderRepository,
+                           ApplicationEventPublisher eventPublisher) {
         this.templateRepository = templateRepository;
         this.creatorRepository = creatorRepository;
         this.templateTagRepository = templateTagRepository;
         this.categoryRepository = categoryRepository;
+        this.templateOrderRepository = templateOrderRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     // =========================================================================
@@ -205,6 +214,65 @@ public class TemplateService {
         templateRepository.incrementUseCount(id);
         int nextUses = (template.getUseCount() != null ? template.getUseCount() : 0) + 1;
         return Map.of("id", id, "useCount", nextUses);
+    }
+
+    @Transactional
+    public Map<String, Object> orderTemplate(Long templateId, TemplateOrderRequest request) {
+        Template template = getById(templateId);
+
+        String rawPhone = request.getPhone() != null ? request.getPhone().trim() : "";
+        String cleanPhone = rawPhone.replaceAll("[\\s.\\-()]+", "");
+        if (!cleanPhone.matches("^\\+?\\d{9,12}$")) {
+            throw new IllegalArgumentException("Số điện thoại không hợp lệ (cần từ 9 đến 12 chữ số).");
+        }
+
+        TemplateOrder order = new TemplateOrder();
+        order.setTemplateId(template.getId());
+        order.setTemplateTitle(template.getTitle());
+        order.setTemplateSlug(template.getSlug());
+        order.setPrice(template.getPrice() != null ? template.getPrice() : BigDecimal.ZERO);
+        order.setCurrency(template.getCurrency() != null && !template.getCurrency().isBlank()
+                ? template.getCurrency() : "USD");
+        order.setPhone(rawPhone);
+        if (request.getCustomerName() != null && !request.getCustomerName().isBlank()) {
+            order.setCustomerName(request.getCustomerName().trim());
+        }
+        if (request.getEmail() != null && !request.getEmail().isBlank()) {
+            order.setEmail(request.getEmail().trim());
+        }
+        if (request.getNote() != null && !request.getNote().isBlank()) {
+            order.setNote(request.getNote().trim());
+        }
+        order.setStatus("NEW");
+
+        TemplateOrder saved = templateOrderRepository.save(order);
+
+        templateRepository.incrementUseCount(template.getId());
+        int nextUses = (template.getUseCount() != null ? template.getUseCount() : 0) + 1;
+
+        eventPublisher.publishEvent(new TemplateOrderCreatedEvent(
+                saved.getId(),
+                saved.getTemplateId(),
+                saved.getTemplateTitle(),
+                saved.getTemplateSlug(),
+                saved.getPrice(),
+                saved.getCurrency(),
+                saved.getCustomerName(),
+                saved.getPhone(),
+                saved.getEmail(),
+                saved.getNote(),
+                saved.getCreatedAt()
+        ));
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("id", saved.getId());
+        res.put("templateId", saved.getTemplateId());
+        res.put("templateTitle", saved.getTemplateTitle());
+        res.put("phone", saved.getPhone());
+        res.put("useCount", nextUses);
+        res.put("status", saved.getStatus());
+        res.put("message", "Đặt hàng thành công! Bên ZiShop sẽ liên hệ bạn sau.");
+        return res;
     }
 
     private void applyTemplateRequest(Template template, TemplateRequest request, Long excludeId) {

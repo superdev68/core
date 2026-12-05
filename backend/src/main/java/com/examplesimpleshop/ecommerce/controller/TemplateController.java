@@ -1,9 +1,12 @@
 package com.examplesimpleshop.ecommerce.controller;
 
+import com.examplesimpleshop.ecommerce.dto.template.TemplateOrderRequest;
 import com.examplesimpleshop.ecommerce.entity.Creator;
 import com.examplesimpleshop.ecommerce.entity.Template;
 import com.examplesimpleshop.ecommerce.entity.TemplateTag;
 import com.examplesimpleshop.ecommerce.service.TemplateService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -52,6 +55,14 @@ public class TemplateController {
     @PostMapping("/{id}/use")
     public Map<String, Object> useTemplate(@PathVariable Long id) {
         return templateService.incrementUse(id);
+    }
+
+    @PostMapping("/{id}/order")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Object> orderTemplate(
+            @PathVariable Long id,
+            @Valid @RequestBody TemplateOrderRequest request) {
+        return templateService.orderTemplate(id, request);
     }
 
     @GetMapping("/creators")

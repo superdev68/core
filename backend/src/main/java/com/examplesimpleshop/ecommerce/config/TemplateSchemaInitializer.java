@@ -35,6 +35,7 @@ public class TemplateSchemaInitializer {
                 jdbcTemplate.execute("""
                     CREATE TABLE IF NOT EXISTS template_orders (
                         id             BIGINT         NOT NULL AUTO_INCREMENT,
+                        user_id        BIGINT         NULL,
                         template_id    BIGINT         NOT NULL,
                         template_title VARCHAR(200)   NOT NULL,
                         template_slug  VARCHAR(200)   NULL,
@@ -47,10 +48,22 @@ public class TemplateSchemaInitializer {
                         status         VARCHAR(20)    NOT NULL DEFAULT 'NEW',
                         created_at     DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
                         PRIMARY KEY (id),
+                        KEY idx_template_orders_user (user_id),
                         KEY idx_template_orders_template (template_id),
                         KEY idx_template_orders_created (created_at)
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
                     """);
+
+                Integer hasUserIdColumn = jdbcTemplate.queryForObject("""
+                    SELECT COUNT(*)
+                    FROM INFORMATION_SCHEMA.COLUMNS
+                    WHERE TABLE_SCHEMA = DATABASE()
+                      AND TABLE_NAME = 'template_orders'
+                      AND COLUMN_NAME = 'user_id'
+                    """, Integer.class);
+                if (hasUserIdColumn != null && hasUserIdColumn == 0) {
+                    jdbcTemplate.execute("ALTER TABLE template_orders ADD COLUMN user_id BIGINT NULL AFTER id");
+                }
             } catch (Exception ex) {
                 log.warn("Không thể tự động kiểm tra/tạo bảng template_orders: {}", ex.getMessage());
             }

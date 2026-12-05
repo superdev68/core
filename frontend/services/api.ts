@@ -213,5 +213,11 @@ export const deleteTemplateTag = (id) => api.delete(`/admin/templates/tags/${id}
 export const uploadTemplateImage = (file) => uploadImage(file, 'templates');
 export const uploadTemplateImageFromUrl = (url) => uploadImageFromUrl(url, 'templates');
 
+export const getAdminTemplateOrders = (params = {}) => api.get('/admin/templates/orders', { params });
+export const getAdminTemplateOrder = (id) => api.get(`/admin/templates/orders/${id}`);
+export const updateTemplateOrderStatus = (id, status) =>
+  api.patch(`/admin/templates/orders/${id}/status`, null, { params: { status } });
+export const deleteTemplateOrder = (id) => api.delete(`/admin/templates/orders/${id}`);
+
 
 

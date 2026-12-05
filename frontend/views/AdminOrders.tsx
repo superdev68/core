@@ -1,9 +1,10 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Link } from '../lib/router';
-import { getOrders, updateOrderStatus } from '../services/api';
+import { getAdminTemplateOrders, getOrders, updateOrderStatus } from '../services/api';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 import Pagination from '../components/Pagination';
+import AdminTemplateOrders from './AdminTemplateOrders';
 
 const statuses = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
 
@@ -16,6 +17,8 @@ const ORDER_STATUS_LABELS: Record<string, string> = {
 };
 
 function AdminOrders() {
+  const [activeTab, setActiveTab] = useState<'products' | 'templates'>('products');
+  const [templateOrderStats, setTemplateOrderStats] = useState({ total: 0, newCount: 0 });
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -23,6 +26,18 @@ function AdminOrders() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+
+  const loadTemplateOrderCount = () => {
+    getAdminTemplateOrders()
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : [];
+        const newCount = list.filter(
+          (o: any) => String(o.status || 'NEW').toUpperCase().trim() === 'NEW'
+        ).length;
+        setTemplateOrderStats({ total: list.length, newCount });
+      })
+      .catch(() => {});
+  };
 
   const loadOrders = (silent = false) => {
     if (!silent) setLoading(true);
@@ -45,6 +60,7 @@ function AdminOrders() {
 
   useEffect(() => {
     loadOrders();
+    loadTemplateOrderCount();
   }, []);
 
   const handleStatusChange = async (order, status) => {
@@ -108,11 +124,66 @@ function AdminOrders() {
           </nav>
           <h2 className="text-2xl font-bold text-[#111928] dark:text-white">Quản lý đơn hàng</h2>
         </div>
+
+        {/* Tabs chuyển đổi giữa Đơn hàng sản phẩm & Đơn đặt Template */}
+        <div className="inline-flex items-center rounded-xl border border-[#E6EBF1] dark:border-[#27303E] bg-white dark:bg-[#122031] p-1 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setActiveTab('products')}
+            className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors flex items-center gap-2 ${
+              activeTab === 'products'
+                ? 'bg-primary text-white shadow-xs'
+                : 'text-gray-600 dark:text-gray-300 hover:text-[#111928] dark:hover:text-white'
+            }`}
+          >
+            <span>Đơn hàng sản phẩm</span>
+            <span
+              className={`px-2 py-0.5 text-xs rounded-full ${
+                activeTab === 'products'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-gray-100 dark:bg-[#1F2A37] text-gray-600 dark:text-gray-300'
+              }`}
+            >
+              {orders.length}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('templates')}
+            className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors flex items-center gap-2 ${
+              activeTab === 'templates'
+                ? 'bg-primary text-white shadow-xs'
+                : 'text-gray-600 dark:text-gray-300 hover:text-[#111928] dark:hover:text-white'
+            }`}
+          >
+            <span>Đơn đặt Template</span>
+            <span
+              className={`px-2 py-0.5 text-xs rounded-full ${
+                activeTab === 'templates'
+                  ? 'bg-white/20 text-white'
+                  : templateOrderStats.newCount > 0
+                  ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                  : 'bg-gray-100 dark:bg-[#1F2A37] text-gray-600 dark:text-gray-300'
+              }`}
+            >
+              {templateOrderStats.total}
+            </span>
+          </button>
+        </div>
       </div>
 
-      <ErrorMessage message={error} />
+      {activeTab === 'templates' ? (
+        <AdminTemplateOrders
+          embedded
+          onCountChange={(total, newCount) =>
+            setTemplateOrderStats({ total, newCount })
+          }
+        />
+      ) : (
+        <>
+          <ErrorMessage message={error} />
 
-      <div className="na-card overflow-hidden">
+          <div className="na-card overflow-hidden">
         {/* Filter Header */}
         <div className="p-5 md:px-6 border-b border-[#E6EBF1] dark:border-[#27303E]">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
@@ -256,6 +327,8 @@ function AdminOrders() {
           </>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

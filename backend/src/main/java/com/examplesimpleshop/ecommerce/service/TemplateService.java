@@ -26,6 +26,7 @@ public class TemplateService {
     private final TemplateTagRepository templateTagRepository;
     private final CategoryRepository categoryRepository;
     private final TemplateOrderRepository templateOrderRepository;
+    private final UserRepository userRepository;
     private final ApplicationEventPublisher eventPublisher;
 
     public TemplateService(TemplateRepository templateRepository,
@@ -33,12 +34,14 @@ public class TemplateService {
                            TemplateTagRepository templateTagRepository,
                            CategoryRepository categoryRepository,
                            TemplateOrderRepository templateOrderRepository,
+                           UserRepository userRepository,
                            ApplicationEventPublisher eventPublisher) {
         this.templateRepository = templateRepository;
         this.creatorRepository = creatorRepository;
         this.templateTagRepository = templateTagRepository;
         this.categoryRepository = categoryRepository;
         this.templateOrderRepository = templateOrderRepository;
+        this.userRepository = userRepository;
         this.eventPublisher = eventPublisher;
     }
 
@@ -218,6 +221,13 @@ public class TemplateService {
 
     @Transactional
     public Map<String, Object> orderTemplate(Long templateId, TemplateOrderRequest request) {
+        if (request.getUserId() == null) {
+            throw new IllegalArgumentException("Vui lòng đăng nhập để đặt template.");
+        }
+
+        User user = userRepository.findByIdAndDeletedDateIsNull(request.getUserId())
+                .orElseThrow(() -> new IllegalArgumentException("Tài khoản không hợp lệ. Vui lòng đăng nhập lại để đặt template."));
+
         Template template = getById(templateId);
 
         String rawPhone = request.getPhone() != null ? request.getPhone().trim() : "";
@@ -227,6 +237,7 @@ public class TemplateService {
         }
 
         TemplateOrder order = new TemplateOrder();
+        order.setUserId(user.getId());
         order.setTemplateId(template.getId());
         order.setTemplateTitle(template.getTitle());
         order.setTemplateSlug(template.getSlug());
@@ -236,9 +247,13 @@ public class TemplateService {
         order.setPhone(rawPhone);
         if (request.getCustomerName() != null && !request.getCustomerName().isBlank()) {
             order.setCustomerName(request.getCustomerName().trim());
+        } else if (user.getName() != null && !user.getName().isBlank()) {
+            order.setCustomerName(user.getName().trim());
         }
         if (request.getEmail() != null && !request.getEmail().isBlank()) {
             order.setEmail(request.getEmail().trim());
+        } else if (user.getEmail() != null && !user.getEmail().isBlank()) {
+            order.setEmail(user.getEmail().trim());
         }
         if (request.getNote() != null && !request.getNote().isBlank()) {
             order.setNote(request.getNote().trim());

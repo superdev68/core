@@ -275,6 +275,62 @@ public class TemplateService {
         return res;
     }
 
+    // =========================================================================
+    // TEMPLATE ORDERS (ADMIN)
+    // =========================================================================
+
+    private static final Set<String> VALID_TEMPLATE_ORDER_STATUSES = Set.of(
+            "NEW", "CONTACTED", "COMPLETED", "CANCELLED"
+    );
+
+    public List<TemplateOrder> getAllTemplateOrders(String keyword, String status) {
+        List<TemplateOrder> orders = templateOrderRepository.findAllByOrderByCreatedAtDesc();
+        String kw = keyword != null ? keyword.trim().toLowerCase(Locale.ROOT) : "";
+        String normalizedStatus = status != null ? status.trim().toUpperCase(Locale.ROOT) : "";
+
+        return orders.stream()
+                .filter(o -> normalizedStatus.isEmpty() || "ALL".equals(normalizedStatus)
+                        || normalizedStatus.equalsIgnoreCase(o.getStatus()))
+                .filter(o -> {
+                    if (kw.isEmpty()) return true;
+                    boolean matchId = o.getId() != null && String.valueOf(o.getId()).contains(kw);
+                    boolean matchTitle = o.getTemplateTitle() != null && o.getTemplateTitle().toLowerCase(Locale.ROOT).contains(kw);
+                    boolean matchSlug = o.getTemplateSlug() != null && o.getTemplateSlug().toLowerCase(Locale.ROOT).contains(kw);
+                    boolean matchName = o.getCustomerName() != null && o.getCustomerName().toLowerCase(Locale.ROOT).contains(kw);
+                    boolean matchPhone = o.getPhone() != null && o.getPhone().toLowerCase(Locale.ROOT).contains(kw);
+                    boolean matchEmail = o.getEmail() != null && o.getEmail().toLowerCase(Locale.ROOT).contains(kw);
+                    boolean matchNote = o.getNote() != null && o.getNote().toLowerCase(Locale.ROOT).contains(kw);
+                    return matchId || matchTitle || matchSlug || matchName || matchPhone || matchEmail || matchNote;
+                })
+                .collect(Collectors.toList());
+    }
+
+    public TemplateOrder getTemplateOrderById(Long id) {
+        return templateOrderRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn đặt template với ID: " + id));
+    }
+
+    @Transactional
+    public TemplateOrder updateTemplateOrderStatus(Long id, String status) {
+        TemplateOrder order = getTemplateOrderById(id);
+        String normalized = status != null ? status.trim().toUpperCase(Locale.ROOT) : "";
+        if ("CANCELED".equals(normalized)) {
+            normalized = "CANCELLED";
+        }
+        if (!VALID_TEMPLATE_ORDER_STATUSES.contains(normalized)) {
+            throw new IllegalArgumentException("Trạng thái không hợp lệ: " + status
+                    + ". Chỉ chấp nhận: NEW, CONTACTED, COMPLETED, CANCELLED.");
+        }
+        order.setStatus(normalized);
+        return templateOrderRepository.save(order);
+    }
+
+    @Transactional
+    public void deleteTemplateOrder(Long id) {
+        TemplateOrder order = getTemplateOrderById(id);
+        templateOrderRepository.delete(order);
+    }
+
     private void applyTemplateRequest(Template template, TemplateRequest request, Long excludeId) {
         Creator creator = creatorRepository.findByIdAndDeletedDateIsNull(request.getCreatorId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tác giả (Creator) với ID: " + request.getCreatorId()));

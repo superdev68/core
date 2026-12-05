@@ -69,6 +69,12 @@ const QUICK_SEARCH_ROUTES = [
     category: "Templates",
   },
   {
+    label: "Đơn đặt Template",
+    desc: "Theo dõi và xử lý đơn đặt mua template có phí",
+    to: "/admin/templates/orders",
+    category: "Templates",
+  },
+  {
     label: "Quản lý đơn hàng",
     desc: "Theo dõi và xử lý đơn hàng",
     to: "/admin/orders",
@@ -183,6 +189,9 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
     ) {
       setOpenMenus((prev) => ({ ...prev, ecommerce: true }));
     }
+    if (pathname.startsWith("/admin/templates")) {
+      setOpenMenus((prev) => ({ ...prev, templates: true }));
+    }
     if (pathname.startsWith("/admin/blog")) {
       setOpenMenus((prev) => ({ ...prev, blog: true }));
     }
@@ -271,6 +280,12 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
     }
     if (pathname.startsWith("/admin/orders")) {
       return { title: "Đơn hàng", subtitle: "Theo dõi và xử lý đơn hàng khách hàng" };
+    }
+    if (pathname.startsWith("/admin/templates/orders")) {
+      return {
+        title: "Đơn đặt Template",
+        subtitle: "Theo dõi và xử lý yêu cầu đặt mua template có phí từ khách hàng",
+      };
     }
     if (pathname.startsWith("/admin/templates/creators")) {
       return {
@@ -653,6 +668,17 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
                         <span>Thẻ (Tags)</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/admin/templates/orders"
+                        className={subNavItemClass(
+                          isPrefixActive("/admin/templates/orders"),
+                        )}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />
+                        <span>Đơn đặt Template</span>
                       </Link>
                     </li>
                   </ul>

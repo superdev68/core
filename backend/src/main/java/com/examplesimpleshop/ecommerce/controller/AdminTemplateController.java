@@ -5,6 +5,7 @@ import com.examplesimpleshop.ecommerce.dto.template.TemplateRequest;
 import com.examplesimpleshop.ecommerce.dto.template.TemplateTagRequest;
 import com.examplesimpleshop.ecommerce.entity.Creator;
 import com.examplesimpleshop.ecommerce.entity.Template;
+import com.examplesimpleshop.ecommerce.entity.TemplateOrder;
 import com.examplesimpleshop.ecommerce.entity.TemplateStatus;
 import com.examplesimpleshop.ecommerce.entity.TemplateTag;
 import com.examplesimpleshop.ecommerce.service.TemplateService;
@@ -109,5 +110,32 @@ public class AdminTemplateController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTag(@PathVariable Long id) {
         templateService.deleteTag(id);
+    }
+
+    // ================= TEMPLATE ORDERS =================
+
+    @GetMapping("/orders")
+    public List<TemplateOrder> getAllOrders(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status) {
+        return templateService.getAllTemplateOrders(keyword, status);
+    }
+
+    @GetMapping("/orders/{id}")
+    public TemplateOrder getOrderById(@PathVariable Long id) {
+        return templateService.getTemplateOrderById(id);
+    }
+
+    @PatchMapping("/orders/{id}/status")
+    public TemplateOrder updateOrderStatus(
+            @PathVariable Long id,
+            @RequestParam String status) {
+        return templateService.updateTemplateOrderStatus(id, status);
+    }
+
+    @DeleteMapping("/orders/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteOrder(@PathVariable Long id) {
+        templateService.deleteTemplateOrder(id);
     }
 }

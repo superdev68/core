@@ -30,6 +30,30 @@ public class TemplateSchemaInitializer {
             } catch (Exception ex) {
                 log.warn("Không thể tự động kiểm tra/tạo bảng template_tag_mappings: {}", ex.getMessage());
             }
+
+            try {
+                jdbcTemplate.execute("""
+                    CREATE TABLE IF NOT EXISTS template_orders (
+                        id             BIGINT         NOT NULL AUTO_INCREMENT,
+                        template_id    BIGINT         NOT NULL,
+                        template_title VARCHAR(200)   NOT NULL,
+                        template_slug  VARCHAR(200)   NULL,
+                        price          DECIMAL(12,2)  NOT NULL DEFAULT 0.00,
+                        currency       CHAR(3)        NOT NULL DEFAULT 'USD',
+                        customer_name  VARCHAR(255)   NULL,
+                        phone          VARCHAR(50)    NOT NULL,
+                        email          VARCHAR(255)   NULL,
+                        note           TEXT           NULL,
+                        status         VARCHAR(20)    NOT NULL DEFAULT 'NEW',
+                        created_at     DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        PRIMARY KEY (id),
+                        KEY idx_template_orders_template (template_id),
+                        KEY idx_template_orders_created (created_at)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                    """);
+            } catch (Exception ex) {
+                log.warn("Không thể tự động kiểm tra/tạo bảng template_orders: {}", ex.getMessage());
+            }
         };
     }
 }

@@ -11,6 +11,7 @@ import {
 } from "../services/api";
 import Loading from "../components/Loading";
 import ErrorMessage from "../components/ErrorMessage";
+import Pagination from "../components/Pagination";
 
 type TabKey = "wallets" | "topups" | "transactions";
 
@@ -96,6 +97,8 @@ function AdminWallets() {
   const [walletLoading, setWalletLoading] = useState(true);
   const [walletKeyword, setWalletKeyword] = useState("");
   const [walletPage, setWalletPage] = useState(0);
+  const [walletPageSize, setWalletPageSize] = useState(10);
+  const [walletTotalElements, setWalletTotalElements] = useState(0);
   const [walletTotalPages, setWalletTotalPages] = useState(0);
 
   // Adjust Modal
@@ -111,6 +114,8 @@ function AdminWallets() {
   const [topupKeyword, setTopupKeyword] = useState("");
   const [topupStatus, setTopupStatus] = useState("");
   const [topupPage, setTopupPage] = useState(0);
+  const [topupPageSize, setTopupPageSize] = useState(10);
+  const [topupTotalElements, setTopupTotalElements] = useState(0);
   const [topupTotalPages, setTopupTotalPages] = useState(0);
   const [syncingId, setSyncingId] = useState<number | null>(null);
 
@@ -121,6 +126,8 @@ function AdminWallets() {
   const [txType, setTxType] = useState("");
   const [txUserId, setTxUserId] = useState<number | null>(null);
   const [txPage, setTxPage] = useState(0);
+  const [txPageSize, setTxPageSize] = useState(10);
+  const [txTotalElements, setTxTotalElements] = useState(0);
   const [txTotalPages, setTxTotalPages] = useState(0);
 
   const loadSummary = useCallback(async () => {
@@ -139,16 +146,17 @@ function AdminWallets() {
       const res = await getAdminWallets({
         keyword: walletKeyword.trim() || undefined,
         page: walletPage,
-        size: 10,
+        size: walletPageSize,
       });
       setWallets(res.data?.content || []);
+      setWalletTotalElements(res.data?.totalElements || 0);
       setWalletTotalPages(res.data?.totalPages || 0);
     } catch {
       setError("Không thể tải danh sách ví người dùng.");
     } finally {
       setWalletLoading(false);
     }
-  }, [walletKeyword, walletPage]);
+  }, [walletKeyword, walletPage, walletPageSize]);
 
   const loadTopups = useCallback(async () => {
     setTopupLoading(true);
@@ -158,16 +166,17 @@ function AdminWallets() {
         keyword: topupKeyword.trim() || undefined,
         status: topupStatus || undefined,
         page: topupPage,
-        size: 10,
+        size: topupPageSize,
       });
       setTopups(res.data?.content || []);
+      setTopupTotalElements(res.data?.totalElements || 0);
       setTopupTotalPages(res.data?.totalPages || 0);
     } catch {
       setError("Không thể tải danh sách lệnh nạp tiền.");
     } finally {
       setTopupLoading(false);
     }
-  }, [topupKeyword, topupStatus, topupPage]);
+  }, [topupKeyword, topupStatus, topupPage, topupPageSize]);
 
   const loadTransactions = useCallback(async () => {
     setTxLoading(true);
@@ -178,16 +187,17 @@ function AdminWallets() {
         type: txType || undefined,
         userId: txUserId || undefined,
         page: txPage,
-        size: 15,
+        size: txPageSize,
       });
       setTransactions(res.data?.content || []);
+      setTxTotalElements(res.data?.totalElements || 0);
       setTxTotalPages(res.data?.totalPages || 0);
     } catch {
       setError("Không thể tải lịch sử biến động số dư.");
     } finally {
       setTxLoading(false);
     }
-  }, [txKeyword, txType, txUserId, txPage]);
+  }, [txKeyword, txType, txUserId, txPage, txPageSize]);
 
   useEffect(() => {
     loadSummary();
@@ -480,29 +490,21 @@ function AdminWallets() {
               </div>
             )}
 
-            {walletTotalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-[#E6EBF1] dark:border-[#27303E] px-5 py-3 text-xs text-gray-500">
-                <span>
-                  Trang {walletPage + 1} / {walletTotalPages}
-                </span>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    disabled={walletPage <= 0}
-                    onClick={() => setWalletPage((p) => Math.max(0, p - 1))}
-                    className="rounded border px-3 py-1 disabled:opacity-40"
-                  >
-                    Trước
-                  </button>
-                  <button
-                    type="button"
-                    disabled={walletPage + 1 >= walletTotalPages}
-                    onClick={() => setWalletPage((p) => p + 1)}
-                    className="rounded border px-3 py-1 disabled:opacity-40"
-                  >
-                    Sau
-                  </button>
-                </div>
+            {!walletLoading && walletTotalElements > 0 && (
+              <div className="border-t border-[#E6EBF1] dark:border-[#27303E] p-4 md:px-6 bg-white dark:bg-[#122031]">
+                <Pagination
+                  currentPage={walletPage + 1}
+                  totalItems={walletTotalElements}
+                  totalPages={walletTotalPages}
+                  pageSize={walletPageSize}
+                  onPageChange={(p: number) => setWalletPage(p - 1)}
+                  onPageSizeChange={(newSize: number) => {
+                    setWalletPageSize(newSize);
+                    setWalletPage(0);
+                  }}
+                  pageSizeOptions={[5, 10, 20, 50, 100]}
+                  itemLabel="ví"
+                />
               </div>
             )}
           </>
@@ -637,29 +639,21 @@ function AdminWallets() {
               </div>
             )}
 
-            {topupTotalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-[#E6EBF1] dark:border-[#27303E] px-5 py-3 text-xs text-gray-500">
-                <span>
-                  Trang {topupPage + 1} / {topupTotalPages}
-                </span>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    disabled={topupPage <= 0}
-                    onClick={() => setTopupPage((p) => Math.max(0, p - 1))}
-                    className="rounded border px-3 py-1 disabled:opacity-40"
-                  >
-                    Trước
-                  </button>
-                  <button
-                    type="button"
-                    disabled={topupPage + 1 >= topupTotalPages}
-                    onClick={() => setTopupPage((p) => p + 1)}
-                    className="rounded border px-3 py-1 disabled:opacity-40"
-                  >
-                    Sau
-                  </button>
-                </div>
+            {!topupLoading && topupTotalElements > 0 && (
+              <div className="border-t border-[#E6EBF1] dark:border-[#27303E] p-4 md:px-6 bg-white dark:bg-[#122031]">
+                <Pagination
+                  currentPage={topupPage + 1}
+                  totalItems={topupTotalElements}
+                  totalPages={topupTotalPages}
+                  pageSize={topupPageSize}
+                  onPageChange={(p: number) => setTopupPage(p - 1)}
+                  onPageSizeChange={(newSize: number) => {
+                    setTopupPageSize(newSize);
+                    setTopupPage(0);
+                  }}
+                  pageSizeOptions={[5, 10, 20, 50, 100]}
+                  itemLabel="lệnh nạp"
+                />
               </div>
             )}
           </>
@@ -788,29 +782,21 @@ function AdminWallets() {
               </div>
             )}
 
-            {txTotalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-[#E6EBF1] dark:border-[#27303E] px-5 py-3 text-xs text-gray-500">
-                <span>
-                  Trang {txPage + 1} / {txTotalPages}
-                </span>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    disabled={txPage <= 0}
-                    onClick={() => setTxPage((p) => Math.max(0, p - 1))}
-                    className="rounded border px-3 py-1 disabled:opacity-40"
-                  >
-                    Trước
-                  </button>
-                  <button
-                    type="button"
-                    disabled={txPage + 1 >= txTotalPages}
-                    onClick={() => setTxPage((p) => p + 1)}
-                    className="rounded border px-3 py-1 disabled:opacity-40"
-                  >
-                    Sau
-                  </button>
-                </div>
+            {!txLoading && txTotalElements > 0 && (
+              <div className="border-t border-[#E6EBF1] dark:border-[#27303E] p-4 md:px-6 bg-white dark:bg-[#122031]">
+                <Pagination
+                  currentPage={txPage + 1}
+                  totalItems={txTotalElements}
+                  totalPages={txTotalPages}
+                  pageSize={txPageSize}
+                  onPageChange={(p: number) => setTxPage(p - 1)}
+                  onPageSizeChange={(newSize: number) => {
+                    setTxPageSize(newSize);
+                    setTxPage(0);
+                  }}
+                  pageSizeOptions={[5, 10, 20, 50, 100]}
+                  itemLabel="giao dịch"
+                />
               </div>
             )}
           </>

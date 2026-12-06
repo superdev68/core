@@ -9,11 +9,13 @@ import com.examplesimpleshop.ecommerce.entity.*;
 import com.examplesimpleshop.ecommerce.event.TemplateOrderCreatedEvent;
 import com.examplesimpleshop.ecommerce.repository.*;
 import com.examplesimpleshop.ecommerce.util.SlugUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -27,7 +29,15 @@ public class TemplateService {
     private final CategoryRepository categoryRepository;
     private final TemplateOrderRepository templateOrderRepository;
     private final UserRepository userRepository;
+    private final WalletRepository walletRepository;
+    private final WalletTransactionRepository walletTransactionRepository;
     private final ApplicationEventPublisher eventPublisher;
+
+    @Value("${wallet.usd-to-vnd-rate:25000}")
+    private long usdToVndRate;
+
+    @Value("${wallet.eur-to-vnd-rate:27000}")
+    private long eurToVndRate;
 
     public TemplateService(TemplateRepository templateRepository,
                            CreatorRepository creatorRepository,
@@ -35,6 +45,8 @@ public class TemplateService {
                            CategoryRepository categoryRepository,
                            TemplateOrderRepository templateOrderRepository,
                            UserRepository userRepository,
+                           WalletRepository walletRepository,
+                           WalletTransactionRepository walletTransactionRepository,
                            ApplicationEventPublisher eventPublisher) {
         this.templateRepository = templateRepository;
         this.creatorRepository = creatorRepository;
@@ -42,6 +54,8 @@ public class TemplateService {
         this.categoryRepository = categoryRepository;
         this.templateOrderRepository = templateOrderRepository;
         this.userRepository = userRepository;
+        this.walletRepository = walletRepository;
+        this.walletTransactionRepository = walletTransactionRepository;
         this.eventPublisher = eventPublisher;
     }
 
@@ -230,10 +244,47 @@ public class TemplateService {
 
         Template template = getById(templateId);
 
+        String paymentMethod = request.getPaymentMethod() != null && !request.getPaymentMethod().isBlank()
+                ? request.getPaymentMethod().trim().toUpperCase(Locale.ROOT)
+                : "CONTACT";
+        if (!"CONTACT".equals(paymentMethod) && !"WALLET".equals(paymentMethod)) {
+            throw new IllegalArgumentException("Phương thức thanh toán không hợp lệ (chỉ hỗ trợ WALLET hoặc CONTACT).");
+        }
+        boolean payByWallet = "WALLET".equals(paymentMethod);
+
         String rawPhone = request.getPhone() != null ? request.getPhone().trim() : "";
-        String cleanPhone = rawPhone.replaceAll("[\\s.\\-()]+", "");
-        if (!cleanPhone.matches("^\\+?\\d{9,12}$")) {
-            throw new IllegalArgumentException("Số điện thoại không hợp lệ (cần từ 9 đến 12 chữ số).");
+        if (!payByWallet) {
+            if (rawPhone.isEmpty()) {
+                throw new IllegalArgumentException("Số điện thoại không được để trống.");
+            }
+            String cleanPhone = rawPhone.replaceAll("[\\s.\\-()]+", "");
+            if (!cleanPhone.matches("^\\+?\\d{9,12}$")) {
+                throw new IllegalArgumentException("Số điện thoại không hợp lệ (cần từ 9 đến 12 chữ số).");
+            }
+        } else if (!rawPhone.isEmpty()) {
+            String cleanPhone = rawPhone.replaceAll("[\\s.\\-()]+", "");
+            if (!cleanPhone.matches("^\\+?\\d{9,12}$")) {
+                throw new IllegalArgumentException("Số điện thoại không hợp lệ (cần từ 9 đến 12 chữ số).");
+            }
+        } else {
+            rawPhone = "-";
+        }
+
+        BigDecimal templatePrice = template.getPrice() != null ? template.getPrice() : BigDecimal.ZERO;
+        String templateCurrency = template.getCurrency() != null && !template.getCurrency().isBlank()
+                ? template.getCurrency().trim().toUpperCase(Locale.ROOT)
+                : "USD";
+
+        long amountVnd = computeTemplatePriceVnd(templatePrice, templateCurrency);
+        Long balanceAfter = null;
+
+        if (payByWallet && amountVnd > 0) {
+            walletRepository.ensureWalletExists(user.getId());
+            int debited = walletRepository.adjustBalance(user.getId(), -amountVnd);
+            if (debited == 0) {
+                throw new IllegalArgumentException("Số dư ví không đủ để thanh toán template này. Vui lòng nạp thêm tiền vào ví.");
+            }
+            balanceAfter = walletRepository.findBalanceByUserId(user.getId());
         }
 
         TemplateOrder order = new TemplateOrder();
@@ -241,9 +292,8 @@ public class TemplateService {
         order.setTemplateId(template.getId());
         order.setTemplateTitle(template.getTitle());
         order.setTemplateSlug(template.getSlug());
-        order.setPrice(template.getPrice() != null ? template.getPrice() : BigDecimal.ZERO);
-        order.setCurrency(template.getCurrency() != null && !template.getCurrency().isBlank()
-                ? template.getCurrency() : "USD");
+        order.setPrice(templatePrice);
+        order.setCurrency(templateCurrency);
         order.setPhone(rawPhone);
         if (request.getCustomerName() != null && !request.getCustomerName().isBlank()) {
             order.setCustomerName(request.getCustomerName().trim());
@@ -255,12 +305,36 @@ public class TemplateService {
         } else if (user.getEmail() != null && !user.getEmail().isBlank()) {
             order.setEmail(user.getEmail().trim());
         }
-        if (request.getNote() != null && !request.getNote().isBlank()) {
-            order.setNote(request.getNote().trim());
+        String userNote = request.getNote() != null ? request.getNote().trim() : "";
+        if (payByWallet) {
+            String walletTag = amountVnd > 0
+                    ? "[Thanh toán bằng Ví: " + String.format(new Locale("vi", "VN"), "%,d", amountVnd) + "đ]"
+                    : "[Thanh toán bằng Ví: Miễn phí]";
+            order.setNote(userNote.isEmpty() ? walletTag : walletTag + " " + userNote);
+            order.setStatus("COMPLETED");
+        } else {
+            if (!userNote.isEmpty()) {
+                order.setNote(userNote);
+            }
+            order.setStatus("NEW");
         }
-        order.setStatus("NEW");
+        order.setPaymentMethod(paymentMethod);
 
         TemplateOrder saved = templateOrderRepository.save(order);
+
+        if (payByWallet && amountVnd > 0) {
+            WalletTransaction tx = new WalletTransaction();
+            tx.setUserId(user.getId());
+            tx.setType(WalletTransactionType.purchase);
+            tx.setAmount(-amountVnd);
+            tx.setBalanceAfter(balanceAfter != null ? balanceAfter : 0L);
+            tx.setRefType("template_order");
+            tx.setRefId(saved.getId());
+            tx.setRefCode("TMP-" + saved.getId());
+            String desc = "Mua template: " + template.getTitle();
+            tx.setDescription(desc.length() > 255 ? desc.substring(0, 255) : desc);
+            walletTransactionRepository.save(tx);
+        }
 
         templateRepository.incrementUseCount(template.getId());
         int nextUses = (template.getUseCount() != null ? template.getUseCount() : 0) + 1;
@@ -286,8 +360,28 @@ public class TemplateService {
         res.put("phone", saved.getPhone());
         res.put("useCount", nextUses);
         res.put("status", saved.getStatus());
-        res.put("message", "Đặt hàng thành công! Bên ZiShop sẽ liên hệ bạn sau.");
+        res.put("paymentMethod", paymentMethod);
+        if (payByWallet) {
+            res.put("paidAmountVnd", amountVnd);
+            res.put("balanceAfter", balanceAfter != null ? balanceAfter : 0L);
+            res.put("sourceUrl", template.getSourceUrl());
+            res.put("message", "Thanh toán bằng ví thành công! Bạn có thể truy cập template ngay.");
+        } else {
+            res.put("message", "Đặt hàng thành công! Bên ZiShop sẽ liên hệ bạn sau.");
+        }
         return res;
+    }
+
+    private long computeTemplatePriceVnd(BigDecimal price, String currency) {
+        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
+            return 0L;
+        }
+        String cur = currency == null ? "USD" : currency.trim().toUpperCase(Locale.ROOT);
+        if ("VND".equals(cur)) {
+            return price.setScale(0, RoundingMode.HALF_UP).longValueExact();
+        }
+        long rate = "EUR".equals(cur) ? eurToVndRate : usdToVndRate;
+        return price.multiply(BigDecimal.valueOf(rate)).setScale(0, RoundingMode.HALF_UP).longValueExact();
     }
 
     // =========================================================================

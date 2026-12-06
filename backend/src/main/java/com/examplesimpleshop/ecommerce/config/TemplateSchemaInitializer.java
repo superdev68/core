@@ -64,6 +64,17 @@ public class TemplateSchemaInitializer {
                 if (hasUserIdColumn != null && hasUserIdColumn == 0) {
                     jdbcTemplate.execute("ALTER TABLE template_orders ADD COLUMN user_id BIGINT NULL AFTER id");
                 }
+
+                Integer hasPaymentMethodColumn = jdbcTemplate.queryForObject("""
+                    SELECT COUNT(*)
+                    FROM INFORMATION_SCHEMA.COLUMNS
+                    WHERE TABLE_SCHEMA = DATABASE()
+                      AND TABLE_NAME = 'template_orders'
+                      AND COLUMN_NAME = 'payment_method'
+                    """, Integer.class);
+                if (hasPaymentMethodColumn != null && hasPaymentMethodColumn == 0) {
+                    jdbcTemplate.execute("ALTER TABLE template_orders ADD COLUMN payment_method VARCHAR(20) NOT NULL DEFAULT 'CONTACT' AFTER status");
+                }
             } catch (Exception ex) {
                 log.warn("Không thể tự động kiểm tra/tạo bảng template_orders: {}", ex.getMessage());
             }

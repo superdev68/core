@@ -14,7 +14,6 @@ public class TemplateOrderRequest {
     @NotNull(message = "Vui lòng đăng nhập để đặt template.")
     private Long userId;
 
-    @NotBlank(message = "Số điện thoại không được để trống.")
     @Size(max = 50, message = "Số điện thoại không hợp lệ.")
     private String phone;
 
@@ -27,4 +26,11 @@ public class TemplateOrderRequest {
 
     @Size(max = 1000, message = "Ghi chú không được vượt quá 1000 ký tự.")
     private String note;
+
+    /**
+     * CONTACT: đặt hàng, admin liên hệ sau (mặc định)
+     * WALLET: thanh toán trực tiếp bằng số dư ví
+     */
+    @Size(max = 20)
+    private String paymentMethod = "CONTACT";
 }

@@ -50,6 +50,9 @@ public class TemplateOrder {
     @Column(nullable = false, length = 20)
     private String status = "NEW";
 
+    @Column(name = "payment_method", nullable = false, length = 20)
+    private String paymentMethod = "CONTACT";
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -60,6 +63,9 @@ public class TemplateOrder {
         }
         if (this.status == null || this.status.isBlank()) {
             this.status = "NEW";
+        }
+        if (this.paymentMethod == null || this.paymentMethod.isBlank()) {
+            this.paymentMethod = "CONTACT";
         }
     }
 }

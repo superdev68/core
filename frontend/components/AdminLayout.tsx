@@ -81,6 +81,12 @@ const QUICK_SEARCH_ROUTES = [
     category: "Bán hàng",
   },
   {
+    label: "Quản lý Ví & Nạp tiền",
+    desc: "Xem số dư ví, lệnh nạp PayOS, đối soát và sổ cái biến động",
+    to: "/admin/wallets",
+    category: "Tài chính",
+  },
+  {
     label: "Bài viết tin tức",
     desc: "Quản lý bài viết tin tức & công nghệ",
     to: "/admin/blog",
@@ -349,6 +355,12 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
     }
     if (pathname.startsWith("/admin/contacts")) {
       return { title: "Liên hệ", subtitle: "Yêu cầu tư vấn từ khách hàng" };
+    }
+    if (pathname.startsWith("/admin/wallets")) {
+      return {
+        title: "Quản lý Ví",
+        subtitle: "Theo dõi số dư ví người dùng, lệnh nạp PayOS và biến động số dư",
+      };
     }
     if (pathname.startsWith("/admin/users")) {
       return {
@@ -705,6 +717,29 @@ function AdminLayout({ user, onLogout, children }: AdminLayoutProps) {
                     />
                   </svg>
                   <span>Đơn hàng</span>
+                </Link>
+              </li>
+
+              {/* Wallets */}
+              <li>
+                <Link
+                  to="/admin/wallets"
+                  className={navItemClass(isPrefixActive("/admin/wallets"))}
+                >
+                  <svg
+                    className="w-5 h-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.8}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+                    />
+                  </svg>
+                  <span>Quản lý Ví</span>
                 </Link>
               </li>
 

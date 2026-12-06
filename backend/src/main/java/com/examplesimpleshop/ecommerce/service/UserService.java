@@ -5,7 +5,9 @@ import com.examplesimpleshop.ecommerce.dto.RegisterRequest;
 import com.examplesimpleshop.ecommerce.entity.Role;
 import com.examplesimpleshop.ecommerce.entity.User;
 import com.examplesimpleshop.ecommerce.repository.UserRepository;
+import com.examplesimpleshop.ecommerce.repository.WalletRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -13,15 +15,18 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final WalletRepository walletRepository;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, WalletRepository walletRepository) {
         this.userRepository = userRepository;
+        this.walletRepository = walletRepository;
     }
 
     public List<User> getAll() {
         return userRepository.findAllByDeletedDateIsNull();
     }
 
+    @Transactional
     public User register(RegisterRequest request) {
         if (userRepository.existsByEmailIgnoreCaseAndDeletedDateIsNull(request.getEmail())) {
             throw new IllegalArgumentException("Email is already registered.");
@@ -32,7 +37,9 @@ public class UserService {
         user.setEmail(request.getEmail().toLowerCase());
         user.setPassword(request.getPassword());
         user.setRole(Role.USER);
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        walletRepository.ensureWalletExists(saved.getId());
+        return saved;
     }
 
     public User login(LoginRequest request) {

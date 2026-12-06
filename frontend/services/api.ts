@@ -219,5 +219,15 @@ export const updateTemplateOrderStatus = (id, status) =>
   api.patch(`/admin/templates/orders/${id}/status`, null, { params: { status } });
 export const deleteTemplateOrder = (id) => api.delete(`/admin/templates/orders/${id}`);
 
+// Admin Wallet Management
+export const getAdminWalletSummary = () => api.get('/admin/wallets/summary');
+export const getAdminWallets = (params = {}) => api.get('/admin/wallets', { params });
+export const adjustAdminWalletBalance = (userId, data) =>
+  api.post(`/admin/wallets/${userId}/adjust`, data);
+export const getAdminWalletTopups = (params = {}) => api.get('/admin/wallets/topups', { params });
+export const syncAdminWalletTopup = (id) => api.post(`/admin/wallets/topups/${id}/sync`);
+export const getAdminWalletTransactions = (params = {}) =>
+  api.get('/admin/wallets/transactions', { params });
+
 
 

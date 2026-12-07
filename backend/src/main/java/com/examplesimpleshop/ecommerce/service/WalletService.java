@@ -49,6 +49,7 @@ import java.util.Optional;
 public class WalletService {
 
     public static final long MIN_TOPUP_AMOUNT_VND = 2_000L;
+    public static final long MAX_TOPUP_AMOUNT_VND = 100_000_000L;
     private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final int CODE_RANDOM_LENGTH = 6;
     private static final ZoneId VIETNAM_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -103,6 +104,9 @@ public class WalletService {
         Long amount = request.getAmount();
         if (amount == null || amount < MIN_TOPUP_AMOUNT_VND) {
             throw new IllegalArgumentException("Số tiền nạp tối thiểu là 2.000đ.");
+        }
+        if (amount > MAX_TOPUP_AMOUNT_VND) {
+            throw new IllegalArgumentException("Số tiền nạp tối đa mỗi lệnh là 100.000.000đ.");
         }
 
         // Đảm bảo user đã có ví trước khi tạo lệnh nạp (chạy trong transaction riêng để không giữ connection lúc gọi PayOS)

@@ -107,6 +107,11 @@ public class AdminWalletService {
 
     @Transactional
     public WalletBalanceResponse adjustBalance(Long userId, AdminAdjustWalletRequest request) {
+        return adjustBalance(userId, request, null);
+    }
+
+    @Transactional
+    public WalletBalanceResponse adjustBalance(Long userId, AdminAdjustWalletRequest request, String adminEmail) {
         User user = userRepository.findByIdAndDeletedDateIsNull(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng với id: " + userId));
 
@@ -124,6 +129,14 @@ public class AdminWalletService {
         Long balanceAfter = walletRepository.findBalanceByUserId(userId);
         long safeBalance = balanceAfter != null ? balanceAfter : 0L;
 
+        String rawDesc = request.getDescription().trim();
+        String auditDesc = (adminEmail != null && !adminEmail.isBlank())
+                ? rawDesc + " [Admin: " + adminEmail + "]"
+                : rawDesc;
+        if (auditDesc.length() > 255) {
+            auditDesc = auditDesc.substring(0, 255);
+        }
+
         WalletTransaction tx = new WalletTransaction();
         tx.setUserId(userId);
         tx.setType(WalletTransactionType.adjust);
@@ -132,7 +145,7 @@ public class AdminWalletService {
         tx.setRefType("admin_adjust");
         tx.setRefId(null);
         tx.setRefCode("ADJ");
-        tx.setDescription(request.getDescription().trim());
+        tx.setDescription(auditDesc);
         walletTransactionRepository.save(tx);
 
         eventPublisher.publishEvent(new WalletAdjustedEvent(
@@ -141,7 +154,7 @@ public class AdminWalletService {
                 user.getEmail(),
                 delta,
                 safeBalance,
-                request.getDescription().trim(),
+                auditDesc,
                 LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"))
         ));
 

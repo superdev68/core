@@ -5,6 +5,7 @@ import com.examplesimpleshop.ecommerce.repository.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -24,7 +25,8 @@ public class DataInitializer {
                                      BlogCategoryRepository blogCategoryRepository,
                                      TagRepository tagRepository,
                                      PostRepository postRepository,
-                                     RelatedPostRepository relatedPostRepository) {
+                                     RelatedPostRepository relatedPostRepository,
+                                     PasswordEncoder passwordEncoder) {
         return args -> {
             if (categoryRepository.count() == 0) {
                 Category electronics = categoryRepository.save(new Category("Electronics", "Gadgets and electronic devices"));
@@ -97,8 +99,8 @@ public class DataInitializer {
             }
 
             if (userRepository.count() == 0) {
-                userRepository.save(new User("SimpleShop Admin", "admin@example.com", "admin123", Role.ADMIN));
-                userRepository.save(new User("Demo User", "user@example.com", "user123", Role.USER));
+                userRepository.save(new User("SimpleShop Admin", "admin@example.com", passwordEncoder.encode("admin123"), Role.ADMIN));
+                userRepository.save(new User("Demo User", "user@example.com", passwordEncoder.encode("user123"), Role.USER));
             }
 
             if (brandRepository.count() == 0) {

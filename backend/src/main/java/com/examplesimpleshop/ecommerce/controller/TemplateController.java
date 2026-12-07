@@ -4,6 +4,9 @@ import com.examplesimpleshop.ecommerce.dto.template.TemplateOrderRequest;
 import com.examplesimpleshop.ecommerce.entity.Creator;
 import com.examplesimpleshop.ecommerce.entity.Template;
 import com.examplesimpleshop.ecommerce.entity.TemplateTag;
+import com.examplesimpleshop.ecommerce.security.AuthInterceptor;
+import com.examplesimpleshop.ecommerce.security.AuthenticatedUser;
+import com.examplesimpleshop.ecommerce.security.UnauthorizedException;
 import com.examplesimpleshop.ecommerce.service.TemplateService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -61,7 +64,17 @@ public class TemplateController {
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> orderTemplate(
             @PathVariable Long id,
+            @RequestAttribute(value = AuthInterceptor.REQUEST_ATTR_AUTH_USER, required = false) AuthenticatedUser authUser,
             @Valid @RequestBody TemplateOrderRequest request) {
+        String method = request.getPaymentMethod() != null ? request.getPaymentMethod().trim().toUpperCase() : "CONTACT";
+        if ("WALLET".equals(method)) {
+            if (authUser == null || authUser.userId() == null) {
+                throw new UnauthorizedException("Vui lòng đăng nhập để thanh toán template bằng ví.");
+            }
+            request.setUserId(authUser.userId());
+        } else if (authUser != null && authUser.userId() != null) {
+            request.setUserId(authUser.userId());
+        }
         return templateService.orderTemplate(id, request);
     }
 

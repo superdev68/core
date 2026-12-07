@@ -31,6 +31,45 @@ const api = axios.create({
   }
 });
 
+const getStoredAdminToken = () => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem('simpleshopUser');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return typeof parsed?.token === 'string' && parsed.token.trim()
+      ? parsed.token.trim()
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+api.interceptors.request.use((config) => {
+  const token = getStoredAdminToken();
+  if (token) {
+    config.headers = config.headers || {};
+    config.headers['Authorization'] = `Bearer ${token}`;
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (typeof window !== 'undefined' && error?.response?.status === 401) {
+      const requestUrl = error?.config?.url || '';
+      if (!requestUrl.includes('/users/login') && !requestUrl.includes('/users/register')) {
+        localStorage.removeItem('simpleshopUser');
+        if (window.location.pathname.startsWith('/admin')) {
+          window.location.href = '/login';
+        }
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default api;
 
 export const getProducts = (params = {}) => api.get('/products', { params });

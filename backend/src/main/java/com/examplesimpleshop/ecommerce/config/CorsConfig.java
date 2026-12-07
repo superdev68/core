@@ -1,8 +1,10 @@
 package com.examplesimpleshop.ecommerce.config;
 
+import com.examplesimpleshop.ecommerce.security.AuthInterceptor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -12,11 +14,28 @@ import java.nio.file.Paths;
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
 
+    private final AuthInterceptor authInterceptor;
+
     @Value("${app.public.dir:public}")
     private String publicDir;
 
     @Value("${app.upload.dir:public/uploads}")
     private String uploadDir;
+
+    public CorsConfig(AuthInterceptor authInterceptor) {
+        this.authInterceptor = authInterceptor;
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(authInterceptor)
+                .addPathPatterns(
+                        "/api/wallet",
+                        "/api/wallet/**",
+                        "/api/admin/**",
+                        "/api/templates/*/order"
+                );
+    }
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {

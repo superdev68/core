@@ -10,6 +10,8 @@ import com.examplesimpleshop.ecommerce.dto.wallet.WalletBalanceResponse;
 import com.examplesimpleshop.ecommerce.dto.wallet.WalletTopupResponse;
 import com.examplesimpleshop.ecommerce.entity.WalletTopupStatus;
 import com.examplesimpleshop.ecommerce.entity.WalletTransactionType;
+import com.examplesimpleshop.ecommerce.security.AuthInterceptor;
+import com.examplesimpleshop.ecommerce.security.AuthenticatedUser;
 import com.examplesimpleshop.ecommerce.service.AdminWalletService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -40,8 +42,10 @@ public class AdminWalletController {
     @PostMapping("/{userId}/adjust")
     public WalletBalanceResponse adjustBalance(
             @PathVariable Long userId,
+            @RequestAttribute(value = AuthInterceptor.REQUEST_ATTR_AUTH_USER, required = false) AuthenticatedUser adminUser,
             @Valid @RequestBody AdminAdjustWalletRequest request) {
-        return adminWalletService.adjustBalance(userId, request);
+        String actor = adminUser != null ? adminUser.email() : null;
+        return adminWalletService.adjustBalance(userId, request, actor);
     }
 
     @GetMapping("/topups")

@@ -8,6 +8,9 @@ import com.examplesimpleshop.ecommerce.dto.wallet.WalletTopupResponse;
 import com.examplesimpleshop.ecommerce.dto.wallet.WalletTransactionResponse;
 import com.examplesimpleshop.ecommerce.entity.WalletTopupStatus;
 import com.examplesimpleshop.ecommerce.entity.WalletTransactionType;
+import com.examplesimpleshop.ecommerce.security.AuthInterceptor;
+import com.examplesimpleshop.ecommerce.security.AuthenticatedUser;
+import com.examplesimpleshop.ecommerce.security.UnauthorizedException;
 import com.examplesimpleshop.ecommerce.service.WalletService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -25,67 +28,54 @@ public class WalletController {
 
     @GetMapping
     public WalletBalanceResponse getBalance(
-            @RequestParam(required = false) Long userId,
-            @RequestHeader(value = "X-User-Id", required = false) Long headerUserId) {
-        return walletService.getBalance(resolveUserId(null, userId, headerUserId));
+            @RequestAttribute(value = AuthInterceptor.REQUEST_ATTR_AUTH_USER, required = false) AuthenticatedUser authUser) {
+        return walletService.getBalance(requireAuthenticatedUserId(authUser));
     }
 
     @PostMapping("/topups")
     @ResponseStatus(HttpStatus.CREATED)
     public CreateWalletTopupResponse createTopup(
-            @RequestParam(required = false) Long userId,
-            @RequestHeader(value = "X-User-Id", required = false) Long headerUserId,
+            @RequestAttribute(value = AuthInterceptor.REQUEST_ATTR_AUTH_USER, required = false) AuthenticatedUser authUser,
             @Valid @RequestBody CreateWalletTopupRequest request) {
-        Long resolvedUserId = resolveUserId(request.getUserId(), userId, headerUserId);
-        return walletService.createTopup(resolvedUserId, request);
+        return walletService.createTopup(requireAuthenticatedUserId(authUser), request);
     }
 
     @GetMapping("/topups")
     public BaseListResponse<WalletTopupResponse> getTopups(
-            @RequestParam(required = false) Long userId,
-            @RequestHeader(value = "X-User-Id", required = false) Long headerUserId,
+            @RequestAttribute(value = AuthInterceptor.REQUEST_ATTR_AUTH_USER, required = false) AuthenticatedUser authUser,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) WalletTopupStatus status) {
-        return walletService.getTopups(resolveUserId(null, userId, headerUserId), page, size, status);
+        return walletService.getTopups(requireAuthenticatedUserId(authUser), page, size, status);
     }
 
     @PostMapping("/topups/{id}/cancel")
     public WalletTopupResponse cancelTopup(
             @PathVariable Long id,
-            @RequestParam(required = false) Long userId,
-            @RequestHeader(value = "X-User-Id", required = false) Long headerUserId) {
-        return walletService.cancelTopup(resolveUserId(null, userId, headerUserId), id);
+            @RequestAttribute(value = AuthInterceptor.REQUEST_ATTR_AUTH_USER, required = false) AuthenticatedUser authUser) {
+        return walletService.cancelTopup(requireAuthenticatedUserId(authUser), id);
     }
 
     @PostMapping("/topups/{id}/sync")
     public WalletTopupResponse syncTopup(
             @PathVariable Long id,
-            @RequestParam(required = false) Long userId,
-            @RequestHeader(value = "X-User-Id", required = false) Long headerUserId) {
-        return walletService.syncTopupStatus(resolveUserId(null, userId, headerUserId), id);
+            @RequestAttribute(value = AuthInterceptor.REQUEST_ATTR_AUTH_USER, required = false) AuthenticatedUser authUser) {
+        return walletService.syncTopupStatus(requireAuthenticatedUserId(authUser), id);
     }
 
     @GetMapping("/transactions")
     public BaseListResponse<WalletTransactionResponse> getTransactions(
-            @RequestParam(required = false) Long userId,
-            @RequestHeader(value = "X-User-Id", required = false) Long headerUserId,
+            @RequestAttribute(value = AuthInterceptor.REQUEST_ATTR_AUTH_USER, required = false) AuthenticatedUser authUser,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) WalletTransactionType type) {
-        return walletService.getTransactions(resolveUserId(null, userId, headerUserId), page, size, type);
+        return walletService.getTransactions(requireAuthenticatedUserId(authUser), page, size, type);
     }
 
-    private Long resolveUserId(Long bodyUserId, Long paramUserId, Long headerUserId) {
-        if (bodyUserId != null) {
-            return bodyUserId;
+    private Long requireAuthenticatedUserId(AuthenticatedUser authUser) {
+        if (authUser == null || authUser.userId() == null) {
+            throw new UnauthorizedException("Vui lòng đăng nhập để sử dụng chức năng ví.");
         }
-        if (paramUserId != null) {
-            return paramUserId;
-        }
-        if (headerUserId != null) {
-            return headerUserId;
-        }
-        throw new IllegalArgumentException("Thiếu thông tin userId (truyền qua query param userId, body userId hoặc header X-User-Id).");
+        return authUser.userId();
     }
 }
